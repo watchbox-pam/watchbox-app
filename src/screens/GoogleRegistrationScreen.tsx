@@ -15,6 +15,7 @@ import RNDateTimePicker, {
 } from "@react-native-community/datetimepicker";
 import { router } from "expo-router";
 import Toast from "react-native-toast-message";
+import { routeAfterLogin } from "@/src/utils/onboarding";
 import useSessionStore, { SessionStore } from "@/src/zustand/sessionStore";
 import useGoogleRegistrationStore from "@/src/zustand/googleRegistrationStore";
 import {
@@ -107,9 +108,11 @@ export default function GoogleRegistrationScreen() {
 					text1: "Bienvenue sur Watchbox !",
 					text2: "Votre compte a été créé"
 				});
-				// Nouveau compte = première connexion : même parcours que l'inscription
-				// classique (LoginScreen), on propose d'importer ses films Netflix / Letterboxd
-				router.replace("/importMovies");
+				// Nouveau compte : parcours d'onboarding (plateformes → import → swipe).
+				// Back sans onboarding : on propose au moins l'import, comme l'inscription classique.
+				router.replace(
+					routeAfterLogin(result.onboardingCompleted, "/importMovies")
+				);
 				return;
 			}
 
