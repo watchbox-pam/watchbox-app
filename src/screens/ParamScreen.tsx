@@ -10,6 +10,8 @@ import DeleteAccountModal from "../components/Param/DeleteAccountModal";
 import ClearCacheModal from "../components/Param/ClearCacheModal";
 import { useSettings } from "@/src/components/Param/useSettings";
 import Toast from "react-native-toast-message";
+import ImportMovies, { ImportProvider } from "../components/Param/ImportMovies";
+import { importMoviesFromProvider } from "@/src/utils/importMovies";
 
 const ParamScreen: React.FC = () => {
 	const {
@@ -20,6 +22,7 @@ const ParamScreen: React.FC = () => {
 		isAdult,
 		userProfile,
 		providers,
+		movieImports,
 		selectedProviders,
 		cacheSize,
 		isLoadingProfile,
@@ -38,6 +41,16 @@ const ParamScreen: React.FC = () => {
 
 	const [showDeleteModal, setShowDeleteModal] = useState(false);
 	const [showClearCacheModal, setShowClearCacheModal] = useState(false);
+	const [isImporting, setIsImporting] = useState(false);
+
+	const handleImportProvider = async (provider: ImportProvider) => {
+		setIsImporting(true);
+		try {
+			await importMoviesFromProvider(provider);
+		} finally {
+			setIsImporting(false);
+		}
+	};
 
 	return (
 		<ScrollView style={styles.container}>
@@ -71,6 +84,12 @@ const ParamScreen: React.FC = () => {
 				selectedProviders={selectedProviders}
 				isLoading={isLoadingProviders}
 				onToggleProvider={toggleProvider}
+			/>
+
+			<ImportMovies
+				movieImports={movieImports}
+				onImportProvider={handleImportProvider}
+				isLoading={isImporting}
 			/>
 
 			<SettingCheckboxItem
