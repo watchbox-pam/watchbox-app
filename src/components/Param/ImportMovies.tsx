@@ -10,6 +10,7 @@ import {
 } from "react-native";
 import StyledText from "../StyledText";
 import styles from "../../styles/ParamStyle";
+import importMoviesStyles from "../../styles/ImportMoviesStyle";
 
 type Provider = {
 	id: number;
@@ -46,22 +47,8 @@ const ImportMovies = ({
 
 	return (
 		<View
-			style={[
-				styles.item,
-				{
-					height: "auto",
-					flexDirection: "column",
-					alignItems: "flex-start",
-					paddingVertical: 15
-				}
-			]}>
-			<View
-				style={{
-					width: "100%",
-					flexDirection: "row",
-					justifyContent: "space-between",
-					marginBottom: 10
-				}}>
+			style={[styles.item, importMoviesStyles.item]}>
+			<View style={importMoviesStyles.header}>
 				<View>
 					<Text style={styles.text}>Importer vos données</Text>
 					<Text style={styles.desc}>
@@ -81,7 +68,7 @@ const ImportMovies = ({
 								key={provider.id}
 								accessibilityRole="button"
 								accessibilityLabel={`Importer depuis ${provider.name}`}
-								style={[styles.providerButton]}
+								style={styles.providerButton}
 								onPress={() => onImportProvider(provider.id)}>
 								{providerImages[provider.id] ? (
 									<Image

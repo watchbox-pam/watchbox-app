@@ -8,7 +8,10 @@ import getPasswordResetToken, {
 	getUserProfile,
 	updateSettings
 } from "@/src/services/ProfileService";
-import { fetchMovieImportOptions, providerService } from "@/src/services/ProviderService";
+import {
+	fetchMovieImportOptions,
+	providerService
+} from "@/src/services/ProviderService";
 import Toast from "react-native-toast-message";
 import { router } from "expo-router";
 

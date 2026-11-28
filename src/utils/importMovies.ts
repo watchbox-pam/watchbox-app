@@ -6,10 +6,10 @@ import { pickDocument } from "@/src/utils/pickDocument";
 export const importMoviesFromProvider = async (
 	provider: ImportProvider
 ): Promise<boolean> => {
-	let mimeType: string;
+	let mimeType: string | string[];
 	switch (provider) {
 		case ImportProvider.Netflix:
-			mimeType = "text/comma-separated-values";
+			mimeType = ["text/csv", "text/comma-separated-values"];
 			break;
 		case ImportProvider.Letterboxd:
 			mimeType = "application/zip";

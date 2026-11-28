@@ -388,6 +388,14 @@ export async function getMovieRuntime(playlistId: string) {
 	}
 }
 
+/**
+ * Uploads a file to history playlist for importing movies.
+ * @param fileUri URI of the file to upload
+ * @param type MIME type of the file
+ * @param name Name of the file
+ * @param id Identifier for the import provider
+ * @returns Operation result with success status and message
+ */
 export async function UploadFileToPlaylist(
 	fileUri: string,
 	type: string,

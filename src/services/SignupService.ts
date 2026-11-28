@@ -124,25 +124,30 @@ export async function registerUser(user: UserSignup) {
 export async function consumeFirstLoginImportPrompt(
 	username: string
 ): Promise<boolean> {
-	let registeredUsername: string | null;
-	if (Platform.OS === "ios" || Platform.OS === "android") {
-		registeredUsername = await SecureStore.getItemAsync(
-			"first_login_import_username"
-		);
-	} else {
-		registeredUsername = localStorage.getItem(
-			"first_login_import_username"
-		);
-	}
+	try {
+		let registeredUsername: string | null;
+		if (Platform.OS === "ios" || Platform.OS === "android") {
+			registeredUsername = await SecureStore.getItemAsync(
+				"first_login_import_username"
+			);
+		} else {
+			registeredUsername = localStorage.getItem(
+				"first_login_import_username"
+			);
+		}
 
-	if (registeredUsername !== username.toLowerCase()) return false;
+		if (registeredUsername !== username.toLowerCase()) return false;
 
-	if (Platform.OS === "ios" || Platform.OS === "android") {
-		await SecureStore.deleteItemAsync("first_login_import_username");
-	} else {
-		localStorage.removeItem("first_login_import_username");
+		if (Platform.OS === "ios" || Platform.OS === "android") {
+			await SecureStore.deleteItemAsync("first_login_import_username");
+		} else {
+			localStorage.removeItem("first_login_import_username");
+		}
+		return true;
+	} catch (error) {
+		console.error("Failed to consume first-login import prompt:", error);
+		return false;
 	}
-	return true;
 }
 
 /**

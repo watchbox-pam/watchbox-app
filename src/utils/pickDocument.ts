@@ -1,7 +1,7 @@
 import * as DocumentPicker from "expo-document-picker";
 import { File } from "expo-file-system";
 
-export const pickDocument = async (type: string = "*/*") => {
+export const pickDocument = async (type: string | string[] = "*/*") => {
 	try {
 		const result = await DocumentPicker.getDocumentAsync({
 			type,

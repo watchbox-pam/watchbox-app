@@ -2,7 +2,6 @@ import { useEffect, useState } from "react";
 import {
 	ActivityIndicator,
 	ScrollView,
-	StyleSheet,
 	Text,
 	TouchableOpacity,
 	View
@@ -15,8 +14,9 @@ import ImportMovies, {
 import { fetchMovieImportOptions } from "@/src/services/ProviderService";
 import { importMoviesFromProvider } from "@/src/utils/importMovies";
 import StyledText from "@/src/components/StyledText";
+import styles from "@/src/styles/ImportMoviesOnboardingStyle";
 
-type ImportOption = {
+export type ImportOption = {
 	id: number;
 	name: string;
 	logo_path: string;
@@ -58,7 +58,9 @@ const ImportMoviesOnboardingScreen = () => {
 	return (
 		<ScrollView contentContainerStyle={styles.container}>
 			<View style={styles.content}>
-				<StyledText style={styles.title}>Bienvenue sur WatchBox !</StyledText>
+				<StyledText style={styles.title}>
+					Bienvenue sur WatchBox !
+				</StyledText>
 				<Text style={styles.description}>
 					Vous pouvez importer vos films depuis un service que vous
 					utilisez déjà. Cette étape est facultative.
@@ -83,50 +85,13 @@ const ImportMoviesOnboardingScreen = () => {
 					style={styles.skipButton}
 					disabled={isImporting}
 					onPress={() => router.replace("/")}>
-					<Text style={styles.skipText}>Passer et découvrir WatchBox</Text>
+					<Text style={styles.skipText}>
+						Passer et découvrir WatchBox
+					</Text>
 				</TouchableOpacity>
 			</View>
 		</ScrollView>
 	);
 };
-
-const styles = StyleSheet.create({
-	container: {
-		flexGrow: 1,
-		justifyContent: "center",
-		padding: 20,
-		backgroundColor: "#0A1E38"
-	},
-	content: {
-		width: "100%",
-		maxWidth: 520,
-		alignSelf: "center"
-	},
-	title: {
-		color: "#fff",
-		fontSize: 28,
-		textAlign: "center",
-		marginBottom: 12
-	},
-	description: {
-		color: "#fff",
-		fontSize: 16,
-		lineHeight: 24,
-		textAlign: "center",
-		marginBottom: 28
-	},
-	loader: {
-		marginVertical: 28
-	},
-	skipButton: {
-		alignItems: "center",
-		paddingVertical: 16
-	},
-	skipText: {
-		color: "#fff",
-		fontSize: 16,
-		textDecorationLine: "underline"
-	}
-});
 
 export default ImportMoviesOnboardingScreen;
