@@ -11,16 +11,13 @@ import Toast from "react-native-toast-message";
 import ImportMovies, {
 	ImportProvider
 } from "@/src/components/Param/ImportMovies";
-import { fetchMovieImportOptions } from "@/src/services/ProviderService";
+import {
+	fetchMovieImportOptions,
+	ImportOption
+} from "@/src/services/ProviderService";
 import { importMoviesFromProvider } from "@/src/utils/importMovies";
 import StyledText from "@/src/components/StyledText";
 import styles from "@/src/styles/ImportMoviesOnboardingStyle";
-
-export type ImportOption = {
-	id: number;
-	name: string;
-	logo_path: string;
-};
 
 const ImportMoviesOnboardingScreen = () => {
 	const [movieImports, setMovieImports] = useState<ImportOption[]>([]);

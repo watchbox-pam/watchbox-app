@@ -1,3 +1,4 @@
+import axios from "axios";
 import Playlist from "@/src/models/Playlist";
 import { ApiHelper } from "@/src/utils/axios";
 
@@ -408,7 +409,7 @@ export async function UploadFileToPlaylist(
 			uri: fileUri,
 			type: type,
 			name: name
-		} as any);
+		} as unknown as Blob);
 
 		const options = {
 			headers: {
@@ -434,15 +435,19 @@ export async function UploadFileToPlaylist(
 			};
 		}
 	} catch (error) {
+		const errorMessage = axios.isAxiosError<{ detail?: string }>(error)
+			? (error.response?.data?.detail ?? error.message)
+			: error instanceof Error
+				? error.message
+				: "Unknown error";
+
 		console.error(
 			"Error in UploadFileToPlaylist:",
-			(error as any).response?.data || (error as any).message
+			errorMessage
 		);
 		return {
 			success: false,
-			message:
-				(error as any).message ||
-				"Erreur lors de l'importation du fichier"
+			message: errorMessage || "Erreur lors de l'importation du fichier"
 		};
 	}
 }

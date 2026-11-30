@@ -11,12 +11,7 @@ import {
 import StyledText from "../StyledText";
 import styles from "../../styles/ParamStyle";
 import importMoviesStyles from "../../styles/ImportMoviesStyle";
-
-type Provider = {
-	id: number;
-	name: string;
-	logo_path: string;
-};
+import { ImportOption } from "@/src/services/ProviderService";
 
 export enum ImportProvider {
 	Netflix = 1,
@@ -35,7 +30,7 @@ const ImportMovies = ({
 	onImportProvider,
 	isLoading = false
 }: {
-	movieImports: Provider[];
+	movieImports: ImportOption[];
 	onImportProvider: (provider: ImportProvider) => void;
 	isLoading?: boolean;
 }) => {
@@ -46,8 +41,7 @@ const ImportMovies = ({
 		: importOptions.slice(0, MAX_VISIBLE_IMPORTS);
 
 	return (
-		<View
-			style={[styles.item, importMoviesStyles.item]}>
+		<View style={[styles.item, importMoviesStyles.item]}>
 			<View style={importMoviesStyles.header}>
 				<View>
 					<Text style={styles.text}>Importer vos données</Text>

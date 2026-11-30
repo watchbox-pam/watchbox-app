@@ -1,5 +1,5 @@
 import * as SecureStore from "expo-secure-store";
-import axios, { AxiosInstance, AxiosRequestConfig } from "axios";
+import axios, { AxiosInstance, AxiosRequestConfig, isAxiosError } from "axios";
 import { Platform } from "react-native";
 import { router } from "expo-router";
 
@@ -124,10 +124,16 @@ export abstract class ApiHelper {
 				success: true,
 				data: response.data
 			};
-		} catch (error: any) {
+		} catch (error) {
+			const message = isAxiosError<{ detail?: string }>(error)
+				? (error.response?.data?.detail ?? error.message)
+				: error instanceof Error
+					? error.message
+					: "Unknown error";
+
 			return {
 				success: false,
-				data: error.message
+				data: message
 			};
 		}
 	}

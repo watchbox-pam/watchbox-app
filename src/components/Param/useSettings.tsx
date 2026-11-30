@@ -14,6 +14,7 @@ import {
 } from "@/src/services/ProviderService";
 import Toast from "react-native-toast-message";
 import { router } from "expo-router";
+import { ImportOption } from "@/src/screens/ImportMoviesOnboardingScreen";
 
 type Provider = {
 	id: number;
@@ -36,7 +37,7 @@ export const useSettings = () => {
 	// Data
 	const [userProfile, setUserProfile] = useState<UserProfile | null>(null);
 	const [providers, setProviders] = useState<Provider[]>([]);
-	const [movieImports, setMovieImports] = useState<any[]>([]);
+	const [movieImports, setMovieImports] = useState<ImportOption[]>([]);
 
 	// Loading
 	const [isLoadingProfile, setIsLoadingProfile] = useState(true);
@@ -144,7 +145,15 @@ export const useSettings = () => {
 	const fetchMovieImports = async () => {
 		try {
 			const response = await fetchMovieImportOptions();
-			if (response.success) setMovieImports(response.data);
+			if (response.success && Array.isArray(response.data)) {
+				setMovieImports(response.data);
+			} else {
+				Toast.show({
+					type: "error",
+					text1: "Erreur",
+					text2: "Impossible de récupérer les options d'importation"
+				});
+			}
 		} catch (error) {
 			console.error(error);
 		}

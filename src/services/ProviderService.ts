@@ -1,6 +1,11 @@
 import { ApiHelper } from "@/src/utils/axios";
 import Provider from "@/src/models/Provider";
-import { ImportOption } from "../screens/ImportMoviesOnboardingScreen";
+
+export type ImportOption = {
+	id: number;
+	name: string;
+	logo_path: string;
+};
 
 /**
  * Provider service for fetching streaming providers from the API
@@ -56,7 +61,7 @@ export const fetchMovieImportOptions = async (): Promise<{
 			data: ImportOption[] | string;
 		} = await ApiHelper.get(`/providers/imports`);
 		return data;
-	} catch (error: any) {
+	} catch (error) {
 		return {
 			success: false,
 			data: "Impossible de récupérer les options d'importation"
