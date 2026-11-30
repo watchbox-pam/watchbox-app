@@ -10,11 +10,11 @@ import getPasswordResetToken, {
 } from "@/src/services/ProfileService";
 import {
 	fetchMovieImportOptions,
-	providerService
+	providerService,
+	ImportOption
 } from "@/src/services/ProviderService";
 import Toast from "react-native-toast-message";
 import { router } from "expo-router";
-import { ImportOption } from "@/src/screens/ImportMoviesOnboardingScreen";
 
 type Provider = {
 	id: number;
