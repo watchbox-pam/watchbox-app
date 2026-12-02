@@ -15,7 +15,7 @@ import RNDateTimePicker, {
 } from "@react-native-community/datetimepicker";
 import { router } from "expo-router";
 import Toast from "react-native-toast-message";
-import useSessionStore from "@/src/zustand/sessionStore";
+import useSessionStore, { SessionStore } from "@/src/zustand/sessionStore";
 import useGoogleRegistrationStore from "@/src/zustand/googleRegistrationStore";
 import {
 	completeGoogleRegistration,
@@ -30,7 +30,7 @@ import {
 export default function GoogleRegistrationScreen() {
 	const pending = useGoogleRegistrationStore((state) => state.pending);
 	const clearPending = useGoogleRegistrationStore((state) => state.clear);
-	const signIn = useSessionStore((state: any) => state.signIn);
+	const signIn = useSessionStore((state: SessionStore) => state.signIn);
 
 	const [username, setUsername] = useState<string>(
 		pending?.suggestedUsername ?? ""
@@ -111,17 +111,21 @@ export default function GoogleRegistrationScreen() {
 				return;
 			}
 
-			if (result.status === "error") {
+			if (
+				result.status === "error" ||
+				result.status === "registration_expired"
+			) {
 				Toast.show({
 					type: "error",
 					text1: "Inscription",
 					text2: result.message
 				});
-				// Jeton d'inscription expiré (15 min) : il faut recommencer avec Google
-				if (result.message.includes("expiré")) {
-					await cancelRegistration();
-					router.replace("/base");
-				}
+			}
+
+			// Jeton d'inscription expiré (15 min) : il faut recommencer avec Google
+			if (result.status === "registration_expired") {
+				await cancelRegistration();
+				router.replace("/base");
 			}
 		} finally {
 			setLoading(false);
@@ -139,7 +143,7 @@ export default function GoogleRegistrationScreen() {
 				<Logo />
 			</View>
 			<StyledText style={styles.title}>Bienvenue !</StyledText>
-			<Text style={[styles.linkText, { marginBottom: 15 }]}>
+			<Text style={styles.subtitle}>
 				Dernière étape pour créer votre compte avec {pending.email}
 			</Text>
 

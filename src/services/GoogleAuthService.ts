@@ -7,6 +7,7 @@ import {
 import * as SecureStore from "expo-secure-store";
 import { Platform } from "react-native";
 import { ApiHelper } from "@/src/utils/axios";
+import { formatLocalDate } from "@/src/utils/date";
 
 /**
  * Client ID OAuth Google de type "Application Web".
@@ -41,9 +42,28 @@ export type GoogleSignInResult =
 			email: string;
 			suggestedUsername: string;
 	  }
+	// Jeton d'inscription expiré (15 min) : il faut recommencer avec Google
+	| { status: "registration_expired"; message: string }
 	// L'utilisateur a fermé la fenêtre Google : rien à afficher
 	| { status: "cancelled" }
 	| { status: "error"; message: string };
+
+/** Réponses du backend (POST /users/auth/google et /users/auth/google/register) */
+type LoggedInResponse = {
+	status: "logged_in";
+	user_id: string;
+	username: string;
+	token: string;
+};
+
+type RegistrationRequiredResponse = {
+	status: "registration_required";
+	registration_token: string;
+	email: string;
+	suggested_username: string;
+};
+
+type GoogleAuthResponse = LoggedInResponse | RegistrationRequiredResponse;
 
 let isConfigured = false;
 
@@ -76,7 +96,9 @@ function errorMessage(data: unknown, fallback: string) {
 /**
  * Transforme la réponse "logged_in" du backend en session et l'enregistre.
  */
-async function saveLoggedInResponse(data: any): Promise<GoogleSignInResult> {
+async function saveLoggedInResponse(
+	data: LoggedInResponse
+): Promise<GoogleSignInResult> {
 	const session: GoogleSession = {
 		id: data.user_id,
 		username: data.username,
@@ -146,16 +168,17 @@ export async function signInWithGoogle(): Promise<GoogleSignInResult> {
 			};
 		}
 
-		if (result.data.status === "registration_required") {
+		const data = result.data as GoogleAuthResponse;
+		if (data.status === "registration_required") {
 			return {
 				status: "registration_required",
-				registrationToken: result.data.registration_token,
-				email: result.data.email,
-				suggestedUsername: result.data.suggested_username
+				registrationToken: data.registration_token,
+				email: data.email,
+				suggestedUsername: data.suggested_username
 			};
 		}
 
-		return await saveLoggedInResponse(result.data);
+		return await saveLoggedInResponse(data);
 	} catch (error) {
 		if (isErrorWithCode(error)) {
 			switch (error.code) {
@@ -192,12 +215,22 @@ export async function completeGoogleRegistration(params: {
 		const result = await ApiHelper.post("/users/auth/google/register", {
 			registration_token: params.registrationToken,
 			username: params.username.trim(),
-			// Même format que l'inscription classique (SignupService) : AAAA-MM-JJ
-			birthdate: params.birthdate.toISOString().split("T")[0],
+			// AAAA-MM-JJ en heure locale (le sélecteur renvoie minuit, heure locale)
+			birthdate: formatLocalDate(params.birthdate),
 			country: params.country
 		});
 
 		if (!result.success) {
+			// 401 = jeton d'inscription invalide ou expiré (voir watchbox-back, /users/auth/google/register)
+			if (result.status === 401) {
+				return {
+					status: "registration_expired",
+					message: errorMessage(
+						result.data,
+						"Le délai d'inscription a expiré, recommencez avec Google"
+					)
+				};
+			}
 			return {
 				status: "error",
 				message: errorMessage(
@@ -207,7 +240,7 @@ export async function completeGoogleRegistration(params: {
 			};
 		}
 
-		return await saveLoggedInResponse(result.data);
+		return await saveLoggedInResponse(result.data as LoggedInResponse);
 	} catch (error) {
 		console.error("[GOOGLE AUTH] Erreur inscription :", error);
 		return {

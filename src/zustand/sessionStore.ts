@@ -3,7 +3,7 @@ import * as SecureStore from "expo-secure-store";
 import { Platform } from "react-native";
 import { signOutFromGoogle } from "@/src/services/GoogleAuthService";
 
-type SessionStore = {
+export type SessionStore = {
 	isLoggedIn: boolean;
 	user: {
 		id: string;

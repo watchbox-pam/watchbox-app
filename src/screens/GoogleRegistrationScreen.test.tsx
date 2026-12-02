@@ -10,7 +10,10 @@ import Toast from "react-native-toast-message";
 import GoogleRegistrationScreen from "./GoogleRegistrationScreen";
 import useGoogleRegistrationStore from "@/src/zustand/googleRegistrationStore";
 import useSessionStore from "@/src/zustand/sessionStore";
-import { completeGoogleRegistration } from "@/src/services/GoogleAuthService";
+import {
+	completeGoogleRegistration,
+	signOutFromGoogle
+} from "@/src/services/GoogleAuthService";
 
 jest.mock("expo-router", () => ({
 	router: { replace: jest.fn(), back: jest.fn(), push: jest.fn() }
@@ -118,6 +121,25 @@ describe("GoogleRegistrationScreen", () => {
 		);
 		expect(router.replace).not.toHaveBeenCalled();
 		expect(useGoogleRegistrationStore.getState().pending).toEqual(pending);
+	});
+
+	it("recommence avec Google si le jeton d'inscription a expiré", async () => {
+		mockedComplete.mockResolvedValue({
+			status: "registration_expired",
+			message: "Le délai d'inscription a expiré"
+		});
+		render(<GoogleRegistrationScreen />);
+
+		fireEvent.press(screen.getByText("Date de naissance"));
+		fireEvent.press(screen.getByTestId("dateTimePicker"));
+		fireEvent.press(screen.getByText("Créer mon compte"));
+
+		await waitFor(() =>
+			expect(router.replace).toHaveBeenCalledWith("/base")
+		);
+		expect(router.replace).toHaveBeenCalledTimes(1);
+		expect(signOutFromGoogle).toHaveBeenCalled();
+		expect(useGoogleRegistrationStore.getState().pending).toBeNull();
 	});
 
 	it("ne redirige pas une seconde fois quand l'écran vide l'inscription", () => {

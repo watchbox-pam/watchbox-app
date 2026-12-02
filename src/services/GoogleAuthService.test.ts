@@ -113,7 +113,7 @@ describe("GoogleAuthService", () => {
 		const result = await service.completeGoogleRegistration({
 			registrationToken: "reg",
 			username: "  Arno ",
-			birthdate: new Date("1995-05-20T00:00:00.000Z"),
+			birthdate: new Date(1995, 4, 20), // minuit, heure locale
 			country: "FR"
 		});
 
@@ -136,7 +136,7 @@ describe("GoogleAuthService", () => {
 		const result = await service.completeGoogleRegistration({
 			registrationToken: "reg",
 			username: "Arno",
-			birthdate: new Date("1995-05-20T00:00:00.000Z"),
+			birthdate: new Date(1995, 4, 20), // minuit, heure locale
 			country: "FR"
 		});
 
@@ -145,6 +145,26 @@ describe("GoogleAuthService", () => {
 			message: "Ce pseudo est déjà utilisé"
 		});
 		expect(SecureStore.setItemAsync).not.toHaveBeenCalled();
+	});
+
+	it("signale un jeton d'inscription expiré (401)", async () => {
+		mockedPost.mockResolvedValue({
+			success: false,
+			status: 401,
+			data: "Le jeton d'inscription est invalide ou a expiré"
+		});
+
+		const result = await service.completeGoogleRegistration({
+			registrationToken: "reg",
+			username: "Arno",
+			birthdate: new Date(1995, 4, 20),
+			country: "FR"
+		});
+
+		expect(result).toEqual({
+			status: "registration_expired",
+			message: "Le jeton d'inscription est invalide ou a expiré"
+		});
 	});
 
 	it("ne fait rien si l'utilisateur ferme la fenêtre Google", async () => {
