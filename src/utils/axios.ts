@@ -94,7 +94,8 @@ export abstract class ApiHelper {
 		} catch (error: any) {
 			return {
 				success: false,
-				data: error.response.data.detail
+				// Pas de réponse (serveur injoignable) : error.response est undefined
+				data: error.response?.data?.detail ?? error.message
 			};
 		}
 	}

@@ -1,10 +1,13 @@
 import { StyleSheet } from "react-native";
 
 const RED = "#AC2128";
+// Même fond que le reste de l'app (LayoutStyle)
+const BACKGROUND = "#102A4C";
 
 const styles = StyleSheet.create({
 	container: {
 		flex: 1,
+		backgroundColor: BACKGROUND,
 		paddingHorizontal: 16,
 		paddingTop: 24
 	},
