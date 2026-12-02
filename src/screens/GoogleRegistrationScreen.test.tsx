@@ -1,4 +1,5 @@
 import {
+	act,
 	fireEvent,
 	render,
 	screen,
@@ -89,6 +90,7 @@ describe("GoogleRegistrationScreen", () => {
 		fireEvent.press(screen.getByText("Créer mon compte"));
 
 		await waitFor(() => expect(router.replace).toHaveBeenCalledWith("/"));
+		expect(router.replace).not.toHaveBeenCalledWith("/base");
 		expect(mockedComplete).toHaveBeenCalledWith({
 			registrationToken: "reg",
 			username: "Arno",
@@ -116,6 +118,15 @@ describe("GoogleRegistrationScreen", () => {
 		);
 		expect(router.replace).not.toHaveBeenCalled();
 		expect(useGoogleRegistrationStore.getState().pending).toEqual(pending);
+	});
+
+	it("ne redirige pas une seconde fois quand l'écran vide l'inscription", () => {
+		render(<GoogleRegistrationScreen />);
+
+		// Ce que font le succès, le bouton retour et le jeton expiré
+		act(() => useGoogleRegistrationStore.getState().clear());
+
+		expect(router.replace).not.toHaveBeenCalled();
 	});
 
 	it("revient à l'accueil si aucune inscription n'est en cours", () => {

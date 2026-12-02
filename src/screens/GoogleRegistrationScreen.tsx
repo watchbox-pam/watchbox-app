@@ -9,7 +9,7 @@ import BackButton from "@/src/components/BackButton";
 import Logo from "@/src/components/Logo";
 import styles from "@/src/styles/SignupStyle";
 import StyledText from "@/src/components/StyledText";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import RNDateTimePicker, {
 	DateTimePickerEvent
 } from "@react-native-community/datetimepicker";
@@ -39,12 +39,16 @@ export default function GoogleRegistrationScreen() {
 	const [dtPickerVisible, setDtPickerVisible] = useState<boolean>(false);
 	const [loading, setLoading] = useState<boolean>(false);
 
-	// Écran ouvert sans inscription en cours (ex. après un rechargement) : retour à l'accueil
+	// Écran ouvert sans inscription en cours (ex. après un rechargement) : retour à l'accueil.
+	// On ne regarde que l'état à l'ouverture : quand l'écran vide lui-même l'inscription
+	// (succès, retour, jeton expiré), il gère déjà sa navigation. Réagir à chaque
+	// changement de `pending` ajouterait un second replace("/base").
+	const pendingAtMount = useRef(pending);
 	useEffect(() => {
-		if (!pending) {
+		if (!pendingAtMount.current) {
 			router.replace("/base");
 		}
-	}, [pending]);
+	}, []);
 
 	const onChangeBirthdate = (
 		event: DateTimePickerEvent,
