@@ -16,7 +16,8 @@ export abstract class ApiHelper {
 	private static instance: AxiosInstance = axios.create(ApiHelper.config);
 
 	private static initializeInterceptors() {
-		const allowedEndpoints = ["/login", "/signup", "/base"];
+		// 401 gérés par l'écran appelant (pas de redirection automatique vers /base)
+		const allowedEndpoints = ["/login", "/signup", "/base", "/auth/google"];
 		this.instance.interceptors.response.use(
 			(response) => response,
 			async (error: any) => {
@@ -94,7 +95,9 @@ export abstract class ApiHelper {
 		} catch (error: any) {
 			return {
 				success: false,
-				data: error.response.data.detail
+				// Pas de réponse (serveur injoignable) : error.response est undefined
+				data: error.response?.data?.detail ?? error.message,
+				status: error.response?.status as number | undefined
 			};
 		}
 	}

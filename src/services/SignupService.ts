@@ -4,6 +4,7 @@ import { Encryption } from "@/src/utils/encryption";
 import Country from "@/src/models/Country";
 import { Platform } from "react-native";
 import * as SecureStore from "expo-secure-store";
+import { formatLocalDate } from "@/src/utils/date";
 
 /**
  * Register a new user in the system
@@ -71,7 +72,7 @@ export async function registerUser(user: UserSignup) {
 			password: hashedPassword,
 			salt: salt,
 			country: user.country,
-			birthdate: new Date(user.birthdate).toISOString().split("T")[0]
+			birthdate: formatLocalDate(new Date(user.birthdate))
 		});
 
 		// Handle successful registration
