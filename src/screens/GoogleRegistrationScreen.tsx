@@ -107,7 +107,9 @@ export default function GoogleRegistrationScreen() {
 					text1: "Bienvenue sur Watchbox !",
 					text2: "Votre compte a été créé"
 				});
-				router.replace("/");
+				// Nouveau compte = première connexion : même parcours que l'inscription
+				// classique (LoginScreen), on propose d'importer ses films Netflix / Letterboxd
+				router.replace("/importMovies");
 				return;
 			}
 

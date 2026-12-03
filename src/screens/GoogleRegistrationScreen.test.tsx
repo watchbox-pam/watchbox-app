@@ -80,7 +80,7 @@ describe("GoogleRegistrationScreen", () => {
 		);
 	});
 
-	it("crée le compte, connecte l'utilisateur et ouvre l'accueil", async () => {
+	it("crée le compte, connecte l'utilisateur et propose l'import de films", async () => {
 		mockedComplete.mockResolvedValue({
 			status: "logged_in",
 			session: { id: "u1", username: "Arno", token: "jwt" }
@@ -92,7 +92,9 @@ describe("GoogleRegistrationScreen", () => {
 		fireEvent.press(screen.getByTestId("dateTimePicker"));
 		fireEvent.press(screen.getByText("Créer mon compte"));
 
-		await waitFor(() => expect(router.replace).toHaveBeenCalledWith("/"));
+		await waitFor(() =>
+			expect(router.replace).toHaveBeenCalledWith("/importMovies")
+		);
 		expect(router.replace).not.toHaveBeenCalledWith("/base");
 		expect(mockedComplete).toHaveBeenCalledWith({
 			registrationToken: "reg",
