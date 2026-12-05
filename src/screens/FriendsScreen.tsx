@@ -22,17 +22,6 @@ const FriendsScreen: React.FC = () => {
 		{ id: 3, name: "Charlie" }
 	]);
 	const [search, setSearch] = useState("");
-	const [newFriend, setNewFriend] = useState("");
-
-	const addFriend = () => {
-		if (newFriend.trim()) {
-			setFriends([
-				...friends,
-				{ id: Date.now(), name: newFriend.trim() }
-			]);
-			setNewFriend("");
-		}
-	};
 
 	const filteredFriends = friends.filter((friend) =>
 		friend.name.toLowerCase().includes(search.toLowerCase())
@@ -59,14 +48,6 @@ const FriendsScreen: React.FC = () => {
 					)}
 				/>
 			</KeyboardAvoidingView>
-			<TextInput
-				style={styles.input}
-				placeholder="Ajouter un ami"
-				placeholderTextColor={"#fff"}
-				value={newFriend}
-				onChangeText={setNewFriend}
-			/>
-			<Button title="Ajouter" onPress={addFriend} />
 		</View>
 	);
 };

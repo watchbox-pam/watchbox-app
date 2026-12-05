@@ -42,3 +42,30 @@ export async function followUser(userIdToFollow: string) {
 		};
 	}
 }
+
+export async function getAllUserRelations(userId: string) {
+	try {
+		const result = await ApiHelper.get(`/users/${userId}/relations`);
+
+		if (result.success) {
+			return {
+				success: true,
+				data: result.data
+			};
+		} else {
+			return {
+				success: false,
+				message: result.data || "Erreur lors du follow"
+			};
+		}
+	} catch (error) {
+		// Return error message if the request fails
+		return {
+			success: false,
+			message:
+				error instanceof Error
+					? error.message
+					: "Erreur lors de la récupération du profil"
+		};
+	}
+}

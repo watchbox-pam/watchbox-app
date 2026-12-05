@@ -7,8 +7,6 @@ import {
 import CarouselPoster from "../components/CarouselPoster";
 import CarouselBigPoster from "../components/CarouselBigPoster";
 import CarouselEmotions from "../components/CarouselEmotions";
-//import LogoButton from "../components/Logo";
-import CadrePublicitaire from "../components/CadrePublicitaire";
 import { View, ScrollView, RefreshControl } from "react-native";
 import StyledText from "@/src/components/StyledText";
 import styles from "@/src/styles/HomeStyle";
@@ -16,7 +14,6 @@ import { fetchGenre, fetchPopular } from "@/src/services/HomePageService";
 import useSessionStore from "@/src/zustand/sessionStore";
 import { ActivityIndicator } from "react-native-paper";
 import { ErrorMessage } from "../components/ErrorMessage";
-//import IconProfile from "@/src/components/IconProfile";
 import Header from "../components/Header";
 import Quizz from "../components/QuizzButton";
 import { BackgroundLine } from "../assets/background/BackgroundLine";
