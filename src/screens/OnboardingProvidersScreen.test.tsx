@@ -69,7 +69,10 @@ describe("OnboardingProvidersScreen", () => {
 		fireEvent.press(screen.getByTestId("onboarding-providers-continue"));
 
 		await waitFor(() =>
-			expect(router.replace).toHaveBeenCalledWith("/onboarding/swipe")
+			expect(router.replace).toHaveBeenCalledWith({
+				pathname: "/importMovies",
+				params: { onboarding: "1" }
+			})
 		);
 		expect(saveProviders).toHaveBeenCalledWith([337, 8]);
 	});

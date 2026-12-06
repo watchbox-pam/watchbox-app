@@ -29,7 +29,7 @@ export default function OnboardingSwipeScreen() {
 	const renderHeader = ({ current, total }: SwipeProgress) => (
 		<View style={styles.header}>
 			<View style={styles.topRow}>
-				<Text style={styles.hint}>Étape 2 sur 2</Text>
+				<Text style={styles.hint}>Étape 3 sur 3</Text>
 				<TouchableOpacity
 					testID="onboarding-swipe-skip"
 					style={styles.skip}

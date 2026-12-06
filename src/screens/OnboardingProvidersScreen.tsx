@@ -9,7 +9,7 @@ import {
 	View
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
-import { Redirect, router } from "expo-router";
+import { Href, Redirect, router } from "expo-router";
 import Toast from "react-native-toast-message";
 import styles from "@/src/styles/OnboardingStyle";
 import Provider from "@/src/models/Provider";
@@ -19,8 +19,11 @@ import useSessionStore from "@/src/zustand/sessionStore";
 
 const COLUMNS = 3;
 
-// Écran suivant de l'onboarding
-const NEXT_ROUTE = "/onboarding/swipe";
+// Écran suivant de l'onboarding : import Netflix / Letterboxd (facultatif), puis le swipe
+const NEXT_ROUTE: Href = {
+	pathname: "/importMovies",
+	params: { onboarding: "1" }
+};
 
 export default function OnboardingProvidersScreen() {
 	const isLoggedIn = useSessionStore((state) => state.isLoggedIn);
@@ -123,7 +126,7 @@ export default function OnboardingProvidersScreen() {
 
 	return (
 		<View style={styles.container}>
-			<Text style={styles.step}>Étape 1 sur 2</Text>
+			<Text style={styles.step}>Étape 1 sur 3</Text>
 			<Text style={styles.title}>Vos plateformes</Text>
 			<Text style={styles.subtitle}>
 				Sélectionnez les plateformes de streaming que vous utilisez.
