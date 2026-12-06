@@ -49,6 +49,10 @@ const styles = StyleSheet.create({
 		justifyContent: "center",
 		alignItems: "center"
 	},
+	subtitle: {
+		color: "#fff",
+		marginBottom: 15
+	},
 	linkText: {
 		color: "#fff"
 	},
