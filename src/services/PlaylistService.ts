@@ -441,10 +441,7 @@ export async function UploadFileToPlaylist(
 				? error.message
 				: "Unknown error";
 
-		console.error(
-			"Error in UploadFileToPlaylist:",
-			errorMessage
-		);
+		console.error("Error in UploadFileToPlaylist:", errorMessage);
 		return {
 			success: false,
 			message: errorMessage || "Erreur lors de l'importation du fichier"
