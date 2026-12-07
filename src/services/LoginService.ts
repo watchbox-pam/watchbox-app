@@ -57,9 +57,11 @@ export async function loginUser({
 					id: result.data.user_id,
 					token: result.data.token,
 					username: result.data.username,
-					onboardingCompleted: result.data.onboarding_completed as
-						| boolean
-						| undefined
+					// Absent si le backend ne gère pas encore l'onboarding
+					onboardingCompleted:
+						typeof result.data.onboarding_completed === "boolean"
+							? result.data.onboarding_completed
+							: undefined
 				}
 			};
 		} else {

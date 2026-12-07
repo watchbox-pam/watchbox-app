@@ -95,8 +95,8 @@ export default function OnboardingProvidersScreen() {
 	};
 
 	// Complète la dernière ligne pour garder des tuiles de même taille
-	const rows = [...providers];
-	while (rows.length % COLUMNS !== 0) rows.push(null as unknown as Provider);
+	const rows: (Provider | null)[] = [...providers];
+	while (rows.length % COLUMNS !== 0) rows.push(null);
 
 	const renderTile = ({ item }: { item: Provider | null }) => {
 		if (!item) return <View style={styles.emptySlot} />;
