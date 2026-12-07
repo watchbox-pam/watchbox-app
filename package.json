@@ -31,6 +31,7 @@
     "@react-navigation/stack": "^7.8.9",
     "axios": "1.15.0",
     "expo": "~55.0.26",
+    "expo-apple-authentication": "~55.0.17",
     "expo-blur": "~55.0.13",
     "expo-constants": "~55.0.16",
     "expo-crypto": "~55.0.15",
