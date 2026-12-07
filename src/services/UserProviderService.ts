@@ -3,9 +3,18 @@ import Provider from "@/src/models/Provider";
 
 type ProvidersResult = { success: boolean; data: Provider[] };
 
-function toResult(result: { success: boolean; data: any }): ProvidersResult {
+function isProvider(value: unknown): value is Provider {
+	if (typeof value !== "object" || value === null) return false;
+	const provider = value as Partial<Provider>;
+	return typeof provider.id === "number" && typeof provider.name === "string";
+}
+
+function toResult(result: {
+	success: boolean;
+	data: unknown;
+}): ProvidersResult {
 	if (result.success && Array.isArray(result.data)) {
-		return { success: true, data: result.data };
+		return { success: true, data: result.data.filter(isProvider) };
 	}
 	return { success: false, data: [] };
 }
