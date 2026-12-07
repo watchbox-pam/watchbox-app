@@ -12,6 +12,14 @@ const styles = StyleSheet.create({
 		maxWidth: 520,
 		alignSelf: "center"
 	},
+	step: {
+		color: "#9AA4B2",
+		fontSize: 13,
+		textTransform: "uppercase",
+		letterSpacing: 1,
+		textAlign: "center",
+		marginBottom: 6
+	},
 	title: {
 		color: "#fff",
 		fontSize: 28,
