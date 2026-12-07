@@ -6,7 +6,7 @@ import {
 	TouchableOpacity,
 	View
 } from "react-native";
-import { router } from "expo-router";
+import { Href, router, useLocalSearchParams } from "expo-router";
 import Toast from "react-native-toast-message";
 import ImportMovies, {
 	ImportProvider
@@ -19,7 +19,16 @@ import { importMoviesFromProvider } from "@/src/utils/importMovies";
 import StyledText from "@/src/components/StyledText";
 import styles from "@/src/styles/ImportMoviesOnboardingStyle";
 
+// Étape suivante quand la page fait partie de l'onboarding (plateformes → import → swipe)
+const ONBOARDING_NEXT_ROUTE: Href = "/onboarding/swipe";
+
 const ImportMoviesOnboardingScreen = () => {
+	// ?onboarding=1 : ouverte depuis l'écran des plateformes (WBX-215).
+	// Sans ce paramètre (première connexion avec un back plus ancien), on garde le comportement d'origine.
+	const { onboarding } = useLocalSearchParams<{ onboarding?: string }>();
+	const inOnboarding = onboarding === "1";
+	const nextRoute: Href = inOnboarding ? ONBOARDING_NEXT_ROUTE : "/";
+
 	const [movieImports, setMovieImports] = useState<ImportOption[]>([]);
 	const [isLoading, setIsLoading] = useState(true);
 	const [isImporting, setIsImporting] = useState(false);
@@ -46,7 +55,7 @@ const ImportMoviesOnboardingScreen = () => {
 		setIsImporting(true);
 		try {
 			const imported = await importMoviesFromProvider(provider);
-			if (imported) router.replace("/");
+			if (imported) router.replace(nextRoute);
 		} finally {
 			setIsImporting(false);
 		}
@@ -55,6 +64,7 @@ const ImportMoviesOnboardingScreen = () => {
 	return (
 		<ScrollView contentContainerStyle={styles.container}>
 			<View style={styles.content}>
+				{inOnboarding && <Text style={styles.step}>Étape 2 sur 3</Text>}
 				<StyledText style={styles.title}>
 					Bienvenue sur WatchBox !
 				</StyledText>
@@ -81,9 +91,11 @@ const ImportMoviesOnboardingScreen = () => {
 					accessibilityRole="button"
 					style={styles.skipButton}
 					disabled={isImporting}
-					onPress={() => router.replace("/")}>
+					onPress={() => router.replace(nextRoute)}>
 					<Text style={styles.skipText}>
-						Passer et découvrir WatchBox
+						{inOnboarding
+							? "Passer cette étape"
+							: "Passer et découvrir WatchBox"}
 					</Text>
 				</TouchableOpacity>
 			</View>
