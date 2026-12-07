@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import {
 	ActivityIndicator,
 	FlatList,
@@ -35,6 +35,8 @@ export default function OnboardingProvidersScreen() {
 	const [loadError, setLoadError] = useState(false);
 	const [selection, setSelection] = useState<number[]>([]);
 	const [saving, setSaving] = useState(false);
+	// Passe à true au premier clic : à partir de là, la sélection appartient à l'utilisateur
+	const userTouchedRef = useRef(false);
 
 	const fetchProviders = useCallback(async () => {
 		setLoadingProviders(true);
@@ -54,21 +56,26 @@ export default function OnboardingProvidersScreen() {
 		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, []);
 
-	// Pré-coche ce que l'utilisateur avait déjà choisi (ancienne sélection locale)
+	// Pré-coche ce que l'utilisateur avait déjà choisi. Le store se met à jour deux fois
+	// (copie locale, puis réponse du serveur) : on suit ces mises à jour tant que
+	// l'utilisateur n'a rien coché, pour ne jamais écraser ses clics.
 	useEffect(() => {
-		if (isLoaded) setSelection(selectedProviders);
+		if (isLoaded && !userTouchedRef.current)
+			setSelection(selectedProviders);
 	}, [isLoaded, selectedProviders]);
 
 	if (!isLoggedIn) {
 		return <Redirect href="/base" />;
 	}
 
-	const toggle = (id: number) =>
+	const toggle = (id: number) => {
+		userTouchedRef.current = true;
 		setSelection((current) =>
 			current.includes(id)
 				? current.filter((p) => p !== id)
 				: [...current, id]
 		);
+	};
 
 	const handleContinue = async () => {
 		if (saving) return;

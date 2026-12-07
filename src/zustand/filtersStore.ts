@@ -53,12 +53,18 @@ const useFiltersStore = create<FiltersStore>((set, get) => ({
 	searchFilter: null,
 
 	loadProviders: async () => {
+		// Si une sauvegarde (ou une déconnexion) a lieu pendant le chargement,
+		// la réponse du serveur est périmée : on ne l'applique pas
+		const requestId = lastRequestId;
+
 		// 1. Copie locale tout de suite
 		const local = await readLocal();
+		if (requestId !== lastRequestId) return;
 		set({ selectedProviders: local, isLoaded: true });
 
 		// 2. Puis la version du serveur
 		const remote = await getMyProviders();
+		if (requestId !== lastRequestId) return;
 		if (!remote.success) return; // hors ligne : on garde la copie locale
 
 		const remoteIds = remote.data.map((p) => p.id);

@@ -1,4 +1,5 @@
 import {
+	act,
 	fireEvent,
 	render,
 	screen,
@@ -75,6 +76,31 @@ describe("OnboardingProvidersScreen", () => {
 			})
 		);
 		expect(saveProviders).toHaveBeenCalledWith([337, 8]);
+	});
+
+	it("suit la réponse du serveur tant que l'utilisateur n'a rien coché", async () => {
+		render(<OnboardingProvidersScreen />);
+		await screen.findByText("Netflix");
+
+		act(() => useFiltersStore.setState({ selectedProviders: [8, 119] }));
+
+		expect(screen.getByText("2 plateformes sélectionnées")).toBeTruthy();
+	});
+
+	it("n'écrase pas les clics de l'utilisateur quand le store change", async () => {
+		saveProviders.mockResolvedValue(true);
+		render(<OnboardingProvidersScreen />);
+		await screen.findByText("Netflix");
+
+		fireEvent.press(screen.getByTestId("provider-8"));
+		// Réponse du serveur qui arrive après le clic
+		act(() => useFiltersStore.setState({ selectedProviders: [119] }));
+
+		expect(screen.getByText("2 plateformes sélectionnées")).toBeTruthy();
+		fireEvent.press(screen.getByTestId("onboarding-providers-continue"));
+		await waitFor(() =>
+			expect(saveProviders).toHaveBeenCalledWith([337, 8])
+		);
 	});
 
 	it("permet de continuer sans plateforme", async () => {

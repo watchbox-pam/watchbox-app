@@ -67,6 +67,24 @@ describe("filtersStore", () => {
 		expect(useFiltersStore.getState().selectedProviders).toEqual([]);
 	});
 
+	it("une réponse lente du serveur n'écrase pas une sauvegarde plus récente", async () => {
+		let resolveGet: (value: unknown) => void = () => {};
+		mockedGet.mockReturnValue(
+			new Promise((resolve) => {
+				resolveGet = resolve;
+			})
+		);
+
+		const loading = useFiltersStore.getState().loadProviders();
+		// Laisse passer la lecture de la copie locale
+		await new Promise((resolve) => setTimeout(resolve, 0));
+		await useFiltersStore.getState().saveProviders([8]);
+		resolveGet({ success: true, data: providers([337]) });
+		await loading;
+
+		expect(useFiltersStore.getState().selectedProviders).toEqual([8]);
+	});
+
 	it("garde la copie locale si le serveur ne répond pas", async () => {
 		secureStore.selectedProviders = JSON.stringify([8]);
 		mockedGet.mockResolvedValue({ success: false, data: [] });
