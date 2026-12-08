@@ -3,7 +3,7 @@ import { router } from "expo-router";
 import styles from "@/src/styles/CarouselPosterStyle";
 
 // Horizontal poster carousel component
-export default function CarouselPoster({ data }: any) {
+export default function CarouselPoster({ data, mediaType = "movie" }: any) {
 	// Return empty container if there's no data
 	if (!data || data.length === 0) {
 		return <View style={styles.container} />;
@@ -24,7 +24,10 @@ export default function CarouselPoster({ data }: any) {
 						]}
 						onPress={() =>
 							router.push({
-								pathname: "/(app)/(tabs)/movie/[id]",
+								pathname:
+									mediaType === "tv"
+										? "/(app)/(tabs)/serie/[id]"
+										: "/(app)/(tabs)/movie/[id]",
 								params: { id: item.id.toString() }
 							})
 						}>

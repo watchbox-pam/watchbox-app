@@ -12,7 +12,11 @@ import CadrePublicitaire from "../components/CadrePublicitaire";
 import { View, ScrollView, RefreshControl } from "react-native";
 import StyledText from "@/src/components/StyledText";
 import styles from "@/src/styles/HomeStyle";
-import { fetchGenre, fetchPopular } from "@/src/services/HomePageService";
+import {
+	fetchGenre,
+	fetchPopular,
+	fetchPopularSeries
+} from "@/src/services/HomePageService";
 import useSessionStore from "@/src/zustand/sessionStore";
 import { ActivityIndicator } from "react-native-paper";
 import { ErrorMessage } from "../components/ErrorMessage";
@@ -21,10 +25,16 @@ import Header from "../components/Header";
 import Quizz from "../components/QuizzButton";
 import { BackgroundLine } from "../assets/background/BackgroundLine";
 
+// A row of posters on the home screen
+type HomeSection = {
+	title?: string;
+	subtitle?: string;
+	movies: any[];
+	mediaType?: "movie" | "tv";
+};
+
 export default function HomeScreen() {
-	const [movies, setMovies] = useState<
-		{ title?: string; subtitle?: string; movies: any[] }[]
-	>([]);
+	const [movies, setMovies] = useState<HomeSection[]>([]);
 	const [loading, setLoading] = useState(true);
 	const [error, setError] = useState(false);
 
@@ -46,12 +56,13 @@ export default function HomeScreen() {
 	// Fetch movie data from multiple endpoints
 	const fetchMovies = async () => {
 		try {
-			const list = [];
+			const list: HomeSection[] = [];
 			const popularDay = await fetchPopular("day");
 			const popularWeek = await fetchPopular("week");
 			const actionGenre = await fetchGenre("28");
 			const comedyGenre = await fetchGenre("35");
 			const dramaGenre = await fetchGenre("18");
+			const popularSeriesWeek = await fetchPopularSeries("week");
 
 			// If any fetch fails, show error state
 			if (
@@ -82,7 +93,19 @@ export default function HomeScreen() {
 					subtitle:
 						"Envie de ressentir une émotion particulière pendant ton prochain film ?",
 					movies: popularWeek.data["results"]
-				},
+				}
+			);
+
+			// The series row is optional: if it fails, the rest of the home still shows
+			if (popularSeriesWeek.success) {
+				list.push({
+					title: "Séries populaires cette semaine",
+					movies: popularSeriesWeek.data["results"],
+					mediaType: "tv"
+				});
+			}
+
+			list.push(
 				{
 					title: "Action",
 					movies: actionGenre.data["results"]
@@ -148,32 +171,38 @@ export default function HomeScreen() {
 				<Header title={`Hello there, ${currentUser.identifier}`} />
 
 				{movies &&
-					movies.map(({ title, subtitle, movies }, index) => (
-						<View key={index}>
-							<View style={styles.WatchList}>
-								<View style={styles.TitleWatchList}>
-									<StyledText
-										style={styles.MainTitleWatchList}>
-										{title}
-									</StyledText>
-									{index <= 2 && subtitle && (
+					movies.map(
+						({ title, subtitle, movies, mediaType }, index) => (
+							<View key={index}>
+								<View style={styles.WatchList}>
+									<View style={styles.TitleWatchList}>
 										<StyledText
-											style={styles.SubTitleWatchList}>
-											{subtitle}
+											style={styles.MainTitleWatchList}>
+											{title}
 										</StyledText>
-									)}
+										{index <= 2 && subtitle && (
+											<StyledText
+												style={
+													styles.SubTitleWatchList
+												}>
+												{subtitle}
+											</StyledText>
+										)}
+									</View>
+									{movies &&
+										(index === 0 ? (
+											<CarouselBigPoster data={movies} />
+										) : index === 2 ? (
+											<CarouselEmotions />
+										) : (
+											<CarouselPoster
+												data={movies}
+												mediaType={mediaType}
+											/>
+										))}
 								</View>
-								{movies &&
-									(index === 0 ? (
-										<CarouselBigPoster data={movies} />
-									) : index === 2 ? (
-										<CarouselEmotions />
-									) : (
-										<CarouselPoster data={movies} />
-									))}
-							</View>
-							{(index + 1) % 5 === 0 && <Quizz />}
-							{/* {(index + 1) % 3 === 0 && (
+								{(index + 1) % 5 === 0 && <Quizz />}
+								{/* {(index + 1) % 3 === 0 && (
                                 <CadrePublicitaire
                                     title="🎬 Streaming Premium"
                                     description="Profitez de 30 jours gratuits sur toutes les plateformes"
@@ -181,8 +210,9 @@ export default function HomeScreen() {
                                     link="https://example.com"
                                 />
                             )} */}
-						</View>
-					))}
+							</View>
+						)
+					)}
 			</ScrollView>
 		</View>
 	);
