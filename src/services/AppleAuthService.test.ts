@@ -38,6 +38,7 @@ describe("AppleAuthService", () => {
 	it("envoie le jeton, le nonce brut et le prénom, puis enregistre la session", async () => {
 		mockedSignIn.mockResolvedValue({
 			identityToken: "apple-token",
+			authorizationCode: "code-apple",
 			fullName: { givenName: "Arnaud" }
 		});
 		mockedPost.mockResolvedValue({
@@ -59,7 +60,8 @@ describe("AppleAuthService", () => {
 		expect(mockedPost).toHaveBeenCalledWith("/users/auth/apple", {
 			identity_token: "apple-token",
 			nonce: "uuiduuid",
-			given_name: "Arnaud"
+			given_name: "Arnaud",
+			authorization_code: "code-apple"
 		});
 		expect(result).toEqual({
 			status: "logged_in",
@@ -90,6 +92,7 @@ describe("AppleAuthService", () => {
 			suggestedUsername: "abc"
 		});
 		expect(mockedPost.mock.calls[0][1].given_name).toBeNull();
+		expect(mockedPost.mock.calls[0][1].authorization_code).toBeNull();
 	});
 
 	it("ne fait rien si l'utilisateur ferme la fenêtre Apple", async () => {

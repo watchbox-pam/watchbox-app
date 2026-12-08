@@ -76,7 +76,10 @@ export async function signInWithApple(): Promise<ExternalSignInResult> {
 			identity_token: credential.identityToken,
 			nonce: rawNonce,
 			// Apple ne donne le prénom qu'à la toute première connexion : sert à proposer un pseudo
-			given_name: credential.fullName?.givenName ?? null
+			given_name: credential.fullName?.givenName ?? null,
+			// Code à usage unique (5 min) : le backend l'échange pour pouvoir révoquer le lien
+			// avec Apple quand l'utilisateur supprime son compte (exigence d'Apple)
+			authorization_code: credential.authorizationCode ?? null
 		});
 
 		if (!result.success) {
