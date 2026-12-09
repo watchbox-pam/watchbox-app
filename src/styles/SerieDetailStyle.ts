@@ -27,6 +27,52 @@ const styles = StyleSheet.create({
 	seasonEpisodes: {
 		fontSize: 12,
 		opacity: 0.7
+	},
+
+	// Season page: no banner, so the header is pushed under the back button
+	seasonHeader: {
+		marginTop: 80
+	},
+	noImage: {
+		backgroundColor: "#1B2F4D"
+	},
+
+	// Season page: list of episodes
+	episodesContainer: {
+		width: "100%",
+		paddingRight: 20,
+		paddingLeft: 20,
+		marginTop: 30
+	},
+	episodeItem: {
+		marginTop: 16
+	},
+	episodeHeader: {
+		flexDirection: "row",
+		alignItems: "center"
+	},
+	episodeStill: {
+		width: 140,
+		height: 79,
+		borderRadius: 6,
+		backgroundColor: "#1B2F4D"
+	},
+	episodeInfo: {
+		flex: 1,
+		marginLeft: 12
+	},
+	episodeTitle: {
+		fontSize: 16
+	},
+	episodeMeta: {
+		fontSize: 12,
+		opacity: 0.7,
+		marginTop: 4
+	},
+	episodeOverview: {
+		fontSize: 13,
+		opacity: 0.85,
+		marginTop: 8
 	}
 });
 

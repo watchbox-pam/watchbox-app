@@ -18,3 +18,26 @@ export const fetchSerieDetails = async (serieId: number) => {
 		};
 	}
 };
+
+/**
+ * Fetch the details of a season of a TV series, with its episodes.
+ * @param serieId The TMDB identifier of the series.
+ * @param seasonNumber The number of the season.
+ * @returns An object containing success status and season data or an error message.
+ */
+export const fetchSeasonDetails = async (
+	serieId: number,
+	seasonNumber: number
+) => {
+	try {
+		const data: { success: boolean; data: any } = await ApiHelper.get(
+			`/tv/id/${serieId}/season/${seasonNumber}`
+		);
+		return data;
+	} catch (error: any) {
+		return {
+			success: false,
+			data: "Impossible de récupérer la saison"
+		};
+	}
+};

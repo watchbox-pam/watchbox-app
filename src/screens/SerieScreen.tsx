@@ -1,8 +1,9 @@
-import { useLocalSearchParams } from "expo-router";
+import { router, useLocalSearchParams } from "expo-router";
 import React, { useCallback, useEffect, useState } from "react";
 import {
 	FlatList,
 	Image,
+	Pressable,
 	RefreshControl,
 	ScrollView,
 	View
@@ -212,7 +213,21 @@ export default function SerieScreen() {
 						showsHorizontalScrollIndicator={false}
 						keyExtractor={(season) => season.id.toString()}
 						renderItem={({ item: season }) => (
-							<View style={serieStyles.seasonItem}>
+							<Pressable
+								style={({ pressed }) => [
+									serieStyles.seasonItem,
+									pressed && { opacity: 0.8 }
+								]}
+								onPress={() =>
+									router.push({
+										pathname:
+											"/(app)/(tabs)/serie/[id]/season/[number]",
+										params: {
+											id: serie.id.toString(),
+											number: season.season_number.toString()
+										}
+									})
+								}>
 								{season.poster_path ? (
 									<Image
 										source={{
@@ -233,7 +248,7 @@ export default function SerieScreen() {
 								<StyledText style={serieStyles.seasonEpisodes}>
 									{`${season.episode_count} épisode${season.episode_count > 1 ? "s" : ""}`}
 								</StyledText>
-							</View>
+							</Pressable>
 						)}
 					/>
 				</View>

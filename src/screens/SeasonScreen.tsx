@@ -1,0 +1,308 @@
+import { useLocalSearchParams } from "expo-router";
+import React, { useCallback, useEffect, useState } from "react";
+import { Image, RefreshControl, ScrollView, View } from "react-native";
+import YoutubePlayer from "react-native-youtube-iframe";
+import { ActivityIndicator } from "react-native-paper";
+import {
+	startScreenTracking,
+	endScreenTracking
+} from "@/src/services/analytics";
+
+import BackButton from "@/src/components/BackButton";
+import StyledText from "@/src/components/StyledText";
+import Tag from "@/src/components/Tag";
+import TagList from "@/src/components/TagList";
+import CarouselCasting from "@/src/components/CarouselCasting";
+
+import styles from "@/src/styles/MovieDetailStyle";
+import serieStyles from "@/src/styles/SerieDetailStyle";
+import { fetchSeasonDetails } from "@/src/services/SerieDetailService";
+import useSessionStore from "../zustand/sessionStore";
+import { ErrorMessage } from "../components/ErrorMessage";
+
+const TMDB_IMAGE_URL = "https://image.tmdb.org/t/p/original";
+const TMDB_STILL_URL = "https://image.tmdb.org/t/p/w300";
+
+export default function SeasonScreen() {
+	const [loading, setLoading] = useState(true);
+	const [error, setError] = useState(false);
+	const { id, number }: { id: string; number: string } =
+		useLocalSearchParams();
+
+	const [season, setSeason] = useState<undefined | SeasonProps>();
+
+	const currentUser = useSessionStore((state: any) => state.user);
+
+	const [refreshing, setRefreshing] = useState(false);
+	const onRefresh = useCallback(() => {
+		setRefreshing(true);
+	}, []);
+
+	const handleRetry = useCallback(() => {
+		setError(false);
+		setRefreshing(true);
+	}, []);
+
+	useEffect(() => {
+		startScreenTracking("SeasonDetail");
+
+		return () => {
+			endScreenTracking();
+		};
+	}, []);
+
+	const fetchData = async () => {
+		try {
+			setLoading(true);
+
+			const response = await fetchSeasonDetails(+id, +number);
+			if (response.success && response.data) {
+				setSeason(response.data);
+			} else {
+				setError(true);
+			}
+		} catch (e) {
+			console.error(e);
+			setError(true);
+		} finally {
+			setLoading(false);
+		}
+	};
+
+	useEffect(() => {
+		const userId = currentUser && currentUser.id;
+
+		if (userId && typeof userId === "string") {
+			fetchData();
+		} else {
+			setError(true);
+			setLoading(false);
+		}
+		if (refreshing) {
+			setRefreshing(false);
+		}
+		// eslint-disable-next-line react-hooks/exhaustive-deps
+	}, [id, number, currentUser, refreshing]);
+
+	if (error) {
+		return <ErrorMessage onRetry={handleRetry} />;
+	}
+
+	if (loading) {
+		return (
+			<View style={styles.loading} testID="loading">
+				<ActivityIndicator size="large" color="#fff" />
+			</View>
+		);
+	}
+
+	return (
+		<ScrollView
+			style={styles.container}
+			contentContainerStyle={styles.contentContainer}
+			overScrollMode="never"
+			refreshControl={
+				<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
+			}>
+			<View style={styles.headers}>
+				<BackButton />
+			</View>
+
+			<View style={[styles.infoContainer, serieStyles.seasonHeader]}>
+				<View style={styles.imagePosterContainer}>
+					{season?.poster_path ? (
+						<Image
+							testID="season-poster"
+							source={{
+								uri: TMDB_IMAGE_URL + season.poster_path
+							}}
+							style={styles.imagePoster}
+						/>
+					) : (
+						<View
+							style={[styles.imagePoster, serieStyles.noImage]}
+						/>
+					)}
+				</View>
+				<View style={styles.infoDiv} testID="season-info">
+					{season?.serie_name ? (
+						<StyledText style={styles.text}>
+							{season.serie_name}
+						</StyledText>
+					) : null}
+					<StyledText
+						style={styles.title}
+						numberOfLines={2}
+						ellipsizeMode="tail"
+						adjustsFontSizeToFit>
+						{season?.name}
+					</StyledText>
+					<StyledText style={styles.text}>
+						{formatSeasonInfo(season)}
+					</StyledText>
+					<StyledText style={styles.text}>
+						{formatAirDates(season)}
+					</StyledText>
+
+					{season?.age_restriction && (
+						<Tag style={styles.tagAgeContainer}>
+							<StyledText style={styles.textTag}>
+								{`+${season.age_restriction}`}
+							</StyledText>
+						</Tag>
+					)}
+
+					<TagList
+						testID="season-tags"
+						tags={
+							season?.genres
+								? season.genres.map((genre) => genre.name)
+								: []
+						}
+					/>
+				</View>
+			</View>
+
+			{season?.overview ? (
+				<View testID="season-overview" style={{ marginBottom: 20 }}>
+					<StyledText style={styles.description}>
+						{season.overview}
+					</StyledText>
+				</View>
+			) : null}
+
+			{season?.video_key ? (
+				<View style={styles.videoContainer} testID="season-video">
+					<StyledText style={styles.textCasting}>
+						Bande annonce
+					</StyledText>
+					<YoutubePlayer
+						height={275}
+						play={false}
+						videoId={season.video_key}
+					/>
+				</View>
+			) : null}
+
+			<View
+				style={serieStyles.episodesContainer}
+				testID="season-episodes">
+				<StyledText style={styles.textCasting}>Épisodes</StyledText>
+				{season?.episodes.map((episode) => (
+					<View key={episode.id} style={serieStyles.episodeItem}>
+						<View style={serieStyles.episodeHeader}>
+							{episode.still_path ? (
+								<Image
+									source={{
+										uri: TMDB_STILL_URL + episode.still_path
+									}}
+									style={serieStyles.episodeStill}
+								/>
+							) : (
+								<View style={serieStyles.episodeStill} />
+							)}
+							<View style={serieStyles.episodeInfo}>
+								<StyledText
+									style={serieStyles.episodeTitle}
+									numberOfLines={2}>
+									{`${episode.episode_number}. ${episode.name}`}
+								</StyledText>
+								<StyledText style={serieStyles.episodeMeta}>
+									{formatEpisodeInfo(episode)}
+								</StyledText>
+							</View>
+						</View>
+						{episode.overview ? (
+							<StyledText
+								style={serieStyles.episodeOverview}
+								numberOfLines={3}>
+								{episode.overview}
+							</StyledText>
+						) : null}
+					</View>
+				))}
+			</View>
+
+			{season?.casting && season.casting.length > 0 && (
+				<View style={styles.castingContainer}>
+					<StyledText style={styles.textCasting}>Casting</StyledText>
+					<CarouselCasting
+						cast={season.casting}
+						testID="carousel-casting"
+					/>
+				</View>
+			)}
+		</ScrollView>
+	);
+}
+
+// "10 épisodes • 9h 27min"
+const formatSeasonInfo = (season?: SeasonProps) => {
+	if (!season) return "";
+	const count = season.episodes.length;
+	const episodes = `${count} épisode${count > 1 ? "s" : ""}`;
+	if (!season.total_runtime) return episodes;
+	const hours = Math.floor(season.total_runtime / 60);
+	const minutes = season.total_runtime % 60;
+	const duration = hours > 0 ? `${hours}h ${minutes}min` : `${minutes}min`;
+	return `${episodes} • ${duration}`;
+};
+
+// "17/04/2011 – 19/06/2011", or a single date when the season has one episode
+const formatAirDates = (season?: SeasonProps) => {
+	const first = season?.first_episode_date ?? season?.air_date;
+	if (!first) return "";
+	const toFr = (date: string) => new Date(date).toLocaleDateString("fr-FR");
+	const last = season?.last_episode_date;
+	return last && last !== first
+		? `${toFr(first)} – ${toFr(last)}`
+		: toFr(first);
+};
+
+// "17/04/2011 • 62 min"
+const formatEpisodeInfo = (episode: Episode) => {
+	const parts = [];
+	if (episode.air_date) {
+		parts.push(new Date(episode.air_date).toLocaleDateString("fr-FR"));
+	}
+	if (episode.runtime) {
+		parts.push(`${episode.runtime} min`);
+	}
+	return parts.join(" • ");
+};
+
+type Episode = {
+	id: number;
+	episode_number: number;
+	name: string;
+	overview: string;
+	still_path: string | null;
+	air_date: string | null;
+	runtime: number | null;
+	vote_average: number;
+};
+
+export type SeasonProps = {
+	id: number;
+	tv_id: number;
+	season_number: number;
+	name: string;
+	overview: string;
+	poster_path: string | null;
+	air_date: string | null;
+	vote_average: number;
+	serie_name: string | null;
+	genres: { id: number; name: string }[];
+	age_restriction: string | null;
+	first_episode_date: string | null;
+	last_episode_date: string | null;
+	total_runtime: number;
+	episodes: Episode[];
+	casting: {
+		id: number;
+		name: string;
+		profile_path: string | null;
+		character?: string | null;
+	}[];
+	video_key: string | null;
+};
