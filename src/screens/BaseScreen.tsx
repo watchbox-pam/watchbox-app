@@ -17,10 +17,16 @@ import useSessionStore from "@/src/zustand/sessionStore";
 import useGoogleRegistrationStore from "@/src/zustand/googleRegistrationStore";
 import * as SecureStore from "expo-secure-store";
 import Toast from "react-native-toast-message";
+import * as AppleAuthentication from "expo-apple-authentication";
 import {
 	isGoogleSignInAvailable,
 	signInWithGoogle
 } from "@/src/services/GoogleAuthService";
+import {
+	isAppleSignInAvailable,
+	signInWithApple
+} from "@/src/services/AppleAuthService";
+import { ExternalProvider, PROVIDER_LABELS } from "@/src/services/externalAuth";
 
 export default function BaseScreen() {
 	// Retrieve the signIn function from the session store
@@ -58,17 +64,28 @@ export default function BaseScreen() {
 		}
 	};
 
-	const [googleLoading, setGoogleLoading] = useState<boolean>(false);
-	const setPendingGoogleRegistration = useGoogleRegistrationStore(
+	// Fournisseur dont la connexion est en cours (un seul à la fois)
+	const [externalLoading, setExternalLoading] =
+		useState<ExternalProvider | null>(null);
+	const [appleAvailable, setAppleAvailable] = useState<boolean>(false);
+	const setPendingRegistration = useGoogleRegistrationStore(
 		(state) => state.setPending
 	);
 
-	// Connexion ou inscription avec un compte Google
-	const handleGoogleSignIn = async () => {
-		if (googleLoading) return;
-		setGoogleLoading(true);
+	// « Se connecter avec Apple » : uniquement sur iPhone
+	useEffect(() => {
+		isAppleSignInAvailable().then(setAppleAvailable);
+	}, []);
+
+	// Connexion ou inscription avec un compte Google ou Apple
+	const handleExternalSignIn = async (provider: ExternalProvider) => {
+		if (externalLoading) return;
+		setExternalLoading(provider);
 		try {
-			const result = await signInWithGoogle();
+			const result =
+				provider === "apple"
+					? await signInWithApple()
+					: await signInWithGoogle();
 
 			switch (result.status) {
 				case "logged_in":
@@ -83,7 +100,8 @@ export default function BaseScreen() {
 
 				case "registration_required":
 					// Nouveau compte : on demande le pseudo et la date de naissance
-					setPendingGoogleRegistration({
+					setPendingRegistration({
+						provider,
 						registrationToken: result.registrationToken,
 						email: result.email,
 						suggestedUsername: result.suggestedUsername
@@ -94,17 +112,17 @@ export default function BaseScreen() {
 				case "error":
 					Toast.show({
 						type: "error",
-						text1: "Connexion avec Google",
+						text1: `Connexion avec ${PROVIDER_LABELS[provider]}`,
 						text2: result.message
 					});
 					return;
 
 				case "cancelled":
-					// L'utilisateur a fermé la fenêtre Google : rien à afficher
+					// L'utilisateur a fermé la fenêtre Google / Apple : rien à afficher
 					return;
 			}
 		} finally {
-			setGoogleLoading(false);
+			setExternalLoading(null);
 		}
 	};
 
@@ -135,20 +153,50 @@ export default function BaseScreen() {
 					<Text style={styles.buttonText}>Créez votre compte</Text>
 				</TouchableOpacity>
 
+				{(isGoogleSignInAvailable || appleAvailable) && (
+					<View style={styles.separator}>
+						<View style={styles.separatorLine} />
+						<Text style={styles.separatorText}>ou</Text>
+						<View style={styles.separatorLine} />
+					</View>
+				)}
+
+				{/* Bouton officiel d'Apple (imposé par Apple), affiché uniquement sur iPhone */}
+				{appleAvailable && (
+					<View
+						style={[
+							styles.appleButton,
+							externalLoading !== null &&
+								styles.externalButtonDisabled
+						]}
+						pointerEvents={
+							externalLoading !== null ? "none" : "auto"
+						}>
+						<AppleAuthentication.AppleAuthenticationButton
+							buttonType={
+								AppleAuthentication
+									.AppleAuthenticationButtonType.CONTINUE
+							}
+							buttonStyle={
+								AppleAuthentication
+									.AppleAuthenticationButtonStyle.WHITE
+							}
+							cornerRadius={12}
+							style={styles.appleButtonNative}
+							onPress={() => handleExternalSignIn("apple")}
+						/>
+					</View>
+				)}
+
 				{isGoogleSignInAvailable && (
 					<>
-						<View style={styles.separator}>
-							<View style={styles.separatorLine} />
-							<Text style={styles.separatorText}>ou</Text>
-							<View style={styles.separatorLine} />
-						</View>
 						<TouchableOpacity
 							style={styles.googleButton}
-							onPress={handleGoogleSignIn}
-							disabled={googleLoading}
+							onPress={() => handleExternalSignIn("google")}
+							disabled={externalLoading !== null}
 							accessibilityRole="button"
 							accessibilityLabel="Continuer avec Google">
-							{googleLoading ? (
+							{externalLoading === "google" ? (
 								<ActivityIndicator color="#757575" />
 							) : (
 								<>
