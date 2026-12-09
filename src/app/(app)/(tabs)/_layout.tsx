@@ -61,6 +61,10 @@ export default function TabLayout() {
 					name="serie/[id]/season/[number]"
 					options={{ href: null }}
 				/>
+				<Tabs.Screen
+					name="serie/[id]/season/[number]/episode/[episode]"
+					options={{ href: null }}
+				/>
 				<Tabs.Screen name="person/[id]" options={{ href: null }} />
 				<Tabs.Screen name="review/[id]" options={{ href: null }} />
 			</Tabs>

@@ -73,6 +73,45 @@ const styles = StyleSheet.create({
 		fontSize: 13,
 		opacity: 0.85,
 		marginTop: 8
+	},
+
+	// Episode page
+	episodeHeaderInfo: {
+		width: "100%",
+		paddingRight: 20,
+		paddingLeft: 20,
+		marginBottom: 20
+	},
+	episodeRating: {
+		fontSize: 14,
+		marginTop: 4
+	},
+	crewContainer: {
+		width: "100%",
+		paddingRight: 20,
+		paddingLeft: 20,
+		marginTop: 30
+	},
+	episodeNav: {
+		width: "100%",
+		flexDirection: "row",
+		justifyContent: "space-between",
+		paddingRight: 20,
+		paddingLeft: 20,
+		marginTop: 30,
+		marginBottom: 30
+	},
+	episodeNavButton: {
+		flexDirection: "row",
+		alignItems: "center",
+		paddingVertical: 10,
+		paddingHorizontal: 14,
+		borderRadius: 8,
+		backgroundColor: "#1B2F4D"
+	},
+	episodeNavText: {
+		fontSize: 14,
+		marginHorizontal: 6
 	}
 });
 

@@ -1,6 +1,12 @@
-import { useLocalSearchParams } from "expo-router";
+import { router, useLocalSearchParams } from "expo-router";
 import React, { useCallback, useEffect, useState } from "react";
-import { Image, RefreshControl, ScrollView, View } from "react-native";
+import {
+	Image,
+	Pressable,
+	RefreshControl,
+	ScrollView,
+	View
+} from "react-native";
 import YoutubePlayer from "react-native-youtube-iframe";
 import { ActivityIndicator } from "react-native-paper";
 import {
@@ -189,7 +195,23 @@ export default function SeasonScreen() {
 				testID="season-episodes">
 				<StyledText style={styles.textCasting}>Épisodes</StyledText>
 				{season?.episodes.map((episode) => (
-					<View key={episode.id} style={serieStyles.episodeItem}>
+					<Pressable
+						key={episode.id}
+						style={({ pressed }) => [
+							serieStyles.episodeItem,
+							pressed && { opacity: 0.8 }
+						]}
+						onPress={() =>
+							router.push({
+								pathname:
+									"/(app)/(tabs)/serie/[id]/season/[number]/episode/[episode]",
+								params: {
+									id,
+									number,
+									episode: episode.episode_number.toString()
+								}
+							})
+						}>
 						<View style={serieStyles.episodeHeader}>
 							{episode.still_path ? (
 								<Image
@@ -219,7 +241,7 @@ export default function SeasonScreen() {
 								{episode.overview}
 							</StyledText>
 						) : null}
-					</View>
+					</Pressable>
 				))}
 			</View>
 
