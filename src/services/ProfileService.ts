@@ -130,3 +130,23 @@ export async function getUserRelations(userId: string) {
 		return { success: false, data: "error" };
 	}
 }
+
+export default async function getPasswordResetToken(userId: string) {
+	try {
+		const result = await ApiHelper.get(`/users/password_reset_token`);
+		if (result.success) {
+			return { success: true, data: result.data };
+		} else {
+			return {
+				success: false,
+				message: result.data || "Erreur lors de la récupération"
+			};
+		}
+	} catch (error) {
+		console.error("Error fetching password reset token", error);
+		return {
+			success: false,
+			message: error instanceof Error ? error.message : "Erreur inconnue"
+		};
+	}
+}

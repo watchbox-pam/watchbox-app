@@ -50,6 +50,7 @@ export default function UserScreen() {
 	const [userPlaylists, setUserPlaylists] = useState<Playlist[]>([]);
 	const [refreshing, setRefreshing] = useState(false);
 	const [userFollowed, setUserFollowed] = useState(false);
+	const [followButtonDisabled, setFollowButtonDisabled] = useState(false);
 
 	const { id }: { id: string } = useLocalSearchParams();
 
@@ -105,6 +106,7 @@ export default function UserScreen() {
 
 	const handleFollowUser = async () => {
 		try {
+			setFollowButtonDisabled(true);
 			const result = await followUser(id);
 			if (result.success) {
 				setUserFollowed(!userFollowed);
@@ -116,8 +118,12 @@ export default function UserScreen() {
 				});
 			}
 		} catch {
-			setError(true);
+			Toast.show({
+				type: "error",
+				text1: "Erreur lors du follow"
+			});
 		} finally {
+			setFollowButtonDisabled(false);
 			setLoading(false);
 		}
 	};
@@ -176,6 +182,7 @@ export default function UserScreen() {
 								userId={id}
 								followButtonPress={handleFollowUser}
 								userFollowed={userFollowed}
+								disabled={followButtonDisabled}
 							/>
 						</View>
 					</View>
