@@ -44,6 +44,25 @@ const styles = StyleSheet.create({
 		color: "#8A9BB5",
 		marginRight: 8
 	},
+	// « ⚠ Ton commentaire sera masqué (spoiler) » au-dessus du champ
+	spoilerBannerText: {
+		flex: 1,
+		fontSize: 13,
+		color: "#F5A623",
+		marginRight: 8
+	},
+	// Bouton ⚠ à gauche du champ
+	spoilerToggle: {
+		width: 36,
+		height: 36,
+		borderRadius: 18,
+		alignItems: "center",
+		justifyContent: "center",
+		marginRight: 8
+	},
+	spoilerToggleActive: {
+		backgroundColor: "rgba(245, 166, 35, 0.18)"
+	},
 	input: {
 		flex: 1,
 		maxHeight: 100,

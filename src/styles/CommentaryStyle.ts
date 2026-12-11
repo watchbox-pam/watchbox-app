@@ -80,11 +80,29 @@ const styles = StyleSheet.create({
 		lineHeight: 21,
 		marginTop: 2
 	},
-	spoilerLabel: {
-		fontSize: 15,
-		marginTop: 2,
+	// Bloc sombre affiché à la place du texte d'un spoiler
+	spoilerMask: {
+		flexDirection: "row",
+		alignItems: "center",
+		alignSelf: "flex-start",
+		marginTop: 4,
+		paddingHorizontal: 12,
+		paddingVertical: 8,
+		borderRadius: 10,
+		backgroundColor: "#0A1E38",
+		borderWidth: StyleSheet.hairlineWidth,
+		borderColor: "#2A4468"
+	},
+	spoilerMaskText: {
+		fontSize: 14,
 		color: "#8A9BB5",
-		fontStyle: "italic"
+		marginLeft: 6
+	},
+	// Petit rappel « Spoiler » au-dessus d'un spoiler révélé
+	spoilerRevealedTag: {
+		fontSize: 12,
+		color: "#F5A623",
+		marginTop: 2
 	},
 	replyButton: {
 		alignSelf: "flex-start",

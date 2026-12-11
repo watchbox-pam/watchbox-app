@@ -53,6 +53,8 @@ const MovieComments: React.FC<MovieCommentsProps> = ({ mediaId, scrollY }) => {
 	const [isFocused, setIsFocused] = useState(false);
 	// Commentaire auquel on est en train de répondre (null = nouveau commentaire)
 	const [replyTo, setReplyTo] = useState<Review | null>(null);
+	// L'auteur indique que son commentaire contient un spoiler (il sera masqué)
+	const [isSpoiler, setIsSpoiler] = useState(false);
 	// Fil de réponses à déplier après l'envoi d'une réponse
 	const [expandedThreadId, setExpandedThreadId] = useState<number | null>(
 		null
@@ -119,6 +121,8 @@ const MovieComments: React.FC<MovieCommentsProps> = ({ mediaId, scrollY }) => {
 	// « Répondre » : prépare la réponse avec la mention, comme Instagram
 	const startReply = useCallback((review: Review) => {
 		setReplyTo(review);
+		// Répondre à un spoiler en parle sûrement aussi : option activée par défaut
+		setIsSpoiler(review.isSpoiler);
 		const username = review.user?.username;
 		setComment(username ? `@${username} ` : "");
 		inputRef.current?.focus();
@@ -144,7 +148,8 @@ const MovieComments: React.FC<MovieCommentsProps> = ({ mediaId, scrollY }) => {
 			// Le backend stocke la note sur 10
 			rating: rating !== null ? rating * 2 : null,
 			comment: text || null,
-			isSpoiler: false,
+			// Seul un texte peut contenir un spoiler (une note seule n'en a pas)
+			isSpoiler: text !== "" && isSpoiler,
 			parentId: text && replyTo ? replyTo.id : null
 		});
 		setSending(false);
@@ -157,6 +162,8 @@ const MovieComments: React.FC<MovieCommentsProps> = ({ mediaId, scrollY }) => {
 			setComment("");
 			setRating(null);
 			setReplyTo(null);
+			// Désactivé après chaque envoi pour ne pas marquer le suivant par erreur
+			setIsSpoiler(false);
 			// Ferme le clavier une fois le message envoyé
 			Keyboard.dismiss();
 			fetchReviews();
@@ -243,15 +250,55 @@ const MovieComments: React.FC<MovieCommentsProps> = ({ mediaId, scrollY }) => {
 								</TouchableOpacity>
 							</View>
 						)}
+						{isSpoiler && (
+							<View style={styles.replyBanner}>
+								<StyledText
+									style={styles.spoilerBannerText}
+									numberOfLines={1}>
+									⚠ Ton commentaire sera masqué (spoiler)
+								</StyledText>
+								<TouchableOpacity
+									onPress={() => setIsSpoiler(false)}
+									hitSlop={10}
+									accessibilityLabel="Retirer l'avertissement spoiler">
+									<Ionicons
+										name="close"
+										size={18}
+										color="#8A9BB5"
+									/>
+								</TouchableOpacity>
+							</View>
+						)}
 						<View style={styles.inputRow}>
+							<TouchableOpacity
+								onPress={() => setIsSpoiler((s) => !s)}
+								style={[
+									styles.spoilerToggle,
+									isSpoiler && styles.spoilerToggleActive
+								]}
+								accessibilityRole="switch"
+								accessibilityState={{ checked: isSpoiler }}
+								accessibilityLabel="Contient un spoiler">
+								<Ionicons
+									name={
+										isSpoiler
+											? "warning"
+											: "warning-outline"
+									}
+									size={20}
+									color={isSpoiler ? "#F5A623" : "#8A9BB5"}
+								/>
+							</TouchableOpacity>
 							<TextInput
 								ref={inputRef}
 								value={comment}
 								onChangeText={setComment}
 								placeholder={
-									replyTo
-										? "Ajouter une réponse..."
-										: "Ajouter un commentaire..."
+									isSpoiler
+										? "Écris ton spoiler..."
+										: replyTo
+											? "Ajouter une réponse..."
+											: "Ajouter un commentaire..."
 								}
 								placeholderTextColor="#8A9BB5"
 								style={styles.input}

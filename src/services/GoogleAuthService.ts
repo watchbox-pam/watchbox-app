@@ -1,10 +1,4 @@
-import {
-	GoogleSignin,
-	isErrorWithCode,
-	isSuccessResponse,
-	statusCodes
-} from "@react-native-google-signin/google-signin";
-import { Platform } from "react-native";
+import { Platform, TurboModuleRegistry } from "react-native";
 import { ApiHelper } from "@/src/utils/axios";
 import {
 	completeExternalRegistration,
@@ -32,15 +26,37 @@ const iosClientId = process.env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID;
 export const isGoogleSignInAvailable =
 	Platform.OS === "android" || Platform.OS === "ios";
 
+type GoogleSigninModule =
+	typeof import("@react-native-google-signin/google-signin");
+
+/**
+ * Google Sign-In est un module natif absent d'Expo Go : un import classique ferait
+ * planter toute l'app au démarrage. On le charge donc à la demande, et on renvoie
+ * null s'il est absent (Expo Go) ; il fonctionne normalement en dev build / prod.
+ */
+function loadGoogleSignin(): GoogleSigninModule | null {
+	// get (et non getEnforcing) renvoie null sans planter si le module natif est absent
+	if (!TurboModuleRegistry.get("RNGoogleSignin")) return null;
+	try {
+		// eslint-disable-next-line @typescript-eslint/no-require-imports
+		return require("@react-native-google-signin/google-signin");
+	} catch {
+		return null;
+	}
+}
+
+const EXPO_GO_MESSAGE =
+	"La connexion avec Google n'est pas disponible dans Expo Go (il faut un development build)";
+
 // Noms historiques, conservés pour les écrans qui les utilisent
 export type GoogleSession = ExternalSession;
 export type GoogleSignInResult = ExternalSignInResult;
 
 let isConfigured = false;
 
-function configureGoogleSignIn() {
+function configureGoogleSignIn(googleSignin: GoogleSigninModule) {
 	if (isConfigured) return;
-	GoogleSignin.configure({ webClientId, iosClientId });
+	googleSignin.GoogleSignin.configure({ webClientId, iosClientId });
 	isConfigured = true;
 }
 
@@ -66,8 +82,15 @@ export async function signInWithGoogle(): Promise<GoogleSignInResult> {
 		};
 	}
 
+	const googleSignin = loadGoogleSignin();
+	if (!googleSignin) {
+		return { status: "error", message: EXPO_GO_MESSAGE };
+	}
+	const { GoogleSignin, isErrorWithCode, isSuccessResponse, statusCodes } =
+		googleSignin;
+
 	try {
-		configureGoogleSignIn();
+		configureGoogleSignIn(googleSignin);
 		// Google Play Services n'existe que sur Android
 		if (Platform.OS === "android") {
 			await GoogleSignin.hasPlayServices({
@@ -147,8 +170,13 @@ export function completeGoogleRegistration(params: {
 export async function signOutFromGoogle() {
 	if (!isGoogleSignInAvailable || !webClientId) return;
 
+	// Module natif absent (Expo Go) : personne n'a pu se connecter avec Google
+	const googleSignin = loadGoogleSignin();
+	if (!googleSignin) return;
+
 	try {
-		configureGoogleSignIn();
+		configureGoogleSignIn(googleSignin);
+		const { GoogleSignin } = googleSignin;
 		if (GoogleSignin.hasPreviousSignIn()) {
 			await GoogleSignin.signOut();
 		}

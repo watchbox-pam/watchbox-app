@@ -18,7 +18,9 @@ interface MovieReviewProps {
 }
 
 function MovieReview({ review, isReply = false, onReply }: MovieReviewProps) {
-	const [isSpoiler, setIsSpoiler] = useState<boolean>(review.isSpoiler);
+	// Spoiler masqué tant que l'utilisateur ne l'a pas révélé
+	const [revealed, setRevealed] = useState(false);
+	const isMasked = review.isSpoiler && !revealed;
 	const [liked, setLiked] = useState<boolean>(review.likedByMe ?? false);
 	const [likes, setLikes] = useState<number>(review.likes ?? 0);
 	const [pending, setPending] = useState(false);
@@ -61,16 +63,32 @@ function MovieReview({ review, isReply = false, onReply }: MovieReviewProps) {
 					</StyledText>
 				</View>
 
-				{isSpoiler ? (
-					<TouchableOpacity onPress={() => setIsSpoiler(false)}>
-						<StyledText style={styles.spoilerLabel}>
+				{isMasked ? (
+					<TouchableOpacity
+						style={styles.spoilerMask}
+						onPress={() => setRevealed(true)}
+						accessibilityRole="button"
+						accessibilityLabel="Afficher le spoiler">
+						<Ionicons
+							name="eye-off-outline"
+							size={16}
+							color="#8A9BB5"
+						/>
+						<StyledText style={styles.spoilerMaskText}>
 							Spoiler · Appuie pour afficher
 						</StyledText>
 					</TouchableOpacity>
 				) : (
-					<StyledText style={styles.commentBody}>
-						{review.comment}
-					</StyledText>
+					<>
+						{review.isSpoiler && (
+							<StyledText style={styles.spoilerRevealedTag}>
+								⚠ Spoiler
+							</StyledText>
+						)}
+						<StyledText style={styles.commentBody}>
+							{review.comment}
+						</StyledText>
+					</>
 				)}
 
 				{onReply && (
