@@ -31,6 +31,7 @@ import {
 import useSessionStore from "../zustand/sessionStore";
 import Playlist from "../models/Playlist";
 import { endScreenTracking, startScreenTracking } from "../services/analytics";
+import { playlistSections } from "../utils/playlistSections";
 
 // Adapté depuis l'ancien composant Stats
 function formatRuntime(totalMinutes: number): string {
@@ -71,7 +72,8 @@ export default function ProfileScreen() {
 	const [playlistTitle, setPlaylistTitle] = useState("");
 	const [isPrivate, setIsPrivate] = useState(false);
 	const [totalMovies, setTotalMovies] = useState(0);
-	//const [totalShows, setTotalShows] = useState(0);
+	const [totalShows, setTotalShows] = useState(0);
+	const [totalShowsRuntime, setTotalShowsRuntime] = useState(0);
 	const [totalRuntime, setTotalRuntime] = useState(0);
 	const [profileData, setProfileData] = useState<UserProfile | null>(null);
 	const [loading, setLoading] = useState(true);
@@ -116,7 +118,8 @@ export default function ProfileScreen() {
 			getMovieRuntime(hist.id).then((r) => {
 				if (r.success && r.data) {
 					setTotalMovies(r.data.movie_count);
-					//setTotalShows(r.data.show_count);
+					setTotalShows(r.data.show_count ?? 0);
+					setTotalShowsRuntime(r.data.show_runtime ?? 0);
 					setTotalRuntime(r.data.total_runtime);
 				}
 			});
@@ -257,16 +260,16 @@ export default function ProfileScreen() {
 						<Text style={styles.statNum}>{totalMovies}</Text>
 						<Text style={styles.statLabel}>Films</Text>
 					</View>
-					{/* <View style={styles.statItem}>
+					<View style={styles.statItem}>
 						<Text style={styles.statNum}>{totalShows}</Text>
 						<Text style={styles.statLabel}>Séries</Text>
-					</View> */}
+					</View>
 					<View style={[styles.statItem, { borderRightWidth: 0 }]}>
 						<Text
 							style={styles.statNum}
 							numberOfLines={1}
 							adjustsFontSizeToFit>
-							{formatRuntime(totalRuntime)}
+							{formatRuntime(totalRuntime + totalShowsRuntime)}
 						</Text>
 						<Text style={styles.statLabel}>Visionnés</Text>
 					</View>
@@ -314,12 +317,13 @@ export default function ProfileScreen() {
 						</TouchableOpacity>
 					</View>
 
+					{/* Same "Historique" playlist, shown in two parts: movies, then series */}
 					{historyPlaylist && (
 						<View>
 							<View style={styles.playlistCard}>
 								<View style={styles.playlistInfo}>
 									<Text style={styles.playlistName}>
-										Historique
+										Historique · Films
 									</Text>
 									<Text style={styles.playlistMeta}>
 										{totalMovies} film
@@ -343,6 +347,38 @@ export default function ProfileScreen() {
 							</View>
 							<CarouselWatchList
 								providers={historyPlaylist}
+								mediaType="movie"
+								showDivider={false}
+							/>
+
+							<View style={styles.playlistCard}>
+								<View style={styles.playlistInfo}>
+									<Text style={styles.playlistName}>
+										Historique · Séries
+									</Text>
+									<Text style={styles.playlistMeta}>
+										{totalShows} série
+										{totalShows !== 1 ? "s" : ""} ·{" "}
+										{formatRuntime(totalShowsRuntime)}
+									</Text>
+								</View>
+								{historyPlaylist.is_private ? (
+									<View style={styles.badgePrivate}>
+										<Text style={styles.badgePrivateText}>
+											Privée
+										</Text>
+									</View>
+								) : (
+									<View style={styles.badge}>
+										<Text style={styles.badgeText}>
+											Publique
+										</Text>
+									</View>
+								)}
+							</View>
+							<CarouselWatchList
+								providers={historyPlaylist}
+								mediaType="tv"
 								showDivider={false}
 							/>
 						</View>
@@ -350,35 +386,43 @@ export default function ProfileScreen() {
 
 					{/* Autres playlists */}
 					{otherPlaylists.length > 0 ? (
-						otherPlaylists.map((p, i) => (
-							<View key={p.id}>
-								<View style={styles.playlistCard}>
-									<View style={styles.playlistInfo}>
-										<Text style={styles.playlistName}>
-											{p.title}
-										</Text>
+						otherPlaylists.flatMap((p) =>
+							playlistSections(p.title).map((section) => (
+								<View
+									key={`${p.id}-${section.mediaType ?? "all"}`}>
+									<View style={styles.playlistCard}>
+										<View style={styles.playlistInfo}>
+											<Text style={styles.playlistName}>
+												{section.label
+													? `${p.title} · ${section.label}`
+													: p.title}
+											</Text>
+										</View>
+										{p.is_private ? (
+											<View style={styles.badgePrivate}>
+												<Text
+													style={
+														styles.badgePrivateText
+													}>
+													Privée
+												</Text>
+											</View>
+										) : (
+											<View style={styles.badge}>
+												<Text style={styles.badgeText}>
+													Publique
+												</Text>
+											</View>
+										)}
 									</View>
-									{p.is_private ? (
-										<View style={styles.badgePrivate}>
-											<Text
-												style={styles.badgePrivateText}>
-												Privée
-											</Text>
-										</View>
-									) : (
-										<View style={styles.badge}>
-											<Text style={styles.badgeText}>
-												Publique
-											</Text>
-										</View>
-									)}
+									<CarouselWatchList
+										providers={p}
+										mediaType={section.mediaType}
+										showDivider={false}
+									/>
 								</View>
-								<CarouselWatchList
-									providers={p}
-									showDivider={false}
-								/>
-							</View>
-						))
+							))
+						)
 					) : (
 						<Text style={styles.emptyPlaylists}>
 							Aucune playlist créée

@@ -112,6 +112,45 @@ const styles = StyleSheet.create({
 	episodeNavText: {
 		fontSize: 14,
 		marginHorizontal: 6
+	},
+
+	// Watched episodes
+	watchedProgress: {
+		fontSize: 13,
+		marginTop: 6,
+		color: "#AC2821"
+	},
+	seasonWatched: {
+		fontSize: 12,
+		marginTop: 2,
+		color: "#AC2821"
+	},
+	sectionHeader: {
+		flexDirection: "row",
+		alignItems: "center",
+		justifyContent: "space-between"
+	},
+	watchedButton: {
+		flexDirection: "row",
+		alignItems: "center",
+		alignSelf: "flex-start",
+		paddingVertical: 8,
+		paddingHorizontal: 12,
+		borderRadius: 8,
+		borderWidth: 1,
+		borderColor: "#AC2821",
+		marginTop: 10
+	},
+	watchedButtonActive: {
+		backgroundColor: "#AC2821"
+	},
+	watchedButtonText: {
+		fontSize: 13,
+		marginLeft: 6
+	},
+	episodeCheck: {
+		paddingLeft: 10,
+		paddingVertical: 4
 	}
 });
 

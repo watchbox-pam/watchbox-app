@@ -25,6 +25,8 @@ import serieStyles from "@/src/styles/SerieDetailStyle";
 import { fetchSeasonDetails } from "@/src/services/SerieDetailService";
 import useSessionStore from "../zustand/sessionStore";
 import { ErrorMessage } from "../components/ErrorMessage";
+import useWatchedEpisodes from "@/src/hooks/useWatchedEpisodes";
+import { Ionicons } from "@expo/vector-icons";
 
 const TMDB_IMAGE_URL = "https://image.tmdb.org/t/p/original";
 const TMDB_STILL_URL = "https://image.tmdb.org/t/p/w300";
@@ -36,6 +38,22 @@ export default function SeasonScreen() {
 		useLocalSearchParams();
 
 	const [season, setSeason] = useState<undefined | SeasonProps>();
+	const {
+		isWatched,
+		toggleEpisode,
+		setSeason: setSeasonWatched
+	} = useWatchedEpisodes(+id);
+
+	// Only aired episodes can be watched, unaired ones don't count in the progress
+	const today = new Date().toISOString().slice(0, 10);
+	const airedEpisodes = (season?.episodes ?? []).filter(
+		(e) => e.air_date && e.air_date <= today
+	);
+	const watchedCount = airedEpisodes.filter((e) =>
+		isWatched(+number, e.episode_number)
+	).length;
+	const seasonWatched =
+		airedEpisodes.length > 0 && watchedCount === airedEpisodes.length;
 
 	const currentUser = useSessionStore((state: any) => state.user);
 
@@ -194,6 +212,37 @@ export default function SeasonScreen() {
 				style={serieStyles.episodesContainer}
 				testID="season-episodes">
 				<StyledText style={styles.textCasting}>Épisodes</StyledText>
+				{airedEpisodes.length > 0 && (
+					<View style={serieStyles.sectionHeader}>
+						<StyledText style={serieStyles.watchedProgress}>
+							{`${watchedCount} / ${airedEpisodes.length} vu${watchedCount > 1 ? "s" : ""}`}
+						</StyledText>
+						<Pressable
+							testID="season-watched"
+							style={[
+								serieStyles.watchedButton,
+								seasonWatched && serieStyles.watchedButtonActive
+							]}
+							onPress={() =>
+								setSeasonWatched(+number, !seasonWatched)
+							}>
+							<Ionicons
+								name={
+									seasonWatched
+										? "checkmark-done-circle"
+										: "checkmark-done-circle-outline"
+								}
+								size={18}
+								color="#fff"
+							/>
+							<StyledText style={serieStyles.watchedButtonText}>
+								{seasonWatched
+									? "Saison vue"
+									: "Marquer la saison comme vue"}
+							</StyledText>
+						</Pressable>
+					</View>
+				)}
 				{season?.episodes.map((episode) => (
 					<Pressable
 						key={episode.id}
@@ -233,6 +282,36 @@ export default function SeasonScreen() {
 									{formatEpisodeInfo(episode)}
 								</StyledText>
 							</View>
+							<Pressable
+								testID={`episode-check-${episode.episode_number}`}
+								hitSlop={10}
+								style={serieStyles.episodeCheck}
+								onPress={() =>
+									toggleEpisode(
+										+number,
+										episode.episode_number
+									)
+								}>
+								<Ionicons
+									name={
+										isWatched(
+											+number,
+											episode.episode_number
+										)
+											? "checkmark-circle"
+											: "checkmark-circle-outline"
+									}
+									size={28}
+									color={
+										isWatched(
+											+number,
+											episode.episode_number
+										)
+											? "#AC2821"
+											: "#fff"
+									}
+								/>
+							</Pressable>
 						</View>
 						{episode.overview ? (
 							<StyledText

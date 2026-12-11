@@ -26,6 +26,7 @@ import serieStyles from "@/src/styles/SerieDetailStyle";
 import { fetchEpisodeDetails } from "@/src/services/SerieDetailService";
 import useSessionStore from "../zustand/sessionStore";
 import { ErrorMessage } from "../components/ErrorMessage";
+import useWatchedEpisodes from "@/src/hooks/useWatchedEpisodes";
 
 const TMDB_IMAGE_URL = "https://image.tmdb.org/t/p/original";
 
@@ -39,6 +40,9 @@ export default function EpisodeScreen() {
 	}: { id: string; number: string; episode: string } = useLocalSearchParams();
 
 	const [episode, setEpisode] = useState<undefined | EpisodeProps>();
+	const { isWatched, toggleEpisode } = useWatchedEpisodes(+id);
+	const episodeWatched =
+		!!episode && isWatched(episode.season_number, episode.episode_number);
 
 	const currentUser = useSessionStore((state: any) => state.user);
 
@@ -184,6 +188,33 @@ export default function EpisodeScreen() {
 							{`+${episode.age_restriction}`}
 						</StyledText>
 					</Tag>
+				)}
+				{episode && (
+					<Pressable
+						testID="episode-watched"
+						style={[
+							serieStyles.watchedButton,
+							episodeWatched && serieStyles.watchedButtonActive
+						]}
+						onPress={() =>
+							toggleEpisode(
+								episode.season_number,
+								episode.episode_number
+							)
+						}>
+						<Ionicons
+							name={
+								episodeWatched
+									? "checkmark-circle"
+									: "checkmark-circle-outline"
+							}
+							size={18}
+							color="#fff"
+						/>
+						<StyledText style={serieStyles.watchedButtonText}>
+							{episodeWatched ? "Vu" : "Marquer comme vu"}
+						</StyledText>
+					</Pressable>
 				)}
 			</View>
 

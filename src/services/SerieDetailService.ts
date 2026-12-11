@@ -66,3 +66,65 @@ export const fetchEpisodeDetails = async (
 		};
 	}
 };
+
+export type WatchedEpisode = {
+	season_number: number;
+	episode_number: number;
+};
+
+type WatchedResponse = { success: boolean; data: WatchedEpisode[] | string };
+
+/**
+ * Fetch the episodes of a series watched by the logged-in user.
+ * Every write below returns the same updated list.
+ * @param serieId The TMDB identifier of the series.
+ */
+export const fetchWatchedEpisodes = async (
+	serieId: number
+): Promise<WatchedResponse> => {
+	try {
+		return await ApiHelper.get(`/tv/id/${serieId}/watched`);
+	} catch (error: any) {
+		return {
+			success: false,
+			data: "Impossible de récupérer les épisodes vus"
+		};
+	}
+};
+
+/**
+ * Mark an episode as watched, or as not watched.
+ */
+export const setEpisodeWatched = async (
+	serieId: number,
+	seasonNumber: number,
+	episodeNumber: number,
+	watched: boolean
+): Promise<WatchedResponse> => {
+	const url = `/tv/id/${serieId}/season/${seasonNumber}/episode/${episodeNumber}/watched`;
+	try {
+		return watched
+			? await ApiHelper.put(url, {})
+			: await ApiHelper.delete(url);
+	} catch (error: any) {
+		return { success: false, data: "Impossible de modifier l'épisode" };
+	}
+};
+
+/**
+ * Mark every aired episode of a season as watched, or the whole season as not watched.
+ */
+export const setSeasonWatched = async (
+	serieId: number,
+	seasonNumber: number,
+	watched: boolean
+): Promise<WatchedResponse> => {
+	const url = `/tv/id/${serieId}/season/${seasonNumber}/watched`;
+	try {
+		return watched
+			? await ApiHelper.put(url, {})
+			: await ApiHelper.delete(url);
+	} catch (error: any) {
+		return { success: false, data: "Impossible de modifier la saison" };
+	}
+};
