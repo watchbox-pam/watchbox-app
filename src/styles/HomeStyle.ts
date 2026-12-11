@@ -10,6 +10,9 @@ const styles = StyleSheet.create({
 		margin: 0,
 		padding: 0
 	},
+	sectionLoading: {
+		marginTop: 80
+	},
 	contentContainer: {
 		alignItems: "center",
 		paddingVertical: 20
@@ -28,7 +31,7 @@ const styles = StyleSheet.create({
 	topBar: {
 		flexDirection: "row",
 		alignItems: "center",
-		justifyContent: "flex-end",
+		justifyContent: "space-between",
 		alignSelf: "stretch",
 		marginHorizontal: 16,
 		marginTop: Platform.OS === "ios" ? 30 : 0,

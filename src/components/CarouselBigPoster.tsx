@@ -1,5 +1,6 @@
 import { FlatList, View, Image, Pressable } from "react-native";
 import { router } from "expo-router";
+import StyledText from "@/src/components/StyledText";
 import styles from "@/src/styles/CarouselBigPosterStyle";
 
 type PosterItem = {
@@ -7,7 +8,13 @@ type PosterItem = {
 	poster_path?: string | null;
 };
 
-export default function CarouselBigPoster({ data }: { data: PosterItem[] }) {
+export default function CarouselBigPoster({
+	data,
+	mediaType = "movie"
+}: {
+	data: PosterItem[];
+	mediaType?: "movie" | "tv";
+}) {
 	if (!data || data.length === 0) {
 		return <View style={styles.container} />;
 	}
@@ -27,7 +34,10 @@ export default function CarouselBigPoster({ data }: { data: PosterItem[] }) {
 						]}
 						onPress={() =>
 							router.push({
-								pathname: "/(app)/(tabs)/movie/[id]",
+								pathname:
+									mediaType === "tv"
+										? "/(app)/(tabs)/serie/[id]"
+										: "/(app)/(tabs)/movie/[id]",
 								params: { id: item.id.toString() }
 							})
 						}>
