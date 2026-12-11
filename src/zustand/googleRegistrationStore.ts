@@ -1,19 +1,25 @@
 import { create } from "zustand/react";
+import { ExternalProvider } from "@/src/services/externalAuth";
 
 /**
- * Inscription Google en attente : les infos renvoyées par le backend
+ * Inscription en attente avec un compte Google ou Apple : les infos renvoyées par le backend
  * entre l'écran d'accueil et l'écran "Finaliser l'inscription".
  * Gardées en mémoire uniquement (le jeton expire au bout de 15 minutes).
  */
-export type PendingGoogleRegistration = {
+export type PendingExternalRegistration = {
+	/** Fournisseur du compte (Google par défaut) : décide de la route d'inscription appelée */
+	provider?: ExternalProvider;
 	registrationToken: string;
 	email: string;
 	suggestedUsername: string;
 };
 
+// Nom historique
+export type PendingGoogleRegistration = PendingExternalRegistration;
+
 type GoogleRegistrationStore = {
-	pending: PendingGoogleRegistration | null;
-	setPending: (pending: PendingGoogleRegistration) => void;
+	pending: PendingExternalRegistration | null;
+	setPending: (pending: PendingExternalRegistration) => void;
 	clear: () => void;
 };
 

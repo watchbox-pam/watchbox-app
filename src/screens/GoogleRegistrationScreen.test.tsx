@@ -48,6 +48,9 @@ jest.mock("@/src/services/UserProviderService", () => ({
 	getMyProviders: jest.fn(),
 	updateMyProviders: jest.fn()
 }));
+jest.mock("@/src/services/AppleAuthService", () => ({
+	completeAppleRegistration: jest.fn()
+}));
 jest.mock("@/src/services/GoogleAuthService", () => ({
 	completeGoogleRegistration: jest.fn(),
 	signOutFromGoogle: jest.fn()
@@ -125,6 +128,29 @@ describe("GoogleRegistrationScreen", () => {
 		await waitFor(() =>
 			expect(router.replace).toHaveBeenCalledWith("/onboarding/providers")
 		);
+	});
+
+	it("termine une inscription Apple sur la route Apple", async () => {
+		const { completeAppleRegistration } = jest.requireMock(
+			"@/src/services/AppleAuthService"
+		);
+		completeAppleRegistration.mockResolvedValue({
+			status: "logged_in",
+			session: { id: "u1", username: "Arno", token: "jwt" }
+		});
+		useGoogleRegistrationStore.setState({
+			pending: { ...pending, provider: "apple" }
+		});
+		render(<GoogleRegistrationScreen />);
+
+		fireEvent.press(screen.getByText("Date de naissance"));
+		fireEvent.press(screen.getByTestId("dateTimePicker"));
+		fireEvent.press(screen.getByText("Créer mon compte"));
+
+		await waitFor(() =>
+			expect(completeAppleRegistration).toHaveBeenCalled()
+		);
+		expect(mockedComplete).not.toHaveBeenCalled();
 	});
 
 	it("affiche l'erreur du backend (pseudo pris) sans quitter l'écran", async () => {

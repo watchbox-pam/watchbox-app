@@ -22,10 +22,11 @@ import {
 	completeGoogleRegistration,
 	signOutFromGoogle
 } from "@/src/services/GoogleAuthService";
+import { completeAppleRegistration } from "@/src/services/AppleAuthService";
 
 /**
- * Dernière étape d'une inscription avec Google :
- * Google a confirmé l'identité et l'adresse mail, il ne manque que
+ * Dernière étape d'une inscription avec Google ou Apple :
+ * le fournisseur a confirmé l'identité et l'adresse mail, il ne manque que
  * le pseudo et la date de naissance (comme l'inscription classique, pays = FR).
  */
 export default function GoogleRegistrationScreen() {
@@ -61,10 +62,12 @@ export default function GoogleRegistrationScreen() {
 		}
 	};
 
+	const provider = pending?.provider ?? "google";
+
 	const cancelRegistration = async () => {
 		clearPending();
-		// Permet de choisir un autre compte Google au prochain essai
-		await signOutFromGoogle();
+		// Permet de choisir un autre compte Google au prochain essai (Apple n'a pas d'équivalent)
+		if (provider === "google") await signOutFromGoogle();
 	};
 
 	const finishRegistration = async () => {
@@ -89,7 +92,11 @@ export default function GoogleRegistrationScreen() {
 
 		setLoading(true);
 		try {
-			const result = await completeGoogleRegistration({
+			const completeRegistration =
+				provider === "apple"
+					? completeAppleRegistration
+					: completeGoogleRegistration;
+			const result = await completeRegistration({
 				registrationToken: pending.registrationToken,
 				username,
 				birthdate,
