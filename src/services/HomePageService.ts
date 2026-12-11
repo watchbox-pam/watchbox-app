@@ -39,21 +39,3 @@ export const fetchPopularSeries = async (timePeriod: TimePeriods) => {
 		};
 	}
 };
-
-/**
- * Service for fetching TV series by genre from the API
- * @param genre TMDB series genre id (10759 = Action & Adventure, 35 = Comédie, 18 = Drame)
- */
-export const fetchSeriesGenre = async (genre: string) => {
-	try {
-		const data: { success: boolean; data: any } = await ApiHelper.get(
-			`tv/genres/${genre}`
-		);
-		return data;
-	} catch (error: any) {
-		return {
-			success: false,
-			data: "Impossible de récupérer les séries"
-		};
-	}
-};

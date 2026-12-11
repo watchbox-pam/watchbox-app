@@ -17,8 +17,7 @@ import StyledText from "@/src/components/StyledText";
 import styles from "@/src/styles/HomeStyle";
 import {
 	fetchPopular,
-	fetchPopularSeries,
-	fetchSeriesGenre
+	fetchPopularSeries
 } from "@/src/services/HomePageService";
 import {
 	BecauseYouLiked,
@@ -50,18 +49,11 @@ type HomeMovies = {
 
 type PosterItem = { id: number; poster_path?: string | null };
 
-// No recommendations for series: popular series, then a few genres
+// No recommendations for series: only the popular ones, like the movies without recommendations
 type HomeSeries = {
 	popularDay: PosterItem[];
 	popularWeek: PosterItem[];
-	genres: { title: string; series: PosterItem[] }[];
 };
-
-const SERIES_GENRES = [
-	{ id: "10759", title: "Action" }, // Action & Adventure
-	{ id: "35", title: "Comédie" },
-	{ id: "18", title: "Drama" }
-];
 
 export default function HomeScreen() {
 	const [mediaType, setMediaType] = useState<MediaType>("movie");
@@ -112,23 +104,18 @@ export default function HomeScreen() {
 	};
 
 	const fetchSeries = async () => {
-		const [popularDay, popularWeek, ...genres] = await Promise.all([
+		const [popularDay, popularWeek] = await Promise.all([
 			fetchPopularSeries("day"),
-			fetchPopularSeries("week"),
-			...SERIES_GENRES.map((genre) => fetchSeriesGenre(genre.id))
+			fetchPopularSeries("week")
 		]);
 
-		if ([popularDay, popularWeek, ...genres].some((r) => !r.success)) {
+		if (!popularDay.success || !popularWeek.success) {
 			return false;
 		}
 
 		setHomeSeries({
 			popularDay: popularDay.data["results"],
-			popularWeek: popularWeek.data["results"],
-			genres: SERIES_GENRES.map((genre, index) => ({
-				title: genre.title,
-				series: genres[index].data["results"]
-			}))
+			popularWeek: popularWeek.data["results"]
 		});
 		return true;
 	};
@@ -250,29 +237,17 @@ export default function HomeScreen() {
 
 	const renderSeries = () =>
 		homeSeries && (
-			<>
-				<View style={styles.WatchList}>
-					{renderPopularTitle("Populaires")}
-					<CarouselBigPoster
-						data={
-							popularWindow === "day"
-								? homeSeries.popularDay
-								: homeSeries.popularWeek
-						}
-						mediaType="tv"
-					/>
-				</View>
-				{homeSeries.genres.map(({ title, series }) => (
-					<View key={title} style={styles.WatchList}>
-						<View style={styles.TitleWatchList}>
-							<StyledText style={styles.MainTitleWatchList}>
-								{title}
-							</StyledText>
-						</View>
-						<CarouselPoster data={series} mediaType="tv" />
-					</View>
-				))}
-			</>
+			<View style={styles.WatchList}>
+				{renderPopularTitle("Populaires")}
+				<CarouselBigPoster
+					data={
+						popularWindow === "day"
+							? homeSeries.popularDay
+							: homeSeries.popularWeek
+					}
+					mediaType="tv"
+				/>
+			</View>
 		);
 
 	return (
