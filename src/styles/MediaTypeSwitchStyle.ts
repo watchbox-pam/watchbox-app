@@ -1,18 +1,29 @@
 import { StyleSheet } from "react-native";
 
+const PADDING = 4;
+export const OPTION_WIDTH = 50;
+
 const styles = StyleSheet.create({
 	container: {
 		flexDirection: "row",
-		padding: 4,
+		padding: PADDING,
 		borderRadius: 22,
 		backgroundColor: "#13396A"
 	},
 	option: {
+		width: OPTION_WIDTH,
 		paddingVertical: 6,
-		paddingHorizontal: 14,
+		alignItems: "center",
 		borderRadius: 18
 	},
-	selected: {
+	// Red background that slides under the selected icon
+	pill: {
+		position: "absolute",
+		top: PADDING,
+		bottom: PADDING,
+		left: PADDING,
+		width: OPTION_WIDTH,
+		borderRadius: 18,
 		backgroundColor: "#AC2821"
 	}
 });
