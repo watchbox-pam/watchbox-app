@@ -51,7 +51,7 @@ export const styles = StyleSheet.create({
 	btnFollowActive: {
 		backgroundColor: "#5BAAFF",
 		borderWidth: 1,
-		borderColor: "rgb(30 31 34)",
+		borderColor: "rgb(30, 31, 34)",
 		paddingHorizontal: 14,
 		paddingVertical: 7,
 		borderRadius: 20

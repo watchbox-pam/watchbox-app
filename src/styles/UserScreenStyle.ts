@@ -55,32 +55,6 @@ const styles = StyleSheet.create({
 		flexDirection: "row",
 		gap: 8
 	},
-	btnFollowInactive: {
-		backgroundColor: "rgba(30,144,255,0.12)",
-		borderWidth: 1,
-		borderColor: "rgba(30,144,255,0.35)",
-		paddingHorizontal: 14,
-		paddingVertical: 7,
-		borderRadius: 20
-	},
-	btnFollowTextInactive: {
-		color: "#5BAAFF",
-		fontSize: 12,
-		fontWeight: "500"
-	},
-	btnFollowActive: {
-		backgroundColor: "#5BAAFF",
-		borderWidth: 1,
-		borderColor: "rgb(30 31 34)",
-		paddingHorizontal: 14,
-		paddingVertical: 7,
-		borderRadius: 20
-	},
-	btnFollowTextActive: {
-		color: "rgb(29, 44, 58)",
-		fontSize: 12,
-		fontWeight: "500"
-	},
 	btnDots: {
 		backgroundColor: "rgba(255,255,255,0.07)",
 		borderWidth: 1,
@@ -89,7 +63,6 @@ const styles = StyleSheet.create({
 		paddingVertical: 7,
 		borderRadius: 20
 	},
-
 	editSectionLabel: {
 		color: "#4a6a8a",
 		fontSize: 11,
