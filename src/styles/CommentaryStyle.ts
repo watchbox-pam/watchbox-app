@@ -29,9 +29,10 @@ const styles = StyleSheet.create({
 		fontWeight: "bold",
 		fontSize: 17
 	},
+	// Pas de marge horizontale ici : chaque ligne porte la sienne,
+	// pour que le surlignage de l'appui long prenne toute la largeur
 	commentContainer: {
 		width: "100%",
-		paddingHorizontal: 20,
 		paddingVertical: 10
 	},
 	// --- Commentaire, mise en page type Instagram ---
@@ -39,11 +40,17 @@ const styles = StyleSheet.create({
 	comment: {
 		flexDirection: "row",
 		alignItems: "flex-start",
+		paddingHorizontal: 20,
 		paddingVertical: 10
 	},
-	// Réponse : décalée sous le texte du commentaire parent (36 photo + 12 marge)
+	// Léger surlignage pendant l'appui long
+	commentPressed: {
+		backgroundColor: "rgba(255, 255, 255, 0.05)"
+	},
+	// Réponse : décalée sous le texte du commentaire parent (20 marge + 36 photo + 12),
+	// en padding (et non en marge) pour que le surlignage parte du bord de l'écran
 	reply: {
-		marginLeft: 48,
+		paddingLeft: 68,
 		paddingVertical: 6
 	},
 	userPicture: {
@@ -128,7 +135,7 @@ const styles = StyleSheet.create({
 	toggleReplies: {
 		flexDirection: "row",
 		alignItems: "center",
-		marginLeft: 48,
+		marginLeft: 68,
 		paddingVertical: 6
 	},
 	toggleRepliesLine: {

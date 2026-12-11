@@ -60,6 +60,63 @@ export const toggleReviewLike = async (
 	}
 };
 
+// Supprime un commentaire de l'utilisateur connecté (ses réponses partent avec lui)
+export const deleteReview = async (reviewId: number): Promise<boolean> => {
+	try {
+		const response = await ApiHelper.delete(`/reviews/${reviewId}`);
+		return response.success;
+	} catch {
+		return false;
+	}
+};
+
+// Note (sur 10) que l'utilisateur connecté a donnée au film, ou null
+export const getMyRating = async (mediaId: number): Promise<number | null> => {
+	try {
+		const response = await ApiHelper.get(`/reviews/movie/${mediaId}/me`);
+		const rating = response.success ? response.data?.rating : null;
+		return typeof rating === "number" ? rating : null;
+	} catch {
+		return null;
+	}
+};
+
+// Modifie le texte (et l'avertissement spoiler) d'un commentaire de l'utilisateur connecté
+export const updateReview = async (
+	reviewId: number,
+	comment: string,
+	isSpoiler: boolean
+): Promise<boolean> => {
+	try {
+		const response = await ApiHelper.patch(`/reviews/${reviewId}`, {
+			comment,
+			isSpoiler
+		});
+		return response.success;
+	} catch {
+		return false;
+	}
+};
+
+// Motifs de signalement, identiques à ceux acceptés par le backend
+export type ReportReason =
+	"spam" | "harassment" | "hate" | "spoiler" | "inappropriate" | "other";
+
+// Signale le commentaire d'un autre utilisateur (il ne lui sera plus affiché)
+export const reportReview = async (
+	reviewId: number,
+	reason: ReportReason
+): Promise<boolean> => {
+	try {
+		const response = await ApiHelper.post(`/reviews/${reviewId}/report`, {
+			reason
+		});
+		return response.success;
+	} catch {
+		return false;
+	}
+};
+
 export const postFeedback = async (
 	movieId: number,
 	userId: string,

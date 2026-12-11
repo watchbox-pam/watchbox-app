@@ -11,6 +11,7 @@ import {
 	View
 } from "react-native";
 import { Portal } from "react-native-paper";
+import { LinearGradient } from "expo-linear-gradient";
 import Reanimated, {
 	useAnimatedKeyboard,
 	useAnimatedStyle,
@@ -21,9 +22,16 @@ import { useFocusEffect } from "@react-navigation/native";
 import Toast from "react-native-toast-message";
 import { Ionicons } from "@expo/vector-icons";
 import CommentSection from "@/src/components/CommentSection";
-import StarsRatings from "@/src/components/StarsRatings";
+import CommentActionsSheet from "@/src/components/CommentActionsSheet";
 import StyledText from "@/src/components/StyledText";
-import { createReview, getReviewsByMedia } from "@/src/services/ReviewService";
+import {
+	createReview,
+	deleteReview,
+	getReviewsByMedia,
+	ReportReason,
+	reportReview,
+	updateReview
+} from "@/src/services/ReviewService";
 import useSessionStore, { SessionStore } from "@/src/zustand/sessionStore";
 import Review from "@/src/models/Review";
 import commentaryStyles from "@/src/styles/CommentaryStyle";
@@ -46,8 +54,6 @@ const MovieComments: React.FC<MovieCommentsProps> = ({ mediaId, scrollY }) => {
 
 	const [reviews, setReviews] = useState<Review[]>([]);
 	const [comment, setComment] = useState("");
-	// Note de 0.5 à 5 (par demi-étoile), envoyée avec le commentaire
-	const [rating, setRating] = useState<number | null>(null);
 	const [sending, setSending] = useState(false);
 	const [isInputVisible, setIsInputVisible] = useState(false);
 	const [isFocused, setIsFocused] = useState(false);
@@ -55,6 +61,10 @@ const MovieComments: React.FC<MovieCommentsProps> = ({ mediaId, scrollY }) => {
 	const [replyTo, setReplyTo] = useState<Review | null>(null);
 	// L'auteur indique que son commentaire contient un spoiler (il sera masqué)
 	const [isSpoiler, setIsSpoiler] = useState(false);
+	// Commentaire en cours de modification (null = nouveau commentaire)
+	const [editing, setEditing] = useState<Review | null>(null);
+	// Commentaire dont le menu d'actions (appui long) est ouvert
+	const [actionsFor, setActionsFor] = useState<Review | null>(null);
 	// Fil de réponses à déplier après l'envoi d'une réponse
 	const [expandedThreadId, setExpandedThreadId] = useState<number | null>(
 		null
@@ -76,7 +86,7 @@ const MovieComments: React.FC<MovieCommentsProps> = ({ mediaId, scrollY }) => {
 	// La barre de saisie n'est visible que lorsque la section est à l'écran
 	// (le texte et la note en cours sont conservés quand elle disparaît)
 	const showInput = isInputVisible;
-	const canSend = (comment.trim() !== "" || rating !== null) && !sending;
+	const canSend = comment.trim() !== "" && !sending;
 
 	const inputBarStyle = useAnimatedStyle(() => ({
 		// Place la barre juste au-dessus du clavier, en suivant son animation
@@ -120,6 +130,7 @@ const MovieComments: React.FC<MovieCommentsProps> = ({ mediaId, scrollY }) => {
 
 	// « Répondre » : prépare la réponse avec la mention, comme Instagram
 	const startReply = useCallback((review: Review) => {
+		setEditing(null);
 		setReplyTo(review);
 		// Répondre à un spoiler en parle sûrement aussi : option activée par défaut
 		setIsSpoiler(review.isSpoiler);
@@ -127,6 +138,73 @@ const MovieComments: React.FC<MovieCommentsProps> = ({ mediaId, scrollY }) => {
 		setComment(username ? `@${username} ` : "");
 		inputRef.current?.focus();
 	}, []);
+
+	// « Modifier » : place le texte du commentaire dans la barre de saisie
+	const startEdit = useCallback((review: Review) => {
+		setReplyTo(null);
+		setEditing(review);
+		setComment(review.comment ?? "");
+		setIsSpoiler(review.isSpoiler);
+		// Laisse le menu se fermer avant d'ouvrir le clavier
+		setTimeout(() => inputRef.current?.focus(), 300);
+	}, []);
+
+	const cancelEdit = useCallback(() => {
+		setEditing(null);
+		setComment("");
+		setIsSpoiler(false);
+	}, []);
+
+	// Retire un commentaire et ses réponses de la liste affichée
+	const removeFromList = useCallback((id: number) => {
+		setReviews((list) =>
+			list.filter((r) => r.id !== id && r.parentId !== id)
+		);
+	}, []);
+
+	const handleDelete = useCallback(
+		async (review: Review) => {
+			if (review.id == null) return false;
+			const ok = await deleteReview(review.id);
+			if (ok) {
+				removeFromList(review.id);
+				if (replyTo?.id === review.id) setReplyTo(null);
+				if (editing?.id === review.id) cancelEdit();
+				Toast.show({ type: "success", text1: "Commentaire supprimé" });
+			} else {
+				Toast.show({
+					type: "error",
+					text1: "Impossible de supprimer le commentaire"
+				});
+			}
+			return ok;
+		},
+		[removeFromList, replyTo, editing, cancelEdit]
+	);
+
+	const handleReport = useCallback(
+		async (review: Review, reason: ReportReason) => {
+			if (review.id == null) return false;
+			const ok = await reportReview(review.id, reason);
+			if (ok) {
+				// Comme sur le serveur : le commentaire signalé n'est plus affiché
+				removeFromList(review.id);
+				if (replyTo?.id === review.id) setReplyTo(null);
+			} else {
+				Toast.show({
+					type: "error",
+					text1: "Impossible d'envoyer le signalement"
+				});
+			}
+			return ok;
+		},
+		[removeFromList, replyTo]
+	);
+
+	const isMine = (review: Review | null) =>
+		review != null &&
+		currentUser?.id != null &&
+		String(review.userId) === String(currentUser.id);
 
 	// Annule la réponse en ne retirant que la mention, pas le texte tapé
 	const cancelReply = () => {
@@ -137,30 +215,61 @@ const MovieComments: React.FC<MovieCommentsProps> = ({ mediaId, scrollY }) => {
 		setReplyTo(null);
 	};
 
+	const saveEdit = async (review: Review, text: string) => {
+		if (review.id == null) return;
+		setSending(true);
+		const ok = await updateReview(review.id, text, isSpoiler);
+		setSending(false);
+
+		if (ok) {
+			setReviews((list) =>
+				list.map((r) =>
+					r.id === review.id
+						? {
+								...r,
+								comment: text,
+								isSpoiler,
+								editedAt: new Date().toISOString()
+							}
+						: r
+				)
+			);
+			cancelEdit();
+			Keyboard.dismiss();
+		} else {
+			Toast.show({
+				type: "error",
+				text1: "Impossible de modifier le commentaire"
+			});
+		}
+	};
+
 	const sendComment = async () => {
 		const text = comment.trim();
-		if ((!text && rating === null) || sending) return;
+		if (editing) {
+			if (text && !sending) await saveEdit(editing, text);
+			return;
+		}
+		if (!text || sending) return;
 
 		setSending(true);
 		const result = await createReview({
 			userId: currentUser.id,
 			mediaId,
-			// Le backend stocke la note sur 10
-			rating: rating !== null ? rating * 2 : null,
-			comment: text || null,
-			// Seul un texte peut contenir un spoiler (une note seule n'en a pas)
-			isSpoiler: text !== "" && isSpoiler,
-			parentId: text && replyTo ? replyTo.id : null
+			// La note se donne avec les étoiles au-dessus de la bande-annonce
+			rating: null,
+			comment: text,
+			isSpoiler,
+			parentId: replyTo ? replyTo.id : null
 		});
 		setSending(false);
 
 		if (result.success) {
-			if (text && replyTo) {
+			if (replyTo) {
 				// Le backend rattache toujours au commentaire principal
 				setExpandedThreadId(replyTo.parentId ?? replyTo.id ?? null);
 			}
 			setComment("");
-			setRating(null);
 			setReplyTo(null);
 			// Désactivé après chaque envoi pour ne pas marquer le suivant par erreur
 			setIsSpoiler(false);
@@ -185,13 +294,18 @@ const MovieComments: React.FC<MovieCommentsProps> = ({ mediaId, scrollY }) => {
 			ref={sectionRef}
 			onLayout={checkVisibility}
 			style={[commentaryStyles.container, styles.section]}>
-			<View style={styles.ratingHeader}>
-				<StarsRatings
-					value={rating}
-					onChange={setRating}
-					size={40}
-					bordered={false}
+			<View style={styles.divider}>
+				<LinearGradient
+					colors={["transparent", "#2A4468", "transparent"]}
+					start={{ x: 0, y: 0 }}
+					end={{ x: 1, y: 0 }}
+					style={styles.dividerLine}
 				/>
+				<View style={styles.dividerAccent} />
+			</View>
+
+			<View style={styles.header}>
+				<StyledText style={styles.headerTitle}>Commentaires</StyledText>
 			</View>
 
 			{reviews.length > 0 ? (
@@ -199,13 +313,23 @@ const MovieComments: React.FC<MovieCommentsProps> = ({ mediaId, scrollY }) => {
 					isMyComments={false}
 					reviews={reviews}
 					onReply={startReply}
+					onLongPress={setActionsFor}
 					expandedThreadId={expandedThreadId}
 				/>
 			) : (
-				<StyledText style={commentaryStyles.coms}>
+				<StyledText style={[commentaryStyles.coms, styles.empty]}>
 					Aucun commentaire
 				</StyledText>
 			)}
+
+			<CommentActionsSheet
+				review={actionsFor}
+				isMine={isMine(actionsFor)}
+				onClose={() => setActionsFor(null)}
+				onEdit={startEdit}
+				onDelete={handleDelete}
+				onReport={handleReport}
+			/>
 
 			<Portal>
 				<View
@@ -242,6 +366,25 @@ const MovieComments: React.FC<MovieCommentsProps> = ({ mediaId, scrollY }) => {
 									onPress={cancelReply}
 									hitSlop={10}
 									accessibilityLabel="Annuler la réponse">
+									<Ionicons
+										name="close"
+										size={18}
+										color="#8A9BB5"
+									/>
+								</TouchableOpacity>
+							</View>
+						)}
+						{editing && (
+							<View style={styles.replyBanner}>
+								<StyledText
+									style={styles.replyBannerText}
+									numberOfLines={1}>
+									Modification du commentaire
+								</StyledText>
+								<TouchableOpacity
+									onPress={cancelEdit}
+									hitSlop={10}
+									accessibilityLabel="Annuler la modification">
 									<Ionicons
 										name="close"
 										size={18}
@@ -320,7 +463,7 @@ const MovieComments: React.FC<MovieCommentsProps> = ({ mediaId, scrollY }) => {
 									/>
 								) : (
 									<Ionicons
-										name="send"
+										name={editing ? "checkmark" : "send"}
 										size={18}
 										color="#fff"
 									/>

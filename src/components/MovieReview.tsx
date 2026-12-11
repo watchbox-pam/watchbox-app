@@ -1,6 +1,7 @@
 import Review from "@/src/models/Review";
 import styles from "@/src/styles/CommentaryStyle";
-import { Image, TouchableOpacity, View } from "react-native";
+import { Image, Pressable, TouchableOpacity, View } from "react-native";
+import * as Haptics from "expo-haptics";
 import StyledText from "@/src/components/StyledText";
 import { Ionicons } from "@expo/vector-icons";
 import React, { useState } from "react";
@@ -15,9 +16,16 @@ interface MovieReviewProps {
 	isReply?: boolean;
 	// Appelé quand on appuie sur « Répondre »
 	onReply?: (review: Review) => void;
+	// Appui long : ouvre le menu d'actions (supprimer, signaler...)
+	onLongPress?: (review: Review) => void;
 }
 
-function MovieReview({ review, isReply = false, onReply }: MovieReviewProps) {
+function MovieReview({
+	review,
+	isReply = false,
+	onReply,
+	onLongPress
+}: MovieReviewProps) {
 	// Spoiler masqué tant que l'utilisateur ne l'a pas révélé
 	const [revealed, setRevealed] = useState(false);
 	const isMasked = review.isSpoiler && !revealed;
@@ -47,7 +55,23 @@ function MovieReview({ review, isReply = false, onReply }: MovieReviewProps) {
 	};
 
 	return (
-		<View style={[styles.comment, isReply && styles.reply]}>
+		<Pressable
+			style={({ pressed }) => [
+				styles.comment,
+				isReply && styles.reply,
+				pressed && onLongPress && styles.commentPressed
+			]}
+			delayLongPress={350}
+			onLongPress={
+				onLongPress
+					? () => {
+							Haptics.impactAsync(
+								Haptics.ImpactFeedbackStyle.Medium
+							);
+							onLongPress(review);
+						}
+					: undefined
+			}>
 			<Image
 				source={require("../assets/images/default-user.png")}
 				style={isReply ? styles.replyPicture : styles.userPicture}
@@ -60,6 +84,7 @@ function MovieReview({ review, isReply = false, onReply }: MovieReviewProps) {
 					</StyledText>
 					<StyledText style={styles.commentMeta}>
 						{timeAgo(review.createdAt)}
+						{review.editedAt ? " (modifié)" : ""}
 					</StyledText>
 				</View>
 
@@ -118,7 +143,7 @@ function MovieReview({ review, isReply = false, onReply }: MovieReviewProps) {
 					<StyledText style={styles.likeCount}>{likes}</StyledText>
 				)}
 			</TouchableOpacity>
-		</View>
+		</Pressable>
 	);
 }
 

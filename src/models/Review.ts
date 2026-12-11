@@ -15,6 +15,8 @@ type Review = {
 	likedByMe?: boolean;
 	// Id du commentaire auquel celui-ci répond (null = commentaire principal)
 	parentId?: number | null;
+	// Date de la dernière modification du texte (null = jamais modifié)
+	editedAt?: string | null;
 };
 
 export default Review;

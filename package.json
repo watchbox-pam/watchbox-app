@@ -33,6 +33,7 @@
     "expo": "~55.0.26",
     "expo-apple-authentication": "~55.0.17",
     "expo-blur": "~55.0.13",
+    "expo-clipboard": "~55.0.17",
     "expo-constants": "~55.0.16",
     "expo-crypto": "~55.0.15",
     "expo-dev-client": "~55.0.41",

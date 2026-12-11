@@ -11,6 +11,8 @@ interface CommentSectionProps {
 	reviews: Review[];
 	// Appelé quand on appuie sur « Répondre » (masque le bouton si absent)
 	onReply?: (review: Review) => void;
+	// Appui long sur un commentaire (menu supprimer / signaler)
+	onLongPress?: (review: Review) => void;
 	// Fil à déplier automatiquement (ex. après avoir posté une réponse)
 	expandedThreadId?: number | null;
 }
@@ -20,6 +22,7 @@ interface CommentSectionProps {
 const CommentSection: React.FC<CommentSectionProps> = ({
 	reviews,
 	onReply,
+	onLongPress,
 	expandedThreadId
 }) => {
 	const [expanded, setExpanded] = useState<Set<number>>(new Set());
@@ -84,7 +87,11 @@ const CommentSection: React.FC<CommentSectionProps> = ({
 				const isOpen = review.id != null && expanded.has(review.id);
 				return (
 					<View key={String(review.id ?? index)}>
-						<MovieReview review={review} onReply={onReply} />
+						<MovieReview
+							review={review}
+							onReply={onReply}
+							onLongPress={onLongPress}
+						/>
 						{replies.length > 0 && (
 							<TouchableOpacity
 								style={styles.toggleReplies}
@@ -104,6 +111,7 @@ const CommentSection: React.FC<CommentSectionProps> = ({
 									review={reply}
 									isReply
 									onReply={onReply}
+									onLongPress={onLongPress}
 								/>
 							))}
 					</View>

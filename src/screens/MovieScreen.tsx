@@ -31,6 +31,7 @@ import CarouselCasting from "@/src/components/CarouselCasting";
 
 import styles from "@/src/styles/MovieDetailStyle";
 import MovieComments from "@/src/components/MovieComments";
+import MovieRating from "@/src/components/MovieRating";
 import { fetchMovieDetails } from "@/src/services/MovieDetailService";
 import useSessionStore from "../zustand/sessionStore";
 import DropDownPlaylist from "../components/DropDownPlaylist";
@@ -269,6 +270,8 @@ export default function MovieScreen() {
 						}
 					]}
 				/>
+
+				<MovieRating mediaId={Array.isArray(id) ? id[0] : id} />
 
 				{media?.video_key ? (
 					<View style={styles.videoContainer} testID="movie-video">
