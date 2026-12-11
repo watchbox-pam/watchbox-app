@@ -9,6 +9,12 @@ type Review = {
 		username: string;
 		picture: string;
 	} | null;
+	createdAt?: string;
+	// Nombre de likes du commentaire et like de l'utilisateur connecté
+	likes?: number;
+	likedByMe?: boolean;
+	// Id du commentaire auquel celui-ci répond (null = commentaire principal)
+	parentId?: number | null;
 };
 
 export default Review;

@@ -34,42 +34,95 @@ const styles = StyleSheet.create({
 		paddingHorizontal: 20,
 		paddingVertical: 10
 	},
+	// --- Commentaire, mise en page type Instagram ---
+	// [photo] [pseudo · âge / texte / Répondre]              [♥ / nb]
 	comment: {
-		fontSize: 16,
-		marginVertical: 5,
-		color: "#fff",
-		paddingVertical: 15
-	},
-	commentTop: {
 		flexDirection: "row",
-		width: "100%",
-		justifyContent: "space-between",
-		alignItems: "center"
+		alignItems: "flex-start",
+		paddingVertical: 10
 	},
-	userInfo: {
-		flexDirection: "row",
-		alignItems: "center"
+	// Réponse : décalée sous le texte du commentaire parent (36 photo + 12 marge)
+	reply: {
+		marginLeft: 48,
+		paddingVertical: 6
 	},
 	userPicture: {
-		width: "30%",
-		aspectRatio: 1,
-		borderRadius: 100,
-		marginEnd: 10
+		width: 36,
+		height: 36,
+		borderRadius: 18,
+		marginRight: 12
+	},
+	replyPicture: {
+		width: 26,
+		height: 26,
+		borderRadius: 13,
+		marginRight: 10
+	},
+	commentContent: {
+		flex: 1
+	},
+	commentHeader: {
+		flexDirection: "row",
+		alignItems: "baseline"
 	},
 	userName: {
-		fontWeight: "bold"
+		fontWeight: "bold",
+		fontSize: 14,
+		flexShrink: 1
 	},
-	commentText: {
-		filter: "blur(3)"
+	commentMeta: {
+		fontSize: 13,
+		color: "#8A9BB5",
+		marginLeft: 8
 	},
-	spoilerWarning: {
-		zIndex: 1,
-		position: "absolute",
-		top: 0,
-		left: 0,
-		right: 0,
+	commentBody: {
+		fontSize: 15,
+		lineHeight: 21,
+		marginTop: 2
+	},
+	spoilerLabel: {
+		fontSize: 15,
+		marginTop: 2,
+		color: "#8A9BB5",
+		fontStyle: "italic"
+	},
+	replyButton: {
+		alignSelf: "flex-start",
+		marginTop: 6
+	},
+	replyButtonText: {
+		fontSize: 13,
+		fontWeight: "bold",
+		color: "#8A9BB5"
+	},
+	likeButton: {
 		alignItems: "center",
-		borderRadius: 5
+		width: 32,
+		marginLeft: 8,
+		paddingTop: 4
+	},
+	likeCount: {
+		fontSize: 12,
+		color: "#8A9BB5",
+		marginTop: 2
+	},
+	// « ── Voir les 3 réponses »
+	toggleReplies: {
+		flexDirection: "row",
+		alignItems: "center",
+		marginLeft: 48,
+		paddingVertical: 6
+	},
+	toggleRepliesLine: {
+		width: 24,
+		height: StyleSheet.hairlineWidth * 2,
+		backgroundColor: "#8A9BB5",
+		marginRight: 10
+	},
+	toggleRepliesText: {
+		fontSize: 13,
+		fontWeight: "bold",
+		color: "#8A9BB5"
 	},
 	coms: {
 		fontSize: 20,

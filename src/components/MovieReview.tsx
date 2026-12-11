@@ -2,44 +2,108 @@ import Review from "@/src/models/Review";
 import styles from "@/src/styles/CommentaryStyle";
 import { Image, TouchableOpacity, View } from "react-native";
 import StyledText from "@/src/components/StyledText";
-import Stars from "@/src/components/Stars";
+import { Ionicons } from "@expo/vector-icons";
 import React, { useState } from "react";
+import { toggleReviewLike } from "@/src/services/ReviewService";
+import { timeAgo } from "@/src/utils/timeAgo";
 
-export default function MovieReview({ review }: { review: Review }) {
+const LIKE_COLOR = "#E8173A";
+
+interface MovieReviewProps {
+	review: Review;
+	// Réponse (affichage plus petit et décalé, comme Instagram)
+	isReply?: boolean;
+	// Appelé quand on appuie sur « Répondre »
+	onReply?: (review: Review) => void;
+}
+
+export default function MovieReview({
+	review,
+	isReply = false,
+	onReply
+}: MovieReviewProps) {
 	const [isSpoiler, setIsSpoiler] = useState<boolean>(review.isSpoiler);
+	const [liked, setLiked] = useState<boolean>(review.likedByMe ?? false);
+	const [likes, setLikes] = useState<number>(review.likes ?? 0);
+	const [pending, setPending] = useState(false);
+
+	// Mise à jour immédiate de l'affichage, puis synchronisation avec le serveur
+	const onToggleLike = async () => {
+		if (review.id == null || pending) return;
+		const prevLiked = liked;
+		const prevLikes = likes;
+		setLiked(!prevLiked);
+		setLikes(prevLikes + (prevLiked ? -1 : 1));
+
+		setPending(true);
+		const result = await toggleReviewLike(review.id);
+		setPending(false);
+
+		if (result.success) {
+			setLiked(result.liked);
+			setLikes(result.likes);
+		} else {
+			setLiked(prevLiked);
+			setLikes(prevLikes);
+		}
+	};
+
 	return (
-		<View style={styles.comment} key={review.id}>
-			<View style={styles.commentTop}>
-				<View style={styles.userInfo}>
-					<Image
-						source={require("../assets/images/Interstellar-film1.png")}
-						style={styles.userPicture}
-					/>
-					<StyledText style={styles.userName}>
+		<View style={[styles.comment, isReply && styles.reply]}>
+			<Image
+				source={require("../assets/images/default-user.png")}
+				style={isReply ? styles.replyPicture : styles.userPicture}
+			/>
+
+			<View style={styles.commentContent}>
+				<View style={styles.commentHeader}>
+					<StyledText style={styles.userName} numberOfLines={1}>
 						{review.user?.username}
 					</StyledText>
+					<StyledText style={styles.commentMeta}>
+						{timeAgo(review.createdAt)}
+					</StyledText>
 				</View>
-				{review.rating != null && <Stars rating={review.rating} />}
-			</View>
-			<View>
+
 				{isSpoiler ? (
-					<View style={{ alignItems: "center" }}>
-						<TouchableOpacity
-							style={styles.spoilerWarning}
-							onPress={() => setIsSpoiler(false)}>
-							<StyledText
-								style={{
-									textDecorationLine: "underline"
-								}}>
-								Afficher le spoiler
-							</StyledText>
-						</TouchableOpacity>
-					</View>
-				) : null}
-				<StyledText style={isSpoiler ? styles.commentText : null}>
-					{review.comment}
-				</StyledText>
+					<TouchableOpacity onPress={() => setIsSpoiler(false)}>
+						<StyledText style={styles.spoilerLabel}>
+							Spoiler · Appuie pour afficher
+						</StyledText>
+					</TouchableOpacity>
+				) : (
+					<StyledText style={styles.commentBody}>
+						{review.comment}
+					</StyledText>
+				)}
+
+				{onReply && (
+					<TouchableOpacity
+						onPress={() => onReply(review)}
+						hitSlop={8}
+						style={styles.replyButton}>
+						<StyledText style={styles.replyButtonText}>
+							Répondre
+						</StyledText>
+					</TouchableOpacity>
+				)}
 			</View>
+
+			<TouchableOpacity
+				onPress={onToggleLike}
+				hitSlop={10}
+				style={styles.likeButton}
+				accessibilityRole="button"
+				accessibilityLabel={liked ? "Retirer le like" : "Liker"}>
+				<Ionicons
+					name={liked ? "heart" : "heart-outline"}
+					size={isReply ? 14 : 16}
+					color={liked ? LIKE_COLOR : "#8A9BB5"}
+				/>
+				{likes > 0 && (
+					<StyledText style={styles.likeCount}>{likes}</StyledText>
+				)}
+			</TouchableOpacity>
 		</View>
 	);
 }

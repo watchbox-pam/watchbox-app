@@ -13,7 +13,8 @@ export const createReview = async (review: Review) => {
 			tvEpisodeId: null,
 			userId: review.userId,
 			createdAt: Date.now(),
-			user: { username: "", picture: "" }
+			user: { username: "", picture: "" },
+			parentId: review.parentId ?? null
 		});
 		if (response.success) return { success: true, message: response.data };
 		return { success: false, message: response.data };
@@ -33,6 +34,27 @@ export const getReviewsByMedia = async (mediaId: number) => {
 		return { data: [], success: false };
 	} catch (error: any) {
 		return { data: [], success: false };
+	}
+};
+
+// Like / unlike un commentaire. Renvoie le nouvel état et le nombre total de likes.
+export const toggleReviewLike = async (
+	reviewId: number
+): Promise<
+	{ success: true; liked: boolean; likes: number } | { success: false }
+> => {
+	try {
+		const response = await ApiHelper.post(`/reviews/${reviewId}/like`, {});
+		if (response.success) {
+			return {
+				success: true,
+				liked: response.data.liked,
+				likes: response.data.likes
+			};
+		}
+		return { success: false };
+	} catch {
+		return { success: false };
 	}
 };
 
