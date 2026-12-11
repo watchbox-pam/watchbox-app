@@ -28,7 +28,7 @@ jest.mock("@/src/utils/importMovies", () => ({
 	importMoviesFromProvider: jest.fn()
 }));
 // Le composant d'import est remplacé : un bouton déclenche l'import Netflix
-jest.mock("@/src/components/Param/ImportMovies", () => {
+jest.mock("@/src/components/profile/Param/ImportMovies", () => {
 	const { Text } = jest.requireActual("react-native");
 	const MockImportMovies = (props: any) => (
 		<Text onPress={() => props.onImportProvider(1)}>Importer Netflix</Text>

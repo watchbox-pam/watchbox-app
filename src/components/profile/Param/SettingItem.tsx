@@ -1,7 +1,7 @@
 import React from "react";
 import { View, Text, TouchableOpacity, ActivityIndicator } from "react-native";
 import { IconButton } from "react-native-paper";
-import styles from "../../styles/ParamStyle";
+import styles from "../../../styles/ParamStyle";
 
 type SettingItemProps = {
 	title: string;

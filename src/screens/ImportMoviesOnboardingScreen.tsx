@@ -10,7 +10,7 @@ import { Href, router, useLocalSearchParams } from "expo-router";
 import Toast from "react-native-toast-message";
 import ImportMovies, {
 	ImportProvider
-} from "@/src/components/Param/ImportMovies";
+} from "@/src/components/profile/Param/ImportMovies";
 import {
 	fetchMovieImportOptions,
 	ImportOption

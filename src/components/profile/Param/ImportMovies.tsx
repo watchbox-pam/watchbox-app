@@ -8,9 +8,9 @@ import {
 	TouchableOpacity,
 	ImageSourcePropType
 } from "react-native";
-import StyledText from "../StyledText";
-import styles from "../../styles/ParamStyle";
-import importMoviesStyles from "../../styles/ImportMoviesStyle";
+import StyledText from "../../StyledText";
+import styles from "../../../styles/ParamStyle";
+import importMoviesStyles from "../../../styles/ImportMoviesStyle";
 import { ImportOption } from "@/src/services/ProviderService";
 
 export enum ImportProvider {
@@ -19,8 +19,8 @@ export enum ImportProvider {
 }
 
 const providerImages: Record<number, ImageSourcePropType> = {
-	[ImportProvider.Netflix]: require("../../assets/images/providerOptions/1.png"),
-	[ImportProvider.Letterboxd]: require("../../assets/images/providerOptions/2.png")
+	[ImportProvider.Netflix]: require("../../../assets/images/providerOptions/1.png"),
+	[ImportProvider.Letterboxd]: require("../../../assets/images/providerOptions/2.png")
 };
 
 const MAX_VISIBLE_IMPORTS = 8;

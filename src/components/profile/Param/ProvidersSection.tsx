@@ -7,8 +7,8 @@ import {
 	ActivityIndicator,
 	TouchableOpacity
 } from "react-native";
-import StyledText from "../StyledText";
-import styles from "../../styles/ParamStyle";
+import StyledText from "../../StyledText";
+import styles from "../../../styles/ParamStyle";
 
 type Provider = {
 	id: number;

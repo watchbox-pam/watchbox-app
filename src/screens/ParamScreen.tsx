@@ -3,14 +3,16 @@ import { ScrollView, View, Text } from "react-native";
 import BackButton from "../components/BackButton";
 import Logo from "../components/Logo";
 import styles from "../styles/ParamStyle";
-import SettingItem from "../components/Param/SettingItem";
-import SettingCheckboxItem from "../components/Param/SettingCheckboxItem";
-import ProvidersSection from "../components/Param/ProvidersSection";
-import DeleteAccountModal from "../components/Param/DeleteAccountModal";
-import ClearCacheModal from "../components/Param/ClearCacheModal";
-import { useSettings } from "@/src/components/Param/useSettings";
+import SettingItem from "@/src/components/profile/Param/SettingItem";
+import SettingCheckboxItem from "@/src/components/profile/Param/SettingCheckboxItem";
+import ProvidersSection from "@/src/components/profile/Param/ProvidersSection";
+import DeleteAccountModal from "@/src/components/profile/Param/DeleteAccountModal";
+import ClearCacheModal from "@/src/components/profile/Param/ClearCacheModal";
+import { useSettings } from "@/src/components/profile/Param/useSettings";
 import Toast from "react-native-toast-message";
-import ImportMovies, { ImportProvider } from "../components/Param/ImportMovies";
+import ImportMovies, {
+	ImportProvider
+} from "@/src/components/profile/Param/ImportMovies";
 import { importMoviesFromProvider } from "@/src/utils/importMovies";
 
 const ParamScreen: React.FC = () => {

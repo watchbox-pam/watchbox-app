@@ -52,7 +52,6 @@ export default function TabLayout() {
 				/>
 				{/* Routes cachées (href: null) */}
 				<Tabs.Screen name="commentary" options={{ href: null }} />
-				<Tabs.Screen name="friends" options={{ href: null }} />
 				<Tabs.Screen name="notifs" options={{ href: null }} />
 				<Tabs.Screen name="param" options={{ href: null }} />
 				<Tabs.Screen name="movie/[id]" options={{ href: null }} />
