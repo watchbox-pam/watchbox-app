@@ -3,7 +3,7 @@ import * as FileSystem from "expo-file-system/legacy";
 import useSessionStore from "@/src/zustand/sessionStore";
 import useFiltersStore from "@/src/zustand/filtersStore";
 import UserProfile from "@/src/models/UserProfile";
-import getPasswordResetToken, {
+import {
 	deleteAccount,
 	getUserProfile,
 	updateSettings

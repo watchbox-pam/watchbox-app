@@ -1,7 +1,7 @@
 import React from "react";
 import { View, Text } from "react-native";
 import { Checkbox } from "react-native-paper";
-import styles from "../../styles/ParamStyle";
+import styles from "../../../styles/ParamStyle";
 
 type SettingCheckboxItemProps = {
 	title: string;

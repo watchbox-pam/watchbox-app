@@ -495,30 +495,6 @@ export default function SearchScreen() {
 							</View>
 						)}
 
-						{/* {actors.length > 0 && (
-							<View key={`actors-section`}> 
-								{selectedFilter !== "actors" && (
-									<StyledText style={styles.sectionTitle}>
-										Acteurs
-									</StyledText>
-								)}
-								{actors.map((actor, index) => (
-									<View key={`actor-${actor.id}`}>
-										{renderActorItem(actor)}
-										{((index + 1) % 11 === 5 ||
-											(index + 1) % 11 === 0) && (
-											<CadrePublicitaire
-												title="🎬 Streaming Premium"
-												description="Profitez de 30 jours gratuits sur toutes les plateformes"
-												imageUrl="https://via.placeholder.com/150"
-												link="https://example.com"
-											/>
-										)}
-									</View>
-								))}
-							</View>
-						)} */}
-
 						{actors.length > 0 && (
 							<View key={`actors-section`}>
 								{selectedFilter !== "actors" && (

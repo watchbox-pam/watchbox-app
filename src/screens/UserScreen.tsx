@@ -1,13 +1,6 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { useFocusEffect } from "@react-navigation/native";
-import {
-	ScrollView,
-	View,
-	Text,
-	Image,
-	RefreshControl,
-	TouchableOpacity
-} from "react-native";
+import { ScrollView, View, Text, Image, RefreshControl } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { ActivityIndicator } from "react-native-paper";
 
@@ -24,6 +17,8 @@ import Playlist from "../models/Playlist";
 import { useLocalSearchParams } from "expo-router";
 import { followUser } from "@/src/services/UserService";
 import Toast from "react-native-toast-message";
+import BtnRow from "@/src/components/BtnRow";
+import FollowButton from "@/src/components/profile/FollowButton";
 
 // Adapté depuis l'ancien composant Stats
 function formatRuntime(totalMinutes: number): string {
@@ -94,8 +89,10 @@ export default function UserScreen() {
 				getUserProfile(userId),
 				getUserPlaylists(userId)
 			]);
-			if (profileRes.status === "fulfilled" && profileRes.value.success)
+			if (profileRes.status === "fulfilled" && profileRes.value.success) {
 				setProfileData(profileRes.value.data);
+				setUserFollowed(profileRes.value.data.is_followed);
+			}
 			if (playlistRes.status === "fulfilled" && playlistRes.value.success)
 				setUserPlaylists(playlistRes.value.data ?? []);
 			else setUserPlaylists([]);
@@ -175,22 +172,11 @@ export default function UserScreen() {
 							style={styles.avatar}
 						/>
 						<View style={styles.avatarActions}>
-							<TouchableOpacity
-								style={
-									userFollowed
-										? styles.btnFollowActive
-										: styles.btnFollowInactive
-								}
-								onPress={handleFollowUser}>
-								<Text
-									style={
-										userFollowed
-											? styles.btnFollowTextActive
-											: styles.btnFollowTextInactive
-									}>
-									{userFollowed ? "Suivi" : "Suivre"}
-								</Text>
-							</TouchableOpacity>
+							<FollowButton
+								userId={id}
+								followButtonPress={handleFollowUser}
+								userFollowed={userFollowed}
+							/>
 						</View>
 					</View>
 
@@ -236,6 +222,24 @@ export default function UserScreen() {
 						<Text style={styles.statLabel}>Visionnés</Text>
 					</View>
 				</View>
+
+				{/* Divider */}
+				<View style={styles.divider} />
+
+				<BtnRow
+					items={[
+						{
+							label: "Commentaires",
+							icon: "chatbubble",
+							route: "/commentary"
+						},
+						{
+							label: "Relations",
+							icon: "people",
+							route: `/user/${id}/friends`
+						}
+					]}
+				/>
 
 				{/* Playlists */}
 				<View style={styles.section}>

@@ -1,5 +1,5 @@
 import Toast from "react-native-toast-message";
-import { ImportProvider } from "@/src/components/Param/ImportMovies";
+import { ImportProvider } from "@/src/components/profile/Param/ImportMovies";
 import { UploadFileToPlaylist } from "@/src/services/PlaylistService";
 import { pickDocument } from "@/src/utils/pickDocument";
 
