@@ -72,7 +72,10 @@ export default function FriendsScreen() {
 				// Tous les "abonnements" sont suivis au départ
 				setFollowed(
 					Object.fromEntries(
-						following.map((u) => [String(u.id), true])
+						[...followers, ...following].map((u) => [
+							String(u.id),
+							!!u.is_followed
+						])
 					)
 				);
 			} else {
@@ -139,7 +142,7 @@ export default function FriendsScreen() {
 	}, [relations, tab, search]);
 
 	const openProfile = (userId: UserRelationSummary["id"]) => {
-		if (userId === currentUser.id) {
+		if (userId === currentUser?.id) {
 			router.push({
 				pathname: "/profile"
 			});

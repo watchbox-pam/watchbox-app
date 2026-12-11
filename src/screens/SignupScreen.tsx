@@ -80,6 +80,7 @@ export default function SignupScreen() {
 				placeholder="Adresse mail"
 				placeholderTextColor="#fff"
 				onChangeText={setEmail}
+				autoCapitalize="none"
 			/>
 			<TextInput
 				style={styles.input}
