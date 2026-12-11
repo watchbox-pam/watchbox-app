@@ -1,6 +1,7 @@
 import { useLocalSearchParams } from "expo-router";
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import {
+	Animated,
 	Image,
 	ScrollView,
 	View,
@@ -29,7 +30,8 @@ import CarouselProviders from "@/src/components/CarouselProviders";
 import CarouselCasting from "@/src/components/CarouselCasting";
 
 import styles from "@/src/styles/MovieDetailStyle";
-import CommentaryScreen from "@/src/screens/CommentaryScreen";
+import MovieComments from "@/src/components/MovieComments";
+import MovieRating from "@/src/components/MovieRating";
 import { fetchMovieDetails } from "@/src/services/MovieDetailService";
 import useSessionStore from "../zustand/sessionStore";
 import DropDownPlaylist from "../components/DropDownPlaylist";
@@ -42,6 +44,9 @@ export default function MovieScreen() {
 	const { id }: { id: string } = useLocalSearchParams();
 
 	const [media, setMedia] = useState<undefined | MovieProps>();
+
+	// Position de scroll, utilisée par MovieComments pour afficher/masquer sa barre de saisie
+	const scrollY = useRef(new Animated.Value(0)).current;
 
 	const currentUser = useSessionStore((state: any) => state.user);
 
@@ -126,6 +131,11 @@ export default function MovieScreen() {
 				style={styles.container}
 				contentContainerStyle={styles.contentContainer}
 				overScrollMode="never"
+				scrollEventThrottle={16}
+				onScroll={Animated.event(
+					[{ nativeEvent: { contentOffset: { y: scrollY } } }],
+					{ useNativeDriver: false }
+				)}
 				refreshControl={
 					<RefreshControl
 						refreshing={refreshing}
@@ -261,6 +271,8 @@ export default function MovieScreen() {
 					]}
 				/>
 
+				<MovieRating mediaId={Array.isArray(id) ? id[0] : id} />
+
 				{media?.video_key ? (
 					<View style={styles.videoContainer} testID="movie-video">
 						<StyledText style={styles.textCasting}>
@@ -301,7 +313,10 @@ export default function MovieScreen() {
 						)}
 					</View>
 				</View>
-				<CommentaryScreen mediaId={Array.isArray(id) ? id[0] : id} />
+				<MovieComments
+					mediaId={Array.isArray(id) ? id[0] : id}
+					scrollY={scrollY}
+				/>
 			</ScrollView>
 
 			{/* Modal sélection playlist (déclenché par BtnRow "Ajouter à") */}

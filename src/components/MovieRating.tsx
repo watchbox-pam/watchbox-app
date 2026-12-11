@@ -1,0 +1,98 @@
+import React, { useCallback, useEffect, useRef, useState } from "react";
+import { View } from "react-native";
+import { useFocusEffect } from "@react-navigation/native";
+import Toast from "react-native-toast-message";
+import StarsRatings from "@/src/components/StarsRatings";
+import { getMyRating, postFeedback } from "@/src/services/ReviewService";
+import useSessionStore, { SessionStore } from "@/src/zustand/sessionStore";
+import styles from "@/src/styles/MovieRatingStyle";
+
+// Délai après le dernier mouvement du doigt avant d'enregistrer la note
+const SAVE_DELAY_MS = 700;
+
+interface MovieRatingProps {
+	mediaId: string;
+}
+
+/**
+ * Note du film (5 étoiles, par demi-étoile), enregistrée automatiquement.
+ * Affiche la note déjà donnée par l'utilisateur.
+ */
+const MovieRating: React.FC<MovieRatingProps> = ({ mediaId }) => {
+	const userId = useSessionStore((state: SessionStore) => state.user?.id);
+	// Note sur 5 affichée ; le backend la stocke sur 10
+	const [rating, setRating] = useState<number | null>(null);
+	// Dernière note enregistrée, pour revenir en arrière si l'envoi échoue
+	const savedRating = useRef<number | null>(null);
+	const pending = useRef<number | null>(null);
+	const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+	useFocusEffect(
+		useCallback(() => {
+			let active = true;
+			getMyRating(parseInt(mediaId)).then((value) => {
+				if (!active || pending.current !== null) return;
+				const onFive = value !== null ? value / 2 : null;
+				savedRating.current = onFive;
+				setRating(onFive);
+			});
+			return () => {
+				active = false;
+			};
+		}, [mediaId])
+	);
+
+	const save = useCallback(
+		async (value: number) => {
+			pending.current = null;
+			if (!userId || value === savedRating.current) return;
+			const result = await postFeedback(
+				parseInt(mediaId),
+				userId,
+				value * 2
+			);
+			if (result.success) {
+				savedRating.current = value;
+			} else {
+				setRating(savedRating.current);
+				Toast.show({
+					type: "error",
+					text1: "Impossible d'enregistrer ta note"
+				});
+			}
+		},
+		[mediaId, userId]
+	);
+
+	// Pendant que le doigt glisse sur les étoiles, on n'envoie que la note finale
+	const onChange = (value: number) => {
+		setRating(value);
+		pending.current = value;
+		if (timer.current) clearTimeout(timer.current);
+		timer.current = setTimeout(() => save(value), SAVE_DELAY_MS);
+	};
+
+	// En quittant l'écran, enregistre une note pas encore envoyée
+	const saveRef = useRef(save);
+	saveRef.current = save;
+	useEffect(
+		() => () => {
+			if (timer.current) clearTimeout(timer.current);
+			if (pending.current !== null) saveRef.current(pending.current);
+		},
+		[]
+	);
+
+	return (
+		<View style={styles.container} testID="movie-rating">
+			<StarsRatings
+				value={rating}
+				onChange={onChange}
+				size={40}
+				bordered={false}
+			/>
+		</View>
+	);
+};
+
+export default MovieRating;

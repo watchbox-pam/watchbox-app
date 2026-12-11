@@ -2,7 +2,11 @@ import { GoogleSignin } from "@react-native-google-signin/google-signin";
 import { ApiHelper } from "@/src/utils/axios";
 
 // Mêmes scénarios que GoogleAuthService.test.ts, mais sur iPhone
-jest.mock("react-native", () => ({ Platform: { OS: "ios" } }));
+// Module natif Google présent (dev build / prod), contrairement à Expo Go
+jest.mock("react-native", () => ({
+	Platform: { OS: "ios" },
+	TurboModuleRegistry: { get: () => ({}) }
+}));
 jest.mock("@react-native-google-signin/google-signin", () => ({
 	GoogleSignin: {
 		configure: jest.fn(),
