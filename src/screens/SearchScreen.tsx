@@ -11,6 +11,7 @@ import {
 	Keyboard
 } from "react-native";
 import { useState, useEffect, useCallback, useRef, use } from "react";
+import Toast from "react-native-toast-message";
 import { searchService } from "@/src/services/SearchService";
 import { providerService } from "@/src/services/ProviderService";
 import styles from "@/src/styles/SearchStyle";
@@ -53,15 +54,21 @@ export default function SearchScreen() {
 		useState<boolean>(false);
 	const {
 		selectedProviders,
-		searchFilter,
 		isLoaded,
 		loadProviders,
-		toggleSearchFilter,
-		clearSearchFilter
+		toggleProvider,
+		clearProviders
 	} = useFiltersStore();
-	// Par défaut, la recherche est filtrée sur les plateformes de l'utilisateur.
-	// Modifier le filtre ici ne change pas les plateformes enregistrées.
-	const activeFilter = searchFilter ?? selectedProviders;
+
+	const showSaveError = (saved: boolean) => {
+		if (!saved) {
+			Toast.show({
+				type: "error",
+				text1: "Erreur",
+				text2: "Impossible d'enregistrer vos plateformes"
+			});
+		}
+	};
 
 	const hasInteracted = useRef(false);
 
@@ -129,7 +136,7 @@ export default function SearchScreen() {
 		try {
 			const results = await searchService.getSuggestions(
 				searchTerm,
-				activeFilter.length > 0 ? activeFilter : undefined
+				selectedProviders.length > 0 ? selectedProviders : undefined
 			);
 			if (results.success) {
 				const seenTitles = new Set<string>();
@@ -182,7 +189,9 @@ export default function SearchScreen() {
 					case "films":
 						const movieResults = await searchService.searchMovies(
 							term,
-							activeFilter.length > 0 ? activeFilter : undefined
+							selectedProviders.length > 0
+								? selectedProviders
+								: undefined
 						);
 						if (movieResults.success) {
 							setMovies(movieResults.data);
@@ -219,7 +228,9 @@ export default function SearchScreen() {
 					default:
 						const allResults = await searchService.searchAll(
 							term,
-							activeFilter.length > 0 ? activeFilter : undefined
+							selectedProviders.length > 0
+								? selectedProviders
+								: undefined
 						);
 						if (allResults.success) {
 							setMovies(allResults.data.movies || []);
@@ -377,13 +388,13 @@ export default function SearchScreen() {
 				<TouchableOpacity
 					style={[
 						styles.providerFilterButton,
-						activeFilter.length > 0 &&
+						selectedProviders.length > 0 &&
 							styles.activeProviderFilterButton
 					]}
 					onPress={() => setShowProviderFilter(!showProviderFilter)}>
 					<Text style={styles.providerFilterText}>
-						{activeFilter.length > 0
-							? `Filtres (${activeFilter.length})`
+						{selectedProviders.length > 0
+							? `Filtres (${selectedProviders.length})`
 							: "Filtres"}
 					</Text>
 				</TouchableOpacity>
@@ -396,7 +407,10 @@ export default function SearchScreen() {
 						<Text style={styles.providerFilterTitle}>
 							Plateformes
 						</Text>
-						<TouchableOpacity onPress={clearSearchFilter}>
+						<TouchableOpacity
+							onPress={async () =>
+								showSaveError(await clearProviders())
+							}>
 							<Text style={styles.clearText}>Effacer tout</Text>
 						</TouchableOpacity>
 					</View>
@@ -410,10 +424,14 @@ export default function SearchScreen() {
 								key={provider.id}
 								style={[
 									styles.providerItem,
-									activeFilter.includes(provider.id) &&
+									selectedProviders.includes(provider.id) &&
 										styles.selectedProviderItem
 								]}
-								onPress={() => toggleSearchFilter(provider.id)}>
+								onPress={async () =>
+									showSaveError(
+										await toggleProvider(provider.id)
+									)
+								}>
 								{provider.logo_path ? (
 									<Image
 										source={{

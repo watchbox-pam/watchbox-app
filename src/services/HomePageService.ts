@@ -20,22 +20,3 @@ export const fetchPopular = async (timePeriod: TimePeriods) => {
 		};
 	}
 };
-
-/**
- * Service for fetching movies by genre from the API
- */
-export const fetchGenre = async (genre: string) => {
-	try {
-		// Fetch movies based on a specific genre
-		const data: { success: boolean; data: any } = await ApiHelper.get(
-			`movies/genres/${genre}`
-		);
-		return data;
-	} catch (error: any) {
-		// Return error object in case of failure
-		return {
-			success: false,
-			data: "Impossible de récupérer les films"
-		};
-	}
-};
