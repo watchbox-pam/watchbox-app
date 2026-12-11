@@ -17,11 +17,7 @@ interface MovieReviewProps {
 	onReply?: (review: Review) => void;
 }
 
-export default function MovieReview({
-	review,
-	isReply = false,
-	onReply
-}: MovieReviewProps) {
+function MovieReview({ review, isReply = false, onReply }: MovieReviewProps) {
 	const [isSpoiler, setIsSpoiler] = useState<boolean>(review.isSpoiler);
 	const [liked, setLiked] = useState<boolean>(review.likedByMe ?? false);
 	const [likes, setLikes] = useState<number>(review.likes ?? 0);
@@ -107,3 +103,6 @@ export default function MovieReview({
 		</View>
 	);
 }
+
+// Mémoïsé : un commentaire ne se re-rend que si ses props changent
+export default React.memo(MovieReview);

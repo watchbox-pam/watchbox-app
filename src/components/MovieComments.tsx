@@ -6,7 +6,6 @@ import {
 	Keyboard,
 	Platform,
 	StatusBar,
-	StyleSheet,
 	TextInput,
 	TouchableOpacity,
 	View
@@ -25,11 +24,10 @@ import CommentSection from "@/src/components/CommentSection";
 import StarsRatings from "@/src/components/StarsRatings";
 import StyledText from "@/src/components/StyledText";
 import { createReview, getReviewsByMedia } from "@/src/services/ReviewService";
-import useSessionStore from "@/src/zustand/sessionStore";
+import useSessionStore, { SessionStore } from "@/src/zustand/sessionStore";
 import Review from "@/src/models/Review";
 import commentaryStyles from "@/src/styles/CommentaryStyle";
-
-const INPUT_BAR_HEIGHT = 64;
+import styles, { INPUT_BAR_HEIGHT } from "@/src/styles/MovieCommentsStyle";
 
 interface MovieCommentsProps {
 	mediaId: string;
@@ -44,7 +42,7 @@ interface MovieCommentsProps {
  * Doit être rendu sous un Provider react-native-paper (pour le Portal).
  */
 const MovieComments: React.FC<MovieCommentsProps> = ({ mediaId, scrollY }) => {
-	const currentUser = useSessionStore((state: any) => state.user);
+	const currentUser = useSessionStore((state: SessionStore) => state.user);
 
 	const [reviews, setReviews] = useState<Review[]>([]);
 	const [comment, setComment] = useState("");
@@ -163,10 +161,14 @@ const MovieComments: React.FC<MovieCommentsProps> = ({ mediaId, scrollY }) => {
 			Keyboard.dismiss();
 			fetchReviews();
 		} else {
+			// Affiche le détail renvoyé par le back (ex. commentaire parent introuvable)
 			Toast.show({
 				type: "error",
-				text1: "Erreur",
-				text2: "Échec de l'envoi du commentaire"
+				text1: "Échec de l'envoi du commentaire",
+				text2:
+					typeof result.message === "string" && result.message
+						? result.message
+						: "Vérifie ta connexion et réessaie"
 			});
 		}
 	};
@@ -284,71 +286,5 @@ const MovieComments: React.FC<MovieCommentsProps> = ({ mediaId, scrollY }) => {
 		</View>
 	);
 };
-
-const styles = StyleSheet.create({
-	ratingHeader: {
-		alignItems: "center",
-		padding: 20
-	},
-	section: {
-		// Laisse la place à la barre de saisie pour ne pas masquer le dernier commentaire
-		paddingBottom: INPUT_BAR_HEIGHT + 16
-	},
-	overlay: {
-		...StyleSheet.absoluteFillObject
-	},
-	inputBar: {
-		position: "absolute",
-		left: 0,
-		right: 0,
-		minHeight: INPUT_BAR_HEIGHT,
-		paddingHorizontal: 12,
-		paddingVertical: 10,
-		backgroundColor: "#102A4C",
-		borderTopWidth: StyleSheet.hairlineWidth,
-		borderTopColor: "#2A4468"
-	},
-	inputRow: {
-		flexDirection: "row",
-		alignItems: "center"
-	},
-	// « Réponse à @pseudo  ✕ » au-dessus du champ
-	replyBanner: {
-		flexDirection: "row",
-		alignItems: "center",
-		justifyContent: "space-between",
-		paddingHorizontal: 4,
-		paddingBottom: 8
-	},
-	replyBannerText: {
-		flex: 1,
-		fontSize: 13,
-		color: "#8A9BB5",
-		marginRight: 8
-	},
-	input: {
-		flex: 1,
-		maxHeight: 100,
-		minHeight: 40,
-		paddingHorizontal: 14,
-		paddingVertical: 10,
-		borderRadius: 20,
-		backgroundColor: "#0A1E38",
-		color: "#fff",
-		fontSize: 15
-	},
-	sendButton: {
-		marginLeft: 8,
-		width: 40,
-		height: 40,
-		borderRadius: 20,
-		backgroundColor: "#AC2128",
-		alignItems: "center",
-		justifyContent: "center"
-	},
-	sendButtonDisabled: {
-		opacity: 0.5
-	}
-});
 
 export default MovieComments;

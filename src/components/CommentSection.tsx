@@ -4,7 +4,7 @@ import styles from "@/src/styles/CommentaryStyle";
 import React, { useEffect, useMemo, useState } from "react";
 import MovieReview from "@/src/components/MovieReview";
 import StyledText from "@/src/components/StyledText";
-import useSessionStore from "@/src/zustand/sessionStore";
+import useSessionStore, { SessionStore } from "@/src/zustand/sessionStore";
 
 interface CommentSectionProps {
 	isMyComments: boolean;
@@ -23,7 +23,9 @@ const CommentSection: React.FC<CommentSectionProps> = ({
 	expandedThreadId
 }) => {
 	const [expanded, setExpanded] = useState<Set<number>>(new Set());
-	const currentUserId = useSessionStore((state: any) => state.user?.id);
+	const currentUserId = useSessionStore(
+		(state: SessionStore) => state.user?.id
+	);
 
 	useEffect(() => {
 		if (expandedThreadId != null) {

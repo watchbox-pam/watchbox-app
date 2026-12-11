@@ -1,0 +1,72 @@
+import { StyleSheet } from "react-native";
+
+// Hauteur minimale de la barre de saisie fixée en bas de l'écran
+export const INPUT_BAR_HEIGHT = 64;
+
+const styles = StyleSheet.create({
+	ratingHeader: {
+		alignItems: "center",
+		padding: 20
+	},
+	section: {
+		// Laisse la place à la barre de saisie pour ne pas masquer le dernier commentaire
+		paddingBottom: INPUT_BAR_HEIGHT + 16
+	},
+	overlay: {
+		...StyleSheet.absoluteFillObject
+	},
+	inputBar: {
+		position: "absolute",
+		left: 0,
+		right: 0,
+		minHeight: INPUT_BAR_HEIGHT,
+		paddingHorizontal: 12,
+		paddingVertical: 10,
+		backgroundColor: "#102A4C",
+		borderTopWidth: StyleSheet.hairlineWidth,
+		borderTopColor: "#2A4468"
+	},
+	inputRow: {
+		flexDirection: "row",
+		alignItems: "center"
+	},
+	// « Réponse à @pseudo  ✕ » au-dessus du champ
+	replyBanner: {
+		flexDirection: "row",
+		alignItems: "center",
+		justifyContent: "space-between",
+		paddingHorizontal: 4,
+		paddingBottom: 8
+	},
+	replyBannerText: {
+		flex: 1,
+		fontSize: 13,
+		color: "#8A9BB5",
+		marginRight: 8
+	},
+	input: {
+		flex: 1,
+		maxHeight: 100,
+		minHeight: 40,
+		paddingHorizontal: 14,
+		paddingVertical: 10,
+		borderRadius: 20,
+		backgroundColor: "#0A1E38",
+		color: "#fff",
+		fontSize: 15
+	},
+	sendButton: {
+		marginLeft: 8,
+		width: 40,
+		height: 40,
+		borderRadius: 20,
+		backgroundColor: "#AC2128",
+		alignItems: "center",
+		justifyContent: "center"
+	},
+	sendButtonDisabled: {
+		opacity: 0.5
+	}
+});
+
+export default styles;

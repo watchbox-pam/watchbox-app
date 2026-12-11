@@ -45,12 +45,14 @@ export const toggleReviewLike = async (
 > => {
 	try {
 		const response = await ApiHelper.post(`/reviews/${reviewId}/like`, {});
-		if (response.success) {
-			return {
-				success: true,
-				liked: response.data.liked,
-				likes: response.data.likes
-			};
+		const data = response.data;
+		// Garde sur le format attendu ({ liked: bool, likes: int }) pour ne jamais afficher undefined
+		if (
+			response.success &&
+			typeof data?.liked === "boolean" &&
+			typeof data?.likes === "number"
+		) {
+			return { success: true, liked: data.liked, likes: data.likes };
 		}
 		return { success: false };
 	} catch {
