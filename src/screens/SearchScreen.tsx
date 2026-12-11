@@ -11,6 +11,7 @@ import {
 	Keyboard
 } from "react-native";
 import { useState, useEffect, useCallback, useRef, use } from "react";
+import Toast from "react-native-toast-message";
 import { searchService } from "@/src/services/SearchService";
 import { providerService } from "@/src/services/ProviderService";
 import styles from "@/src/styles/SearchStyle";
@@ -58,6 +59,16 @@ export default function SearchScreen() {
 		toggleProvider,
 		clearProviders
 	} = useFiltersStore();
+
+	const showSaveError = (saved: boolean) => {
+		if (!saved) {
+			Toast.show({
+				type: "error",
+				text1: "Erreur",
+				text2: "Impossible d'enregistrer vos plateformes"
+			});
+		}
+	};
 
 	const hasInteracted = useRef(false);
 
@@ -396,7 +407,10 @@ export default function SearchScreen() {
 						<Text style={styles.providerFilterTitle}>
 							Plateformes
 						</Text>
-						<TouchableOpacity onPress={clearProviders}>
+						<TouchableOpacity
+							onPress={async () =>
+								showSaveError(await clearProviders())
+							}>
 							<Text style={styles.clearText}>Effacer tout</Text>
 						</TouchableOpacity>
 					</View>
@@ -413,7 +427,11 @@ export default function SearchScreen() {
 									selectedProviders.includes(provider.id) &&
 										styles.selectedProviderItem
 								]}
-								onPress={() => toggleProvider(provider.id)}>
+								onPress={async () =>
+									showSaveError(
+										await toggleProvider(provider.id)
+									)
+								}>
 								{provider.logo_path ? (
 									<Image
 										source={{
@@ -494,30 +512,6 @@ export default function SearchScreen() {
 								))}
 							</View>
 						)}
-
-						{/* {actors.length > 0 && (
-							<View key={`actors-section`}> 
-								{selectedFilter !== "actors" && (
-									<StyledText style={styles.sectionTitle}>
-										Acteurs
-									</StyledText>
-								)}
-								{actors.map((actor, index) => (
-									<View key={`actor-${actor.id}`}>
-										{renderActorItem(actor)}
-										{((index + 1) % 11 === 5 ||
-											(index + 1) % 11 === 0) && (
-											<CadrePublicitaire
-												title="🎬 Streaming Premium"
-												description="Profitez de 30 jours gratuits sur toutes les plateformes"
-												imageUrl="https://via.placeholder.com/150"
-												link="https://example.com"
-											/>
-										)}
-									</View>
-								))}
-							</View>
-						)} */}
 
 						{actors.length > 0 && (
 							<View key={`actors-section`}>

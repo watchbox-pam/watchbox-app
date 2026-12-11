@@ -8,7 +8,11 @@ import getPasswordResetToken, {
 	getUserProfile,
 	updateSettings
 } from "@/src/services/ProfileService";
-import { providerService } from "@/src/services/ProviderService";
+import {
+	fetchMovieImportOptions,
+	providerService,
+	ImportOption
+} from "@/src/services/ProviderService";
 import Toast from "react-native-toast-message";
 import { router } from "expo-router";
 
@@ -33,6 +37,7 @@ export const useSettings = () => {
 	// Data
 	const [userProfile, setUserProfile] = useState<UserProfile | null>(null);
 	const [providers, setProviders] = useState<Provider[]>([]);
+	const [movieImports, setMovieImports] = useState<ImportOption[]>([]);
 
 	// Loading
 	const [isLoadingProfile, setIsLoadingProfile] = useState(true);
@@ -46,6 +51,7 @@ export const useSettings = () => {
 	useEffect(() => {
 		fetchUserProfile();
 		fetchProviders();
+		fetchMovieImports();
 		if (!isLoaded) loadProviders();
 		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, []);
@@ -126,6 +132,18 @@ export const useSettings = () => {
 
 	/* ---------- PROVIDERS ---------- */
 
+	// Enregistré sur le serveur ; en cas d'échec, la sélection précédente est remise
+	const handleToggleProvider = async (providerId: number) => {
+		const saved = await toggleProvider(providerId);
+		if (!saved) {
+			Toast.show({
+				type: "error",
+				text1: "Erreur",
+				text2: "Impossible d'enregistrer vos plateformes"
+			});
+		}
+	};
+
 	const fetchProviders = async () => {
 		setIsLoadingProviders(true);
 		try {
@@ -133,6 +151,23 @@ export const useSettings = () => {
 			if (response.success) setProviders(response.data);
 		} finally {
 			setIsLoadingProviders(false);
+		}
+	};
+
+	const fetchMovieImports = async () => {
+		try {
+			const response = await fetchMovieImportOptions();
+			if (response.success && Array.isArray(response.data)) {
+				setMovieImports(response.data);
+			} else {
+				Toast.show({
+					type: "error",
+					text1: "Erreur",
+					text2: "Impossible de récupérer les options d'importation"
+				});
+			}
+		} catch (error) {
+			console.error(error);
 		}
 	};
 
@@ -238,6 +273,7 @@ export const useSettings = () => {
 		isAdult,
 		userProfile,
 		providers,
+		movieImports,
 		selectedProviders,
 		cacheSize,
 
@@ -251,7 +287,7 @@ export const useSettings = () => {
 		setHistory: handleToggleHistory,
 		setAdultContent: handleToggleAdultContent,
 
-		toggleProvider,
+		toggleProvider: handleToggleProvider,
 		calculateCacheSize,
 		clearCache,
 		redirectToPasswordReset,

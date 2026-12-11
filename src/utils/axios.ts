@@ -1,5 +1,5 @@
 import * as SecureStore from "expo-secure-store";
-import axios, { AxiosInstance, AxiosRequestConfig } from "axios";
+import axios, { AxiosInstance, AxiosRequestConfig, isAxiosError } from "axios";
 import { Platform } from "react-native";
 import { router } from "expo-router";
 
@@ -16,7 +16,8 @@ export abstract class ApiHelper {
 	private static instance: AxiosInstance = axios.create(ApiHelper.config);
 
 	private static initializeInterceptors() {
-		const allowedEndpoints = ["/login", "/signup", "/base"];
+		// 401 gérés par l'écran appelant (pas de redirection automatique vers /base)
+		const allowedEndpoints = ["/login", "/signup", "/base", "/auth/google"];
 		this.instance.interceptors.response.use(
 			(response) => response,
 			async (error: any) => {
@@ -94,7 +95,48 @@ export abstract class ApiHelper {
 		} catch (error: any) {
 			return {
 				success: false,
-				data: error.response.data.detail
+				// Pas de réponse (serveur injoignable) : error.response est undefined
+				data: error.response?.data?.detail ?? error.message,
+				status: error.response?.status as number | undefined
+			};
+		}
+	}
+
+	public static async uploadFile(
+		url: string,
+		formData: FormData,
+		options?: AxiosRequestConfig
+	) {
+		try {
+			let userToken: string | null;
+			if (Platform.OS === "ios" || Platform.OS === "android") {
+				userToken = await SecureStore.getItemAsync("token");
+			} else {
+				userToken = localStorage.getItem("token");
+			}
+
+			const response = await this.instance.post(url, formData, {
+				...options,
+				headers: {
+					...(options?.headers ?? {}),
+					Authorization: `Bearer ${userToken}`
+				}
+			});
+
+			return {
+				success: true,
+				data: response.data
+			};
+		} catch (error) {
+			const message = isAxiosError<{ detail?: string }>(error)
+				? (error.response?.data?.detail ?? error.message)
+				: error instanceof Error
+					? error.message
+					: "Unknown error";
+
+			return {
+				success: false,
+				data: message
 			};
 		}
 	}

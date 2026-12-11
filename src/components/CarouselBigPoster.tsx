@@ -1,9 +1,13 @@
 import { FlatList, View, Image, Pressable } from "react-native";
 import { router } from "expo-router";
-import StyledText from "@/src/components/StyledText";
 import styles from "@/src/styles/CarouselBigPosterStyle";
 
-export default function CarouselBigPoster({ data }: any) {
+type PosterItem = {
+	id: number;
+	poster_path?: string | null;
+};
+
+export default function CarouselBigPoster({ data }: { data: PosterItem[] }) {
 	if (!data || data.length === 0) {
 		return <View style={styles.container} />;
 	}

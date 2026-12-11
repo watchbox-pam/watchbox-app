@@ -1,4 +1,4 @@
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useState, useCallback, useMemo } from "react";
 import { testFirebaseAnalytics } from "@/src/services/firebase-test";
 import {
 	startScreenTracking,
@@ -6,25 +6,49 @@ import {
 } from "@/src/services/analytics";
 import CarouselPoster from "../components/CarouselPoster";
 import CarouselBigPoster from "../components/CarouselBigPoster";
-import CarouselEmotions from "../components/CarouselEmotions";
-//import LogoButton from "../components/Logo";
-import CadrePublicitaire from "../components/CadrePublicitaire";
-import { View, ScrollView, RefreshControl } from "react-native";
+import {
+	View,
+	ScrollView,
+	RefreshControl,
+	Text,
+	TouchableOpacity
+} from "react-native";
 import StyledText from "@/src/components/StyledText";
 import styles from "@/src/styles/HomeStyle";
-import { fetchGenre, fetchPopular } from "@/src/services/HomePageService";
-import useSessionStore from "@/src/zustand/sessionStore";
+import { fetchPopular } from "@/src/services/HomePageService";
+import {
+	BecauseYouLiked,
+	fetchBecauseYouLiked,
+	fetchHomeRecommendations,
+	RecommendedMovie
+} from "@/src/services/RecommendationService";
+import { buildHomeSections } from "@/src/utils/homeSections";
 import { ActivityIndicator } from "react-native-paper";
 import { ErrorMessage } from "../components/ErrorMessage";
-//import IconProfile from "@/src/components/IconProfile";
-import Header from "../components/Header";
+import IconCalendar from "@/src/components/icons/IconCalendar";
 import Quizz from "../components/QuizzButton";
 import { BackgroundLine } from "../assets/background/BackgroundLine";
 
+type PopularWindow = "day" | "week";
+
+const POPULAR_WINDOWS: { value: PopularWindow; label: string }[] = [
+	{ value: "day", label: "Aujourd'hui" },
+	{ value: "week", label: "Cette semaine" }
+];
+
 export default function HomeScreen() {
-	const [movies, setMovies] = useState<
-		{ title?: string; subtitle?: string; movies: any[] }[]
-	>([]);
+	const [popularWindow, setPopularWindow] = useState<PopularWindow>("day");
+	const [homeMovies, setHomeMovies] = useState<{
+		popularDay: RecommendedMovie[];
+		popularWeek: RecommendedMovie[];
+		recommended: RecommendedMovie[];
+		because: BecauseYouLiked;
+	}>({
+		popularDay: [],
+		popularWeek: [],
+		recommended: [],
+		because: { anchorTitle: null, movies: [] }
+	});
 	const [loading, setLoading] = useState(true);
 	const [error, setError] = useState(false);
 
@@ -32,8 +56,6 @@ export default function HomeScreen() {
 	const onRefresh = useCallback(() => {
 		setRefreshing(true);
 	}, []);
-
-	const currentUser = useSessionStore((state: any) => state.user);
 
 	useEffect(() => {
 		startScreenTracking("Home");
@@ -43,62 +65,27 @@ export default function HomeScreen() {
 		};
 	}, []);
 
-	// Fetch movie data from multiple endpoints
 	const fetchMovies = async () => {
 		try {
-			const list = [];
-			const popularDay = await fetchPopular("day");
-			const popularWeek = await fetchPopular("week");
-			const actionGenre = await fetchGenre("28");
-			const comedyGenre = await fetchGenre("35");
-			const dramaGenre = await fetchGenre("18");
+			const [popularDay, popularWeek, recommended, because] =
+				await Promise.all([
+					fetchPopular("day"),
+					fetchPopular("week"),
+					fetchHomeRecommendations(),
+					fetchBecauseYouLiked()
+				]);
 
-			// If any fetch fails, show error state
-			if (
-				!popularDay.success ||
-				!popularWeek.success ||
-				!actionGenre.success ||
-				!comedyGenre.success ||
-				!dramaGenre.success
-			) {
+			if (!popularDay.success || !popularWeek.success) {
 				setError(true);
 				return;
 			}
 
-			// Build the movie sections
-			list.push(
-				{
-					title: "Populaires cette semaine",
-					subtitle: "Découvre les films sortis récemment",
-					movies: popularDay.data["results"]
-				},
-				{
-					title: "Populaires aujourd'hui",
-					subtitle: "Films populaires et tendance",
-					movies: popularWeek.data["results"]
-				},
-				{
-					title: "Émotions",
-					subtitle:
-						"Envie de ressentir une émotion particulière pendant ton prochain film ?",
-					movies: popularWeek.data["results"]
-				},
-				{
-					title: "Action",
-					movies: actionGenre.data["results"]
-				},
-				{
-					title: "Comédie",
-					movies: comedyGenre.data["results"]
-				},
-				{
-					title: "Drama",
-					movies: dramaGenre.data["results"]
-				}
-			);
-
-			setMovies(list);
-			if (list.length === 0) throw new Error("movie list is empty");
+			setHomeMovies({
+				popularDay: popularDay.data["results"],
+				popularWeek: popularWeek.data["results"],
+				recommended,
+				because
+			});
 			setError(false);
 		} catch (error) {
 			console.error(error);
@@ -107,6 +94,17 @@ export default function HomeScreen() {
 			setLoading(false);
 		}
 	};
+
+	const movies = useMemo(
+		() =>
+			buildHomeSections(
+				homeMovies.popularDay,
+				homeMovies.popularWeek,
+				homeMovies.recommended,
+				homeMovies.because
+			),
+		[homeMovies]
+	);
 
 	useEffect(() => {
 		testFirebaseAnalytics();
@@ -145,44 +143,81 @@ export default function HomeScreen() {
 				<BackgroundLine />
 				<BackgroundLine />
 
-				<Header title={`Hello there, ${currentUser.identifier}`} />
+				<View style={styles.topBar}>
+					<IconCalendar />
+				</View>
 
-				{movies &&
-					movies.map(({ title, subtitle, movies }, index) => (
-						<View key={index}>
-							<View style={styles.WatchList}>
-								<View style={styles.TitleWatchList}>
-									<StyledText
-										style={styles.MainTitleWatchList}>
-										{title}
-									</StyledText>
-									{index <= 2 && subtitle && (
-										<StyledText
-											style={styles.SubTitleWatchList}>
-											{subtitle}
-										</StyledText>
-									)}
-								</View>
-								{movies &&
-									(index === 0 ? (
-										<CarouselBigPoster data={movies} />
-									) : index === 2 ? (
-										<CarouselEmotions />
-									) : (
-										<CarouselPoster data={movies} />
+				{movies.map((section) => (
+					<View key={section.kind} style={styles.WatchList}>
+						<View
+							style={
+								section.kind === "popular"
+									? styles.TitleRow
+									: styles.TitleWatchList
+							}>
+							<StyledText style={styles.MainTitleWatchList}>
+								{section.title}
+							</StyledText>
+							{section.kind === "for-you" && (
+								<StyledText style={styles.SubTitleWatchList}>
+									{section.subtitle}
+								</StyledText>
+							)}
+							{section.kind === "popular" && (
+								<View style={styles.toggle}>
+									{POPULAR_WINDOWS.map(({ value, label }) => (
+										<TouchableOpacity
+											key={value}
+											accessibilityRole="button"
+											accessibilityState={{
+												selected:
+													popularWindow === value
+											}}
+											style={[
+												styles.toggleOption,
+												popularWindow === value &&
+													styles.toggleOptionActive
+											]}
+											onPress={() =>
+												setPopularWindow(value)
+											}>
+											<Text
+												style={[
+													styles.toggleText,
+													popularWindow === value &&
+														styles.toggleTextActive
+												]}>
+												{label}
+											</Text>
+										</TouchableOpacity>
 									))}
-							</View>
-							{(index + 1) % 5 === 0 && <Quizz />}
-							{/* {(index + 1) % 3 === 0 && (
-                                <CadrePublicitaire
-                                    title="🎬 Streaming Premium"
-                                    description="Profitez de 30 jours gratuits sur toutes les plateformes"
-                                    imageUrl="https://via.placeholder.com/150"
-                                    link="https://example.com"
-                                />
-                            )} */}
+								</View>
+							)}
 						</View>
-					))}
+						{section.kind === "for-you" && (
+							<CarouselBigPoster data={section.movies} />
+						)}
+						{section.kind === "because" && (
+							<CarouselPoster data={section.movies} />
+						)}
+						{section.kind === "popular" &&
+							(section.featured ? (
+								<CarouselBigPoster
+									data={section[popularWindow]}
+								/>
+							) : (
+								<CarouselPoster data={section[popularWindow]} />
+							))}
+					</View>
+				))}
+
+				<Quizz />
+				{/* <CadrePublicitaire
+					title="🎬 Streaming Premium"
+					description="Profitez de 30 jours gratuits sur toutes les plateformes"
+					imageUrl="https://via.placeholder.com/150"
+					link="https://example.com"
+				/> */}
 			</ScrollView>
 		</View>
 	);

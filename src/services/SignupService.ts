@@ -4,6 +4,7 @@ import { Encryption } from "@/src/utils/encryption";
 import Country from "@/src/models/Country";
 import { Platform } from "react-native";
 import * as SecureStore from "expo-secure-store";
+import { formatLocalDate } from "@/src/utils/date";
 
 /**
  * Register a new user in the system
@@ -71,7 +72,7 @@ export async function registerUser(user: UserSignup) {
 			password: hashedPassword,
 			salt: salt,
 			country: user.country,
-			birthdate: new Date(user.birthdate).toISOString().split("T")[0]
+			birthdate: formatLocalDate(new Date(user.birthdate))
 		});
 
 		// Handle successful registration
@@ -82,10 +83,18 @@ export async function registerUser(user: UserSignup) {
 					"verification_code_token",
 					result.data.verification_code_token
 				);
+				await SecureStore.setItemAsync(
+					"first_login_import_username",
+					user.username.toLowerCase()
+				);
 			} else {
 				localStorage.setItem(
 					"verification_code_token",
 					result.data.verification_code_token
+				);
+				localStorage.setItem(
+					"first_login_import_username",
+					user.username.toLowerCase()
 				);
 			}
 
@@ -110,6 +119,35 @@ export async function registerUser(user: UserSignup) {
 			// @ts-ignore
 			message: error.detail
 		};
+	}
+}
+
+export async function consumeFirstLoginImportPrompt(
+	username: string
+): Promise<boolean> {
+	try {
+		let registeredUsername: string | null;
+		if (Platform.OS === "ios" || Platform.OS === "android") {
+			registeredUsername = await SecureStore.getItemAsync(
+				"first_login_import_username"
+			);
+		} else {
+			registeredUsername = localStorage.getItem(
+				"first_login_import_username"
+			);
+		}
+
+		if (registeredUsername !== username.toLowerCase()) return false;
+
+		if (Platform.OS === "ios" || Platform.OS === "android") {
+			await SecureStore.deleteItemAsync("first_login_import_username");
+		} else {
+			localStorage.removeItem("first_login_import_username");
+		}
+		return true;
+	} catch (error) {
+		console.error("Failed to consume first-login import prompt:", error);
+		return false;
 	}
 }
 

@@ -3,13 +3,17 @@ import { ScrollView, View, Text } from "react-native";
 import BackButton from "../components/BackButton";
 import Logo from "../components/Logo";
 import styles from "../styles/ParamStyle";
-import SettingItem from "../components/Param/SettingItem";
-import SettingCheckboxItem from "../components/Param/SettingCheckboxItem";
-import ProvidersSection from "../components/Param/ProvidersSection";
-import DeleteAccountModal from "../components/Param/DeleteAccountModal";
-import ClearCacheModal from "../components/Param/ClearCacheModal";
-import { useSettings } from "@/src/components/Param/useSettings";
+import SettingItem from "@/src/components/profile/Param/SettingItem";
+import SettingCheckboxItem from "@/src/components/profile/Param/SettingCheckboxItem";
+import ProvidersSection from "@/src/components/profile/Param/ProvidersSection";
+import DeleteAccountModal from "@/src/components/profile/Param/DeleteAccountModal";
+import ClearCacheModal from "@/src/components/profile/Param/ClearCacheModal";
+import { useSettings } from "@/src/components/profile/Param/useSettings";
 import Toast from "react-native-toast-message";
+import ImportMovies, {
+	ImportProvider
+} from "@/src/components/profile/Param/ImportMovies";
+import { importMoviesFromProvider } from "@/src/utils/importMovies";
 
 const ParamScreen: React.FC = () => {
 	const {
@@ -20,6 +24,7 @@ const ParamScreen: React.FC = () => {
 		isAdult,
 		userProfile,
 		providers,
+		movieImports,
 		selectedProviders,
 		cacheSize,
 		isLoadingProfile,
@@ -38,6 +43,16 @@ const ParamScreen: React.FC = () => {
 
 	const [showDeleteModal, setShowDeleteModal] = useState(false);
 	const [showClearCacheModal, setShowClearCacheModal] = useState(false);
+	const [isImporting, setIsImporting] = useState(false);
+
+	const handleImportProvider = async (provider: ImportProvider) => {
+		setIsImporting(true);
+		try {
+			await importMoviesFromProvider(provider);
+		} finally {
+			setIsImporting(false);
+		}
+	};
 
 	return (
 		<ScrollView style={styles.container}>
@@ -71,6 +86,12 @@ const ParamScreen: React.FC = () => {
 				selectedProviders={selectedProviders}
 				isLoading={isLoadingProviders}
 				onToggleProvider={toggleProvider}
+			/>
+
+			<ImportMovies
+				movieImports={movieImports}
+				onImportProvider={handleImportProvider}
+				isLoading={isImporting}
 			/>
 
 			<SettingCheckboxItem

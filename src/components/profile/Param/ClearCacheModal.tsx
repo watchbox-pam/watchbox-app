@@ -1,6 +1,6 @@
 import React from "react";
 import { Modal, View, Text, TouchableOpacity } from "react-native";
-import styles from "../../styles/ParamStyle";
+import styles from "../../../styles/ParamStyle";
 
 type ClearCacheModalProps = {
 	visible: boolean;

@@ -113,6 +113,24 @@ export async function deleteAccount(): Promise<{
 	}
 }
 
+export async function getUserRelations(userId: string) {
+	try {
+		const userRelationsResult = await ApiHelper.get(
+			`/users/${userId}/relations`
+		);
+		if (userRelationsResult.success) {
+			return { success: true, data: userRelationsResult.data };
+		} else {
+			return {
+				success: false,
+				data: "Echec de la récupéation des relations"
+			};
+		}
+	} catch (error) {
+		return { success: false, data: "error" };
+	}
+}
+
 export default async function getPasswordResetToken(userId: string) {
 	try {
 		const result = await ApiHelper.get(`/users/password_reset_token`);

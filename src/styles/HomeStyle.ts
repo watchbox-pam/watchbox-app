@@ -1,4 +1,4 @@
-import { StyleSheet } from "react-native";
+import { Platform, StyleSheet } from "react-native";
 
 const styles = StyleSheet.create({
 	wrapper: {
@@ -25,14 +25,53 @@ const styles = StyleSheet.create({
 		marginLeft: 10,
 		marginBottom: 10
 	},
+	topBar: {
+		flexDirection: "row",
+		alignItems: "center",
+		justifyContent: "flex-end",
+		alignSelf: "stretch",
+		marginHorizontal: 16,
+		marginTop: Platform.OS === "ios" ? 30 : 0,
+		marginBottom: 16
+	},
+	TitleRow: {
+		flexDirection: "row",
+		alignItems: "center",
+		justifyContent: "space-between",
+		marginHorizontal: 10,
+		marginBottom: 10
+	},
 	MainTitleWatchList: {
 		color: "#ffffff",
-		fontSize: 35
+		fontSize: 24
 	},
 	SubTitleWatchList: {
 		color: "#ffffff85",
 		padding: 0,
-		fontSize: 18
+		fontSize: 14
+	},
+	toggle: {
+		flexDirection: "row",
+		borderRadius: 16,
+		borderWidth: 1,
+		borderColor: "#ffffff40",
+		padding: 2
+	},
+	toggleOption: {
+		paddingVertical: 5,
+		paddingHorizontal: 10,
+		borderRadius: 14
+	},
+	toggleOptionActive: {
+		backgroundColor: "#ffffff"
+	},
+	toggleText: {
+		color: "#ffffffb0",
+		fontSize: 12
+	},
+	toggleTextActive: {
+		color: "#0A1E38",
+		fontWeight: "600"
 	},
 	loading: {
 		backgroundColor: "#0A1E38",

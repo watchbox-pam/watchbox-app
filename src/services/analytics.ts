@@ -1,17 +1,15 @@
 import Constants, { ExecutionEnvironment } from "expo-constants";
 
-// Firebase est un module natif absent d'Expo Go : on ne le charge que dans un dev build / build de prod.
 const isExpoGo =
 	Constants.executionEnvironment === ExecutionEnvironment.StoreClient;
+const analyticsEnabled = !__DEV__ && !isExpoGo;
 
-const analytics = (): {
-	logEvent: (name: string, params?: object) => Promise<void>;
-	logScreenView: (params: object) => Promise<void>;
-} | null => {
-	if (isExpoGo) return null;
+let analytics: any = null;
+
+if (analyticsEnabled) {
 	// eslint-disable-next-line @typescript-eslint/no-require-imports
-	return require("@react-native-firebase/analytics").default();
-};
+	analytics = require("@react-native-firebase/analytics").default;
+}
 
 type AnalyticsParams = Record<string, string | number | boolean | null>;
 
@@ -42,7 +40,9 @@ export const startScreenTracking = async (screenName: string) => {
 	currentScreenStartTime = Date.now();
 
 	try {
-		await analytics()?.logScreenView({
+		if (!analytics) return;
+
+		await analytics().logScreenView({
 			screen_name: screenName,
 			screen_class: screenName
 		});
@@ -76,7 +76,12 @@ export const trackEvent = async (
 	params?: AnalyticsParams
 ) => {
 	try {
-		await analytics()?.logEvent(eventName, params);
+		if (!analytics) {
+			if (__DEV__) console.log("[analytics:disabled]", eventName, params);
+			return;
+		}
+
+		await analytics().logEvent(eventName, params);
 	} catch (error) {
 		console.error("Analytics event error:", error);
 	}

@@ -62,7 +62,7 @@ jest.mock("@/src/components/TagList", () => {
 	};
 });
 
-jest.mock("@/src/screens/CommentaryScreen", () => "CommentaryScreen");
+jest.mock("@/src/components/MovieComments", () => "MovieComments");
 
 beforeEach(() => {
 	jest.clearAllMocks();

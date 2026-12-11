@@ -8,6 +8,8 @@ import { loginUser } from "@/src/services/LoginService";
 import { router, Link } from "expo-router";
 import useSessionStore from "@/src/zustand/sessionStore";
 import Toast from "react-native-toast-message";
+import { consumeFirstLoginImportPrompt } from "@/src/services/SignupService";
+import { routeAfterLogin } from "@/src/utils/onboarding";
 
 export default function LoginScreen() {
 	const [identifier, setIdentifier] = useState<string>("");
@@ -20,13 +22,22 @@ export default function LoginScreen() {
 	const handleSubmit = async () => {
 		const result = await loginUser({ identifier, password });
 		if (result.success) {
-			// Save session and redirect to home
+			const showImportPrompt = await consumeFirstLoginImportPrompt(
+				result.message.username
+			);
 			signIn(
 				result.message.id,
 				result.message.username,
 				result.message.token
 			);
-			router.replace("/");
+			// Back avec onboarding : parcours plateformes → import → swipe si pas encore fait.
+			// Back plus ancien (champ absent) : comportement d'avant, import à la première connexion.
+			router.replace(
+				routeAfterLogin(
+					result.message.onboardingCompleted,
+					showImportPrompt ? "/importMovies" : "/"
+				)
+			);
 			return;
 		} else {
 			Toast.show({
