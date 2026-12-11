@@ -6,7 +6,7 @@ import {
 	TouchableOpacity,
 	ActivityIndicator
 } from "react-native";
-import styles from "../../styles/ParamStyle";
+import styles from "../../../styles/ParamStyle";
 
 type DeleteAccountModalProps = {
 	visible: boolean;

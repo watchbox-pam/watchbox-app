@@ -2,7 +2,7 @@ import { StyleSheet } from "react-native";
 
 const styles = StyleSheet.create({
 	container: {
-		height: 200,
+		height: 265,
 		paddingLeft: 10
 	},
 	itemContainer: {
@@ -10,7 +10,7 @@ const styles = StyleSheet.create({
 		alignItems: "center"
 	},
 	image: {
-		width: 130,
+		width: 170,
 		aspectRatio: 2 / 3,
 		borderRadius: 5
 	},

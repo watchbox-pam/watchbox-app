@@ -4,10 +4,16 @@ import {
 	isSuccessResponse,
 	statusCodes
 } from "@react-native-google-signin/google-signin";
-import * as SecureStore from "expo-secure-store";
 import { Platform } from "react-native";
 import { ApiHelper } from "@/src/utils/axios";
-import { formatLocalDate } from "@/src/utils/date";
+import {
+	completeExternalRegistration,
+	errorMessage,
+	ExternalAuthResponse,
+	ExternalSession,
+	ExternalSignInResult,
+	handleAuthResponse
+} from "@/src/services/externalAuth";
 
 /**
  * Client ID OAuth Google de type "Application Web".
@@ -26,51 +32,9 @@ const iosClientId = process.env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID;
 export const isGoogleSignInAvailable =
 	Platform.OS === "android" || Platform.OS === "ios";
 
-export type GoogleSession = {
-	id: string;
-	username: string;
-	token: string;
-};
-
-export type GoogleSignInResult =
-	// Compte connu : l'utilisateur est connecté, la session est enregistrée
-	| {
-			status: "logged_in";
-			session: GoogleSession;
-			/** Absent si le backend ne gère pas encore l'onboarding */
-			onboardingCompleted?: boolean;
-	  }
-	// Nouveau compte : il faut afficher l'écran "Finaliser l'inscription"
-	| {
-			status: "registration_required";
-			registrationToken: string;
-			email: string;
-			suggestedUsername: string;
-	  }
-	// Jeton d'inscription expiré (15 min) : il faut recommencer avec Google
-	| { status: "registration_expired"; message: string }
-	// L'utilisateur a fermé la fenêtre Google : rien à afficher
-	| { status: "cancelled" }
-	| { status: "error"; message: string };
-
-/** Réponses du backend (POST /users/auth/google et /users/auth/google/register) */
-type LoggedInResponse = {
-	status: "logged_in";
-	user_id: string;
-	username: string;
-	token: string;
-	/** Absent si le backend ne gère pas encore l'onboarding */
-	onboarding_completed?: boolean;
-};
-
-type RegistrationRequiredResponse = {
-	status: "registration_required";
-	registration_token: string;
-	email: string;
-	suggested_username: string;
-};
-
-type GoogleAuthResponse = LoggedInResponse | RegistrationRequiredResponse;
+// Noms historiques, conservés pour les écrans qui les utilisent
+export type GoogleSession = ExternalSession;
+export type GoogleSignInResult = ExternalSignInResult;
 
 let isConfigured = false;
 
@@ -78,45 +42,6 @@ function configureGoogleSignIn() {
 	if (isConfigured) return;
 	GoogleSignin.configure({ webClientId, iosClientId });
 	isConfigured = true;
-}
-
-/**
- * Enregistre la session exactement comme la connexion classique (LoginService) :
- * au prochain démarrage, checkLogin() la retrouve et l'utilisateur reste connecté.
- */
-async function storeSession(session: GoogleSession) {
-	if (Platform.OS === "ios" || Platform.OS === "android") {
-		await SecureStore.setItemAsync("id", session.id);
-		await SecureStore.setItemAsync("identifier", session.username);
-		await SecureStore.setItemAsync("token", JSON.stringify(session.token));
-	} else {
-		localStorage.setItem("id", session.id);
-		localStorage.setItem("identifier", session.username);
-		localStorage.setItem("token", JSON.stringify(session.token));
-	}
-}
-
-function errorMessage(data: unknown, fallback: string) {
-	return typeof data === "string" && data ? data : fallback;
-}
-
-/**
- * Transforme la réponse "logged_in" du backend en session et l'enregistre.
- */
-async function saveLoggedInResponse(
-	data: LoggedInResponse
-): Promise<GoogleSignInResult> {
-	const session: GoogleSession = {
-		id: data.user_id,
-		username: data.username,
-		token: data.token
-	};
-	await storeSession(session);
-	return {
-		status: "logged_in",
-		session,
-		onboardingCompleted: data.onboarding_completed
-	};
 }
 
 /**
@@ -179,17 +104,7 @@ export async function signInWithGoogle(): Promise<GoogleSignInResult> {
 			};
 		}
 
-		const data = result.data as GoogleAuthResponse;
-		if (data.status === "registration_required") {
-			return {
-				status: "registration_required",
-				registrationToken: data.registration_token,
-				email: data.email,
-				suggestedUsername: data.suggested_username
-			};
-		}
-
-		return await saveLoggedInResponse(data);
+		return await handleAuthResponse(result.data as ExternalAuthResponse);
 	} catch (error) {
 		if (isErrorWithCode(error)) {
 			switch (error.code) {
@@ -214,51 +129,14 @@ export async function signInWithGoogle(): Promise<GoogleSignInResult> {
 
 /**
  * Étape 2 (nouveau compte) : envoie le pseudo, la date de naissance et le pays.
- * Le backend crée le compte puis renvoie la session.
  */
-export async function completeGoogleRegistration(params: {
+export function completeGoogleRegistration(params: {
 	registrationToken: string;
 	username: string;
 	birthdate: Date;
 	country: string;
 }): Promise<GoogleSignInResult> {
-	try {
-		const result = await ApiHelper.post("/users/auth/google/register", {
-			registration_token: params.registrationToken,
-			username: params.username.trim(),
-			// AAAA-MM-JJ en heure locale (le sélecteur renvoie minuit, heure locale)
-			birthdate: formatLocalDate(params.birthdate),
-			country: params.country
-		});
-
-		if (!result.success) {
-			// 401 = jeton d'inscription invalide ou expiré (voir watchbox-back, /users/auth/google/register)
-			if (result.status === 401) {
-				return {
-					status: "registration_expired",
-					message: errorMessage(
-						result.data,
-						"Le délai d'inscription a expiré, recommencez avec Google"
-					)
-				};
-			}
-			return {
-				status: "error",
-				message: errorMessage(
-					result.data,
-					"La création du compte a échoué"
-				)
-			};
-		}
-
-		return await saveLoggedInResponse(result.data as LoggedInResponse);
-	} catch (error) {
-		console.error("[GOOGLE AUTH] Erreur inscription :", error);
-		return {
-			status: "error",
-			message: "La création du compte a échoué, veuillez réessayer"
-		};
-	}
+	return completeExternalRegistration("google", params);
 }
 
 /**

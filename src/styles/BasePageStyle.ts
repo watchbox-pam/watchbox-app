@@ -43,6 +43,19 @@ const styles = StyleSheet.create({
 		fontSize: 14
 	},
 	// Même forme que les autres boutons, fond blanc pour la connexion Google
+	// Conteneur du bouton officiel « Continuer avec Apple » (même hauteur que le bouton Google)
+	appleButton: {
+		width: "100%",
+		height: 46,
+		marginTop: 12
+	},
+	appleButtonNative: {
+		width: "100%",
+		height: "100%"
+	},
+	externalButtonDisabled: {
+		opacity: 0.6
+	},
 	googleButton: {
 		backgroundColor: "#fff",
 		borderRadius: 12,

@@ -104,17 +104,15 @@ describe("filtersStore", () => {
 		expect(useFiltersStore.getState().selectedProviders).toEqual([8]);
 	});
 
-	it("le filtre de recherche ne modifie pas les plateformes enregistrées", async () => {
+	it("tout effacer enregistre une sélection vide sur le serveur", async () => {
 		await useFiltersStore.getState().saveProviders([8, 337]);
-		mockedUpdate.mockClear();
+		mockedUpdate.mockResolvedValueOnce({ success: true, data: [] });
 
-		useFiltersStore.getState().toggleSearchFilter(8);
-		expect(useFiltersStore.getState().searchFilter).toEqual([337]);
-		useFiltersStore.getState().clearSearchFilter();
-		expect(useFiltersStore.getState().searchFilter).toEqual([]);
+		const saved = await useFiltersStore.getState().clearProviders();
 
-		expect(useFiltersStore.getState().selectedProviders).toEqual([8, 337]);
-		expect(mockedUpdate).not.toHaveBeenCalled();
+		expect(saved).toBe(true);
+		expect(mockedUpdate).toHaveBeenLastCalledWith([]);
+		expect(useFiltersStore.getState().selectedProviders).toEqual([]);
 	});
 
 	it("reset vide tout à la déconnexion", async () => {

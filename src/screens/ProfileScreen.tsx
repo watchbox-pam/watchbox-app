@@ -19,7 +19,6 @@ import Toast from "react-native-toast-message";
 
 import styles from "../styles/ProfileScreenStyle";
 import CarouselWatchList from "../components/CarouselWatchList";
-import DropDownButton from "../components/DropDownButton";
 import { ErrorMessage } from "../components/ErrorMessage";
 import { getUserProfile } from "../services/ProfileService";
 import BtnRow from "../components/BtnRow";
@@ -80,10 +79,7 @@ export default function ProfileScreen() {
 	const [error, setError] = useState(false);
 	const [userPlaylists, setUserPlaylists] = useState<Playlist[]>([]);
 	const [refreshing, setRefreshing] = useState(false);
-	const [editModalVisible, setEditModalVisible] = useState(false);
-	const [newUsername, setNewUsername] = useState("");
 	const playlistSlide = useSlideIn(modalVisible);
-	const editSlide = useSlideIn(editModalVisible);
 
 	const currentUser = useSessionStore((state: any) => state.user);
 
@@ -220,16 +216,6 @@ export default function ProfileScreen() {
 							source={require("../assets/images/default-user.png")}
 							style={styles.avatar}
 						/>
-						<View style={styles.avatarActions}>
-							<TouchableOpacity
-								style={styles.btnEdit}
-								onPress={() => {
-									setNewUsername(profileData?.username ?? "");
-									setEditModalVisible(true);
-								}}>
-								<Text style={styles.btnEditText}>Modifier</Text>
-							</TouchableOpacity>
-						</View>
 					</View>
 
 					<Text style={styles.username}>
@@ -292,9 +278,9 @@ export default function ProfileScreen() {
 							route: "/notifs"
 						},
 						{
-							label: "Amis",
+							label: "Relations",
 							icon: "people",
-							route: "/friends"
+							route: `/user/${currentUser?.id}/friends`
 						},
 						{
 							label: "Paramètres",
@@ -495,79 +481,6 @@ export default function ProfileScreen() {
 									onPress={handleSavePlaylist}>
 									<Text style={styles.btnConfirmText}>
 										Créer
-									</Text>
-								</Pressable>
-							</View>
-						</Pressable>
-					</Animated.View>
-				</Pressable>
-			</Modal>
-			<Modal
-				animationType="fade"
-				transparent
-				visible={editModalVisible}
-				onRequestClose={() => setEditModalVisible(false)}>
-				<Pressable
-					style={styles.modalOverlay}
-					onPress={() => setEditModalVisible(false)}>
-					<Animated.View
-						style={{ transform: [{ translateY: editSlide }] }}>
-						<Pressable
-							onPress={(e) => e.stopPropagation()}
-							style={styles.modalSheet}>
-							<View style={styles.modalHandle} />
-							<Text style={styles.modalTitle}>
-								Modifier le profil
-							</Text>
-
-							{/* Bannière */}
-							<Text style={styles.editSectionLabel}>
-								Bannière
-							</Text>
-							<Pressable style={styles.editMediaButton}>
-								<Text style={styles.editMediaText}>
-									Changer la bannière
-								</Text>
-								<Text style={styles.editMediaArrow}>›</Text>
-							</Pressable>
-
-							{/* Photo de profil */}
-							<Text style={styles.editSectionLabel}>
-								Photo de profil
-							</Text>
-							<Pressable style={styles.editMediaButton}>
-								<Text style={styles.editMediaText}>
-									Changer la photo
-								</Text>
-								<Text style={styles.editMediaArrow}>›</Text>
-							</Pressable>
-
-							{/* Pseudo */}
-							<Text style={styles.editSectionLabel}>Pseudo</Text>
-							<TextInput
-								style={styles.input}
-								placeholder="Nouveau pseudo"
-								placeholderTextColor="rgba(255,255,255,0.25)"
-								value={newUsername}
-								onChangeText={setNewUsername}
-							/>
-
-							<View style={styles.modalButtons}>
-								<Pressable
-									style={styles.btnCancel}
-									onPress={() => setEditModalVisible(false)}>
-									<Text style={styles.btnCancelText}>
-										Annuler
-									</Text>
-								</Pressable>
-								<Pressable
-									style={styles.btnConfirm}
-									onPress={() => {
-										// TODO: appel service update profil
-										setEditModalVisible(false);
-									}}>
-									<Text style={styles.btnConfirmText}>
-										Enregistrer
 									</Text>
 								</Pressable>
 							</View>
