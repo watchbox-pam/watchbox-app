@@ -10,6 +10,9 @@ const styles = StyleSheet.create({
 		margin: 0,
 		padding: 0
 	},
+	sectionLoading: {
+		marginTop: 80
+	},
 	contentContainer: {
 		alignItems: "center",
 		paddingVertical: 20

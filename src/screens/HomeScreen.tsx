@@ -15,26 +15,108 @@ import styles from "@/src/styles/HomeStyle";
 import {
 	fetchGenre,
 	fetchPopular,
-	fetchPopularSeries
+	fetchPopularSeries,
+	fetchSeriesGenre
 } from "@/src/services/HomePageService";
-import useSessionStore from "@/src/zustand/sessionStore";
 import { ActivityIndicator } from "react-native-paper";
 import { ErrorMessage } from "../components/ErrorMessage";
 //import IconProfile from "@/src/components/IconProfile";
 import Header from "../components/Header";
+import MediaTypeSwitch, { MediaType } from "../components/MediaTypeSwitch";
 import Quizz from "../components/QuizzButton";
 import { BackgroundLine } from "../assets/background/BackgroundLine";
 
-// A row of posters on the home screen
+// A row of the home screen
 type HomeSection = {
-	title?: string;
+	title: string;
 	subtitle?: string;
-	movies: any[];
-	mediaType?: "movie" | "tv";
+	items: any[];
+	// "big": large posters, "emotions": the emotions carousel, "poster": a row of posters
+	kind: "big" | "emotions" | "poster";
 };
 
+type ApiResult = { success: boolean; data: any };
+
+// Movies home: same sections and titles as the series home, plus the emotions
+const fetchMovieSections = async (): Promise<HomeSection[] | null> => {
+	const [popularDay, popularWeek, action, comedy, drama] = await Promise.all([
+		fetchPopular("day"),
+		fetchPopular("week"),
+		fetchGenre("28"),
+		fetchGenre("35"),
+		fetchGenre("18")
+	]);
+	if (!allSucceeded(popularDay, popularWeek, action, comedy, drama)) {
+		return null;
+	}
+
+	return [
+		{
+			title: "Populaires cette semaine",
+			subtitle: "Découvre les films sortis récemment",
+			items: popularWeek.data["results"],
+			kind: "big"
+		},
+		{
+			title: "Populaires aujourd'hui",
+			subtitle: "Films populaires et tendance",
+			items: popularDay.data["results"],
+			kind: "poster"
+		},
+		{
+			title: "Émotions",
+			subtitle:
+				"Envie de ressentir une émotion particulière pendant ton prochain film ?",
+			items: [],
+			kind: "emotions"
+		},
+		{ title: "Action", items: action.data["results"], kind: "poster" },
+		{ title: "Comédie", items: comedy.data["results"], kind: "poster" },
+		{ title: "Drama", items: drama.data["results"], kind: "poster" }
+	];
+};
+
+// Series home: the emotions are left out, the recommendations only suggest movies
+const fetchSeriesSections = async (): Promise<HomeSection[] | null> => {
+	const [popularDay, popularWeek, action, comedy, drama] = await Promise.all([
+		fetchPopularSeries("day"),
+		fetchPopularSeries("week"),
+		fetchSeriesGenre("10759"), // Action & Adventure
+		fetchSeriesGenre("35"),
+		fetchSeriesGenre("18")
+	]);
+	if (!allSucceeded(popularDay, popularWeek, action, comedy, drama)) {
+		return null;
+	}
+
+	return [
+		{
+			title: "Populaires cette semaine",
+			subtitle: "Découvre les séries du moment",
+			items: popularWeek.data["results"],
+			kind: "big"
+		},
+		{
+			title: "Populaires aujourd'hui",
+			subtitle: "Séries populaires et tendance",
+			items: popularDay.data["results"],
+			kind: "poster"
+		},
+		{ title: "Action", items: action.data["results"], kind: "poster" },
+		{ title: "Comédie", items: comedy.data["results"], kind: "poster" },
+		{ title: "Drama", items: drama.data["results"], kind: "poster" }
+	];
+};
+
+const allSucceeded = (...results: ApiResult[]) =>
+	results.every((result) => result.success);
+
 export default function HomeScreen() {
-	const [movies, setMovies] = useState<HomeSection[]>([]);
+	const [mediaType, setMediaType] = useState<MediaType>("movie");
+	// Both homes are kept once loaded, so switching back is instant
+	const [sections, setSections] = useState<
+		Partial<Record<MediaType, HomeSection[]>>
+	>({});
 	const [loading, setLoading] = useState(true);
 	const [error, setError] = useState(false);
 
@@ -42,8 +124,6 @@ export default function HomeScreen() {
 	const onRefresh = useCallback(() => {
 		setRefreshing(true);
 	}, []);
-
-	const currentUser = useSessionStore((state: any) => state.user);
 
 	useEffect(() => {
 		startScreenTracking("Home");
@@ -53,75 +133,18 @@ export default function HomeScreen() {
 		};
 	}, []);
 
-	// Fetch movie data from multiple endpoints
-	const fetchMovies = async () => {
+	const fetchSections = async (type: MediaType) => {
+		setLoading(true);
 		try {
-			const list: HomeSection[] = [];
-			const popularDay = await fetchPopular("day");
-			const popularWeek = await fetchPopular("week");
-			const actionGenre = await fetchGenre("28");
-			const comedyGenre = await fetchGenre("35");
-			const dramaGenre = await fetchGenre("18");
-			const popularSeriesWeek = await fetchPopularSeries("week");
-
-			// If any fetch fails, show error state
-			if (
-				!popularDay.success ||
-				!popularWeek.success ||
-				!actionGenre.success ||
-				!comedyGenre.success ||
-				!dramaGenre.success
-			) {
+			const list =
+				type === "tv"
+					? await fetchSeriesSections()
+					: await fetchMovieSections();
+			if (!list) {
 				setError(true);
 				return;
 			}
-
-			// Build the movie sections
-			list.push(
-				{
-					title: "Populaires cette semaine",
-					subtitle: "Découvre les films sortis récemment",
-					movies: popularDay.data["results"]
-				},
-				{
-					title: "Populaires aujourd'hui",
-					subtitle: "Films populaires et tendance",
-					movies: popularWeek.data["results"]
-				},
-				{
-					title: "Émotions",
-					subtitle:
-						"Envie de ressentir une émotion particulière pendant ton prochain film ?",
-					movies: popularWeek.data["results"]
-				}
-			);
-
-			// The series row is optional: if it fails, the rest of the home still shows
-			if (popularSeriesWeek.success) {
-				list.push({
-					title: "Séries populaires cette semaine",
-					movies: popularSeriesWeek.data["results"],
-					mediaType: "tv"
-				});
-			}
-
-			list.push(
-				{
-					title: "Action",
-					movies: actionGenre.data["results"]
-				},
-				{
-					title: "Comédie",
-					movies: comedyGenre.data["results"]
-				},
-				{
-					title: "Drama",
-					movies: dramaGenre.data["results"]
-				}
-			);
-
-			setMovies(list);
-			if (list.length === 0) throw new Error("movie list is empty");
+			setSections((current) => ({ ...current, [type]: list }));
 			setError(false);
 		} catch (error) {
 			console.error(error);
@@ -133,19 +156,27 @@ export default function HomeScreen() {
 
 	useEffect(() => {
 		testFirebaseAnalytics();
-		setLoading(true);
+	}, []);
 
-		fetchMovies();
+	// Pull to refresh reloads the home shown; switching loads the other one the first time
+	useEffect(() => {
+		if (refreshing || !sections[mediaType]) {
+			fetchSections(mediaType);
+		}
 		if (refreshing) {
 			setRefreshing(false);
 		}
-	}, [refreshing]);
+		// eslint-disable-next-line react-hooks/exhaustive-deps
+	}, [refreshing, mediaType]);
+
+	const currentSections = sections[mediaType] ?? [];
 
 	if (error) {
 		return <ErrorMessage onRetry={() => setRefreshing(!refreshing)} />;
 	}
 
-	if (loading) {
+	// Full screen loader only the first time: after that the switch stays visible
+	if (loading && Object.keys(sections).length === 0) {
 		return (
 			<View style={styles.loading} testID="loading">
 				<ActivityIndicator size="large" color="#fff" />
@@ -168,19 +199,32 @@ export default function HomeScreen() {
 				<BackgroundLine />
 				<BackgroundLine />
 
-				<Header title={`Hello there, ${currentUser.identifier}`} />
+				<Header
+					left={
+						<MediaTypeSwitch
+							value={mediaType}
+							onChange={setMediaType}
+						/>
+					}
+				/>
 
-				{movies &&
-					movies.map(
-						({ title, subtitle, movies, mediaType }, index) => (
-							<View key={index}>
+				{loading && (
+					<View style={styles.sectionLoading} testID="loading">
+						<ActivityIndicator size="large" color="#fff" />
+					</View>
+				)}
+
+				{!loading &&
+					currentSections.map(
+						({ title, subtitle, items, kind }, index) => (
+							<View key={`${mediaType}-${title}`}>
 								<View style={styles.WatchList}>
 									<View style={styles.TitleWatchList}>
 										<StyledText
 											style={styles.MainTitleWatchList}>
 											{title}
 										</StyledText>
-										{index <= 2 && subtitle && (
+										{subtitle && (
 											<StyledText
 												style={
 													styles.SubTitleWatchList
@@ -189,17 +233,19 @@ export default function HomeScreen() {
 											</StyledText>
 										)}
 									</View>
-									{movies &&
-										(index === 0 ? (
-											<CarouselBigPoster data={movies} />
-										) : index === 2 ? (
-											<CarouselEmotions />
-										) : (
-											<CarouselPoster
-												data={movies}
-												mediaType={mediaType}
-											/>
-										))}
+									{kind === "big" ? (
+										<CarouselBigPoster
+											data={items}
+											mediaType={mediaType}
+										/>
+									) : kind === "emotions" ? (
+										<CarouselEmotions />
+									) : (
+										<CarouselPoster
+											data={items}
+											mediaType={mediaType}
+										/>
+									)}
 								</View>
 								{(index + 1) % 5 === 0 && <Quizz />}
 								{/* {(index + 1) % 3 === 0 && (

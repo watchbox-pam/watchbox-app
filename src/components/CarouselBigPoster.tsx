@@ -3,7 +3,13 @@ import { router } from "expo-router";
 import StyledText from "@/src/components/StyledText";
 import styles from "@/src/styles/CarouselBigPosterStyle";
 
-export default function CarouselBigPoster({ data }: any) {
+export default function CarouselBigPoster({
+	data,
+	mediaType = "movie"
+}: {
+	data: any[];
+	mediaType?: "movie" | "tv";
+}) {
 	if (!data || data.length === 0) {
 		return <View style={styles.container} />;
 	}
@@ -23,7 +29,10 @@ export default function CarouselBigPoster({ data }: any) {
 						]}
 						onPress={() =>
 							router.push({
-								pathname: "/(app)/(tabs)/movie/[id]",
+								pathname:
+									mediaType === "tv"
+										? "/(app)/(tabs)/serie/[id]"
+										: "/(app)/(tabs)/movie/[id]",
 								params: { id: item.id.toString() }
 							})
 						}>
