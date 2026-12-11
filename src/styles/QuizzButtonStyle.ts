@@ -1,13 +1,7 @@
 import { StyleSheet } from "react-native";
 
 const styles = StyleSheet.create({
-	container: { padding: 20, gap: 16 },
-	title: {
-		color: "#FFFFFF",
-		fontSize: 22,
-		fontWeight: "800",
-		lineHeight: 30
-	},
+	container: { alignSelf: "stretch", padding: 20 },
 	buttonquizz: {
 		backgroundColor: "#AC2821",
 		borderRadius: 8,
