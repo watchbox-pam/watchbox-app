@@ -4,7 +4,7 @@ import { Image, Pressable, TouchableOpacity, View } from "react-native";
 import * as Haptics from "expo-haptics";
 import StyledText from "@/src/components/StyledText";
 import { Ionicons } from "@expo/vector-icons";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { toggleReviewLike } from "@/src/services/ReviewService";
 import { timeAgo } from "@/src/utils/timeAgo";
 
@@ -32,6 +32,12 @@ function MovieReview({
 	const [liked, setLiked] = useState<boolean>(review.likedByMe ?? false);
 	const [likes, setLikes] = useState<number>(review.likes ?? 0);
 	const [pending, setPending] = useState(false);
+
+	// Resynchronise le like et le compteur quand la liste est rechargée depuis le serveur
+	useEffect(() => {
+		setLiked(review.likedByMe ?? false);
+		setLikes(review.likes ?? 0);
+	}, [review.likedByMe, review.likes]);
 
 	// Mise à jour immédiate de l'affichage, puis synchronisation avec le serveur
 	const onToggleLike = async () => {
