@@ -9,13 +9,17 @@ import styles from "@/src/styles/CarouselWatchListStyle";
 // Component displaying a horizontal carousel of movies from a playlist
 export default function CarouselWatchList({
 	providers,
-	showDivider = true
+	showDivider = true,
+	mediaType
 }: {
 	providers: any;
 	showDivider?: boolean;
+	// Only show movies or only series (the history holds both)
+	mediaType?: "movie" | "tv";
 }) {
 	interface Movie {
 		image?: string;
+		media_type?: "movie" | "tv";
 	}
 
 	const [movies, setMovies] = useState<Movie[]>([]);
@@ -48,8 +52,13 @@ export default function CarouselWatchList({
 		}, [providers?.id])
 	);
 
-	// Filter out movies without images
-	const filteredMovies = movies.filter((movie) => movie && movie.image);
+	// Filter out movies without images, and the other media type if one is asked
+	const filteredMovies = movies.filter(
+		(movie) =>
+			movie &&
+			movie.image &&
+			(!mediaType || (movie.media_type ?? "movie") === mediaType)
+	);
 
 	return (
 		<View>
@@ -64,7 +73,9 @@ export default function CarouselWatchList({
 							<Link
 								href={{
 									pathname: "/watchList/[id]",
-									params: { id: providers.id }
+									params: mediaType
+										? { id: providers.id, type: mediaType }
+										: { id: providers.id }
 								}}
 								style={styles.imageContainer}>
 								<Image
@@ -84,13 +95,30 @@ export default function CarouselWatchList({
 				) : (
 					<View style={styles.emptyContainer}>
 						<Text style={styles.emptyText}>Playlist vide</Text>
-						<Text style={styles.emptySubText}>
-							Commencez par ajouter vos{" "}
-							<Text style={styles.emptyHighlight}>
-								films préférés
-							</Text>{" "}
-							à cette collection !
-						</Text>
+						{mediaType === "tv" &&
+						providers?.title === "Historique" ? (
+							<Text style={styles.emptySubText}>
+								Marquez un épisode comme{" "}
+								<Text style={styles.emptyHighlight}>vu</Text>{" "}
+								pour retrouver la série ici !
+							</Text>
+						) : mediaType === "tv" ? (
+							<Text style={styles.emptySubText}>
+								Commencez par ajouter vos{" "}
+								<Text style={styles.emptyHighlight}>
+									séries préférées
+								</Text>{" "}
+								à cette collection !
+							</Text>
+						) : (
+							<Text style={styles.emptySubText}>
+								Commencez par ajouter vos{" "}
+								<Text style={styles.emptyHighlight}>
+									films préférés
+								</Text>{" "}
+								à cette collection !
+							</Text>
+						)}
 					</View>
 				)}
 			</View>

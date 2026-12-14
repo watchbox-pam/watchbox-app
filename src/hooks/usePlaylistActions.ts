@@ -8,7 +8,11 @@ import { trackMovieAddedToPlaylist } from "@/src/services/analytics";
 import useSessionStore from "@/src/zustand/sessionStore";
 import Toast from "react-native-toast-message";
 
-export function usePlaylistActions(mediaId: number) {
+export function usePlaylistActions(
+	mediaId: number,
+	mediaType: "movie" | "tv" = "movie"
+) {
+	const isSerie = mediaType === "tv";
 	const [modalVisible, setModalVisible] = useState(false);
 	const [userPlaylists, setUserPlaylists] = useState<
 		{ id: string; title: string }[]
@@ -60,27 +64,41 @@ export function usePlaylistActions(mediaId: number) {
 		try {
 			const response = await addMediaToPlaylist(
 				String(selectedPlaylistId),
-				mediaId
+				mediaId,
+				mediaType
 			);
 			if (response.success) {
-				await trackMovieAddedToPlaylist(mediaId, selectedPlaylistId);
+				if (!isSerie) {
+					await trackMovieAddedToPlaylist(
+						mediaId,
+						selectedPlaylistId
+					);
+				}
 				Toast.show({
 					type: "success",
 					text1: "Ajouté",
-					text2: "Le film a été ajouté à la playlist"
+					text2: isSerie
+						? "La série a été ajoutée à la playlist"
+						: "Le film a été ajouté à la playlist"
 				});
 				closeModal();
 			} else if (response.message?.includes("déjà")) {
 				Toast.show({
 					type: "info",
 					text1: "Déjà présent",
-					text2: "Ce film est déjà dans cette playlist"
+					text2: isSerie
+						? "Cette série est déjà dans cette playlist"
+						: "Ce film est déjà dans cette playlist"
 				});
 			} else {
 				Toast.show({
 					type: "error",
 					text1: "Erreur",
-					text2: response.message || "Impossible d'ajouter le film"
+					text2:
+						response.message ||
+						(isSerie
+							? "Impossible d'ajouter la série"
+							: "Impossible d'ajouter le film")
 				});
 			}
 		} finally {
@@ -91,7 +109,9 @@ export function usePlaylistActions(mediaId: number) {
 	const onShare = async () => {
 		try {
 			await Share.share({
-				message: `Regarde ce film sur Watchbox : https://watchbox.app/movie/${mediaId}`
+				message: isSerie
+					? `Regarde cette série sur Watchbox : https://watchbox.app/serie/${mediaId}`
+					: `Regarde ce film sur Watchbox : https://watchbox.app/movie/${mediaId}`
 			});
 		} catch (error: any) {
 			Toast.show({

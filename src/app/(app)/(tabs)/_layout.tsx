@@ -55,6 +55,15 @@ export default function TabLayout() {
 				<Tabs.Screen name="notifs" options={{ href: null }} />
 				<Tabs.Screen name="param" options={{ href: null }} />
 				<Tabs.Screen name="movie/[id]" options={{ href: null }} />
+				<Tabs.Screen name="serie/[id]" options={{ href: null }} />
+				<Tabs.Screen
+					name="serie/[id]/season/[number]"
+					options={{ href: null }}
+				/>
+				<Tabs.Screen
+					name="serie/[id]/season/[number]/episode/[episode]"
+					options={{ href: null }}
+				/>
 				<Tabs.Screen name="person/[id]" options={{ href: null }} />
 				<Tabs.Screen name="review/[id]" options={{ href: null }} />
 			</Tabs>
