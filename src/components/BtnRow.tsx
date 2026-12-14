@@ -62,7 +62,10 @@ export default function BtnRow({
 				return (
 					<TouchableOpacity
 						key={index}
-						style={styles.Item}
+						style={[
+							styles.Item,
+							index === items.length - 1 && styles.ItemLast
+						]}
 						onPress={() => handlePress(index, item)}
 						activeOpacity={item.route || item.onPress ? 0.7 : 1}
 						accessible
@@ -79,7 +82,14 @@ export default function BtnRow({
 						{item.count !== undefined && (
 							<Text style={styles.Num}>{item.count}</Text>
 						)}
-						<Text style={styles.Label}>{item.label}</Text>
+						{/* One line: a long label ("Commentaires") shrinks instead of overflowing */}
+						<Text
+							style={styles.Label}
+							numberOfLines={1}
+							adjustsFontSizeToFit
+							minimumFontScale={0.7}>
+							{item.label}
+						</Text>
 					</TouchableOpacity>
 				);
 			})}

@@ -204,7 +204,11 @@ export async function getUserPlaylists(userId: string) {
  * @param mediaId Media item identifier
  * @returns Operation result with success status and message
  */
-export async function addMediaToPlaylist(playlistId: string, mediaId: number) {
+export async function addMediaToPlaylist(
+	playlistId: string,
+	mediaId: number,
+	mediaType: "movie" | "tv" = "movie"
+) {
 	if (!playlistId || typeof playlistId !== "string") {
 		return {
 			success: false,
@@ -221,7 +225,7 @@ export async function addMediaToPlaylist(playlistId: string, mediaId: number) {
 
 	try {
 		const result = await ApiHelper.post(
-			`/playlists/${playlistId}/media/${mediaId}`,
+			`/playlists/${playlistId}/media/${mediaId}?media_type=${mediaType}`,
 			{
 				playlist_id: playlistId,
 				media_id: mediaId
@@ -331,7 +335,8 @@ export async function getPlaylistById(playlistId: string) {
  */
 export async function deleteMediaFromPlaylist(
 	playlistId: string,
-	mediaId: number
+	mediaId: number,
+	mediaType: "movie" | "tv" = "movie"
 ) {
 	if (!playlistId || typeof playlistId !== "string") {
 		return {
@@ -348,7 +353,9 @@ export async function deleteMediaFromPlaylist(
 	}
 
 	try {
-		await ApiHelper.delete(`/playlists/${playlistId}/media/${mediaId}`);
+		await ApiHelper.delete(
+			`/playlists/${playlistId}/media/${mediaId}?media_type=${mediaType}`
+		);
 		return {
 			success: true,
 			message: "Média supprimé de la playlist avec succès"

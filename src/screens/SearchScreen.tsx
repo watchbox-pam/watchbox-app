@@ -20,12 +20,14 @@ import Header from "../components/Header";
 import CadrePublicitaire from "../components/CadrePublicitaire";
 import Movie from "@/src/models/Movie";
 import Person from "@/src/models/Person";
+import Series from "@/src/models/Serie";
 import Provider from "@/src/models/Provider";
 import useFiltersStore from "@/src/zustand/filtersStore";
 import { ErrorMessage } from "../components/ErrorMessage";
 import Entypo from "@expo/vector-icons/Entypo";
 import MovieSearchResult from "@/src/components/search/MovieSearchResult";
 import PersonSearchResult from "@/src/components/search/PersonSearchResult";
+import SerieSearchResult from "@/src/components/search/SerieSearchResult";
 import UserSearchResultModel from "@/src/models/UserSearchResultModel";
 import UserSearchResult from "@/src/components/search/UserSearchResult";
 import {
@@ -34,17 +36,26 @@ import {
 	trackSearchPerformed
 } from "../services/analytics";
 
+type SearchSuggestion = Movie | Series | Person;
+
+// Films use "title", series and people use "name"
+const suggestionLabel = (item: SearchSuggestion) =>
+	item.media_type === "movie"
+		? (item as Movie).title
+		: (item as Series | Person).name;
+
 export default function SearchScreen() {
 	// State variables for search input, loading state, results and filter
 	const [searchTerm, setSearchTerm] = useState<string>("");
 	const [isLoading, setIsLoading] = useState<boolean>(false);
 	const [movies, setMovies] = useState<Movie[]>([]);
+	const [series, setSeries] = useState<Series[]>([]);
 	const [actors, setActors] = useState<Person[]>([]);
 	const [users, setUsers] = useState<UserSearchResultModel[]>([]);
 	const [selectedFilter, setSelectedFilter] = useState("all");
 	const [error, setError] = useState(false);
 	const [searchError, setSearchError] = useState(false);
-	const [suggestions, setSuggestions] = useState<(Movie | Person)[]>([]);
+	const [suggestions, setSuggestions] = useState<SearchSuggestion[]>([]);
 	const [showSuggestions, setShowSuggestions] = useState(false);
 	const [isLoadingSuggestions, setIsLoadingSuggestions] = useState(false);
 
@@ -105,6 +116,7 @@ export default function SearchScreen() {
 	const filters = [
 		{ key: "all", label: "Tous" },
 		{ key: "films", label: "Films" },
+		{ key: "series", label: "Séries" },
 		{ key: "actors", label: "Personnes" },
 		{ key: "users", label: "Utilisateurs" }
 	];
@@ -160,11 +172,8 @@ export default function SearchScreen() {
 		}
 	};
 
-	const handleSuggestionSelect = (item: Movie | Person) => {
-		const title =
-			item.media_type === "movie"
-				? (item as Movie).title
-				: (item as Person).name;
+	const handleSuggestionSelect = (item: SearchSuggestion) => {
+		const title = suggestionLabel(item);
 		hasInteracted.current = false;
 		setShowSuggestions(false);
 		setSearchTerm(title);
@@ -195,7 +204,23 @@ export default function SearchScreen() {
 						);
 						if (movieResults.success) {
 							setMovies(movieResults.data);
+							setSeries([]);
 							setActors([]); // Clear actors when filtering movies
+							setUsers([]);
+						}
+						break;
+
+					case "series":
+						const seriesResults = await searchService.searchSeries(
+							term,
+							selectedProviders.length > 0
+								? selectedProviders
+								: undefined
+						);
+						if (seriesResults.success) {
+							setSeries(seriesResults.data);
+							setMovies([]);
+							setActors([]);
 							setUsers([]);
 						}
 						break;
@@ -210,6 +235,7 @@ export default function SearchScreen() {
 							);
 							setActors(sortedActors);
 							setMovies([]);
+							setSeries([]);
 							setUsers([]);
 						}
 						break;
@@ -220,6 +246,7 @@ export default function SearchScreen() {
 						if (userResults.success) {
 							setUsers(userResults.data);
 							setMovies([]);
+							setSeries([]);
 							setActors([]);
 						}
 						break;
@@ -234,6 +261,7 @@ export default function SearchScreen() {
 						);
 						if (allResults.success) {
 							setMovies(allResults.data.movies || []);
+							setSeries(allResults.data.tv || []);
 							setActors(allResults.data.people || []);
 							setUsers(allResults.data.users || []);
 						}
@@ -263,9 +291,8 @@ export default function SearchScreen() {
 		//eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [selectedFilter]);
 
-	const renderSuggestionItem = (item: Movie | Person) => {
-		const isMovie = item.media_type === "movie";
-		const title = isMovie ? (item as Movie).title : (item as Person).name;
+	const renderSuggestionItem = (item: SearchSuggestion) => {
+		const title = suggestionLabel(item);
 		const uniqueKey = `${item.media_type}-${item.id}`;
 
 		return (
@@ -326,6 +353,7 @@ export default function SearchScreen() {
 								setShowSuggestions(false);
 								hasInteracted.current = false;
 								setMovies([]);
+								setSeries([]);
 								setActors([]);
 								setUsers([]);
 							}}>
@@ -513,6 +541,22 @@ export default function SearchScreen() {
 							</View>
 						)}
 
+						{series.length > 0 && (
+							<View>
+								{selectedFilter !== "series" && (
+									<StyledText style={styles.sectionTitle}>
+										Séries
+									</StyledText>
+								)}
+								{series.map((serie) => (
+									<SerieSearchResult
+										key={`tv-${serie.id}`}
+										serie={serie}
+									/>
+								))}
+							</View>
+						)}
+
 						{actors.length > 0 && (
 							<View key={`actors-section`}>
 								{selectedFilter !== "actors" && (
@@ -554,6 +598,7 @@ export default function SearchScreen() {
 						{!isLoading &&
 							searchTerm.trim() &&
 							movies.length === 0 &&
+							series.length === 0 &&
 							actors.length === 0 &&
 							users.length === 0 && (
 								<StyledText style={styles.NoResult}>
