@@ -1,6 +1,13 @@
 import { router, useLocalSearchParams } from "expo-router";
-import React, { useCallback, useEffect, useState } from "react";
+import React, {
+	useCallback,
+	useEffect,
+	useMemo,
+	useRef,
+	useState
+} from "react";
 import {
+	Animated,
 	FlatList,
 	Image,
 	Pressable,
@@ -10,6 +17,7 @@ import {
 } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import YoutubePlayer from "react-native-youtube-iframe";
+import { Provider } from "react-native-paper";
 import {
 	startScreenTracking,
 	endScreenTracking
@@ -24,6 +32,7 @@ import CarouselCasting from "@/src/components/CarouselCasting";
 
 import styles from "@/src/styles/MovieDetailStyle";
 import serieStyles from "@/src/styles/SerieDetailStyle";
+import ExpandableText from "@/src/components/ExpandableText";
 import { fetchSerieDetails } from "@/src/services/SerieDetailService";
 import useSessionStore from "../zustand/sessionStore";
 import { ErrorMessage } from "../components/ErrorMessage";
@@ -32,6 +41,8 @@ import { usePlaylistActions } from "@/src/hooks/usePlaylistActions";
 import BtnRow from "../components/BtnRow";
 import PlaylistPickerModal from "../components/PlaylistPickerModal";
 import WatchboxLoader from "@/src/components/WatchboxLoader";
+import MovieRating from "@/src/components/MovieRating";
+import MovieComments from "@/src/components/MovieComments";
 
 const TMDB_IMAGE_URL = "https://image.tmdb.org/t/p/original";
 
@@ -43,6 +54,12 @@ export default function SerieScreen() {
 	const [serie, setSerie] = useState<undefined | SerieProps>();
 	const { watched, countInSeason } = useWatchedEpisodes(+id);
 	const playlistActions = usePlaylistActions(Number(id), "tv");
+	const reviewTarget = useMemo(
+		() => ({ kind: "tv" as const, id: Number(id) }),
+		[id]
+	);
+	// Scroll position, used by MovieComments to show / hide its input bar
+	const scrollY = useRef(new Animated.Value(0)).current;
 
 	// Specials (season 0) are not listed, so they don't count in the progress
 	const totalEpisodes = (serie?.seasons ?? []).reduce(
@@ -117,11 +134,16 @@ export default function SerieScreen() {
 	}
 
 	return (
-		<>
+		<Provider>
 			<ScrollView
 				style={styles.container}
 				contentContainerStyle={styles.contentContainer}
 				overScrollMode="never"
+				scrollEventThrottle={16}
+				onScroll={Animated.event(
+					[{ nativeEvent: { contentOffset: { y: scrollY } } }],
+					{ useNativeDriver: false }
+				)}
 				refreshControl={
 					<RefreshControl
 						refreshing={refreshing}
@@ -207,12 +229,15 @@ export default function SerieScreen() {
 					</View>
 				)}
 
-				<View testID="serie-overview" style={{ marginBottom: 20 }}>
-					<StyledText style={styles.description} ellipsizeMode="tail">
-						{serie?.overview
-							? serie.overview
-							: "Aucune description disponible pour cette série."}
-					</StyledText>
+				<View style={{ marginBottom: 20 }}>
+					<ExpandableText
+						testID="serie-overview"
+						style={styles.description}
+						text={
+							serie?.overview ||
+							"Aucune description disponible pour cette série."
+						}
+					/>
 				</View>
 
 				{/* Like movies: add to the Watchlist, the Favoris or another playlist */}
@@ -231,18 +256,7 @@ export default function SerieScreen() {
 					]}
 				/>
 
-				{serie?.video_key ? (
-					<View style={styles.videoContainer} testID="serie-video">
-						<StyledText style={styles.textCasting}>
-							Bande annonce
-						</StyledText>
-						<YoutubePlayer
-							height={275}
-							play={false}
-							videoId={serie.video_key}
-						/>
-					</View>
-				) : null}
+				<MovieRating target={reviewTarget} />
 
 				{serie?.seasons && serie.seasons.length > 0 && (
 					<View
@@ -312,6 +326,19 @@ export default function SerieScreen() {
 					</View>
 				)}
 
+				{serie?.video_key ? (
+					<View style={styles.videoContainer} testID="serie-video">
+						<StyledText style={styles.textCasting}>
+							Bande annonce
+						</StyledText>
+						<YoutubePlayer
+							height={275}
+							play={false}
+							videoId={serie.video_key}
+						/>
+					</View>
+				) : null}
+
 				<View style={styles.castingContainer}>
 					<StyledText style={styles.textCasting}>Casting</StyledText>
 					<CarouselCasting
@@ -330,11 +357,13 @@ export default function SerieScreen() {
 						</View>
 					)}
 				</View>
+
+				<MovieComments target={reviewTarget} scrollY={scrollY} />
 			</ScrollView>
 
 			{/* Playlist picker (opened by "Ajouter à") */}
 			<PlaylistPickerModal actions={playlistActions} />
-		</>
+		</Provider>
 	);
 }
 

@@ -1,5 +1,11 @@
 import { useLocalSearchParams } from "expo-router";
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import React, {
+	useCallback,
+	useEffect,
+	useMemo,
+	useRef,
+	useState
+} from "react";
 import {
 	Animated,
 	Image,
@@ -41,6 +47,11 @@ export default function MovieScreen() {
 	const { id }: { id: string } = useLocalSearchParams();
 
 	const [media, setMedia] = useState<undefined | MovieProps>();
+	const movieId = Array.isArray(id) ? id[0] : id;
+	const reviewTarget = useMemo(
+		() => ({ kind: "movie" as const, id: parseInt(movieId) }),
+		[movieId]
+	);
 
 	// Position de scroll, utilisée par MovieComments pour afficher/masquer sa barre de saisie
 	const scrollY = useRef(new Animated.Value(0)).current;
@@ -268,7 +279,7 @@ export default function MovieScreen() {
 					]}
 				/>
 
-				<MovieRating mediaId={Array.isArray(id) ? id[0] : id} />
+				<MovieRating target={reviewTarget} />
 
 				{media?.video_key ? (
 					<View style={styles.videoContainer} testID="movie-video">
@@ -310,10 +321,7 @@ export default function MovieScreen() {
 						)}
 					</View>
 				</View>
-				<MovieComments
-					mediaId={Array.isArray(id) ? id[0] : id}
-					scrollY={scrollY}
-				/>
+				<MovieComments target={reviewTarget} scrollY={scrollY} />
 			</ScrollView>
 
 			{/* Modal sélection playlist (déclenché par BtnRow "Ajouter à") */}

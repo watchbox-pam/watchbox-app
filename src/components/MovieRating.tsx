@@ -3,7 +3,11 @@ import { View } from "react-native";
 import { useFocusEffect } from "@react-navigation/native";
 import Toast from "react-native-toast-message";
 import StarsRatings from "@/src/components/StarsRatings";
-import { getMyRating, postFeedback } from "@/src/services/ReviewService";
+import {
+	getMyRating,
+	postRating,
+	ReviewTarget
+} from "@/src/services/ReviewService";
 import useSessionStore, { SessionStore } from "@/src/zustand/sessionStore";
 import styles from "@/src/styles/MovieRatingStyle";
 
@@ -11,14 +15,15 @@ import styles from "@/src/styles/MovieRatingStyle";
 const SAVE_DELAY_MS = 700;
 
 interface MovieRatingProps {
-	mediaId: string;
+	// Film, série, saison ou épisode noté (à mémoriser avec useMemo chez l'appelant)
+	target: ReviewTarget;
 }
 
 /**
- * Note du film (5 étoiles, par demi-étoile), enregistrée automatiquement.
+ * Note (5 étoiles, par demi-étoile), enregistrée automatiquement.
  * Affiche la note déjà donnée par l'utilisateur.
  */
-const MovieRating: React.FC<MovieRatingProps> = ({ mediaId }) => {
+const MovieRating: React.FC<MovieRatingProps> = ({ target }) => {
 	const userId = useSessionStore((state: SessionStore) => state.user?.id);
 	// Note sur 5 affichée ; le backend la stocke sur 10
 	const [rating, setRating] = useState<number | null>(null);
@@ -30,7 +35,7 @@ const MovieRating: React.FC<MovieRatingProps> = ({ mediaId }) => {
 	useFocusEffect(
 		useCallback(() => {
 			let active = true;
-			getMyRating(parseInt(mediaId)).then((value) => {
+			getMyRating(target).then((value) => {
 				if (!active || pending.current !== null) return;
 				const onFive = value !== null ? value / 2 : null;
 				savedRating.current = onFive;
@@ -39,18 +44,14 @@ const MovieRating: React.FC<MovieRatingProps> = ({ mediaId }) => {
 			return () => {
 				active = false;
 			};
-		}, [mediaId])
+		}, [target])
 	);
 
 	const save = useCallback(
 		async (value: number) => {
 			pending.current = null;
 			if (!userId || value === savedRating.current) return;
-			const result = await postFeedback(
-				parseInt(mediaId),
-				userId,
-				value * 2
-			);
+			const result = await postRating(target, userId, value * 2);
 			if (result.success) {
 				savedRating.current = value;
 			} else {
@@ -61,7 +62,7 @@ const MovieRating: React.FC<MovieRatingProps> = ({ mediaId }) => {
 				});
 			}
 		},
-		[mediaId, userId]
+		[target, userId]
 	);
 
 	// Pendant que le doigt glisse sur les étoiles, on n'envoie que la note finale
