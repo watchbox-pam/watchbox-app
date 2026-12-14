@@ -162,15 +162,73 @@ export default function EpisodeScreen() {
 				)}
 			</View>
 
-			<View style={serieStyles.episodeHeaderInfo} testID="episode-info">
-				{episode?.serie_name ? (
-					<StyledText style={styles.text}>
-						{episode.serie_name}
+			{/* Previous episode, where we are, next episode: right above the title */}
+			<View style={serieStyles.episodeNav} testID="episode-nav">
+				<View style={serieStyles.episodeNavSide}>
+					{episode?.previous_episode ? (
+						<Pressable
+							style={({ pressed }) => [
+								serieStyles.episodeNavButton,
+								pressed && { opacity: 0.8 }
+							]}
+							onPress={() =>
+								goToEpisode(episode.previous_episode!)
+							}>
+							<Ionicons
+								name="chevron-back"
+								size={18}
+								color="white"
+							/>
+							<StyledText style={serieStyles.episodeNavText}>
+								{`Épisode ${episode.previous_episode}`}
+							</StyledText>
+						</Pressable>
+					) : null}
+				</View>
+
+				<View
+					style={serieStyles.episodeNavCenter}
+					testID="episode-info">
+					{episode?.serie_name ? (
+						<StyledText
+							style={[styles.text, serieStyles.episodeNavLabel]}
+							numberOfLines={1}>
+							{episode.serie_name}
+						</StyledText>
+					) : null}
+					<StyledText
+						style={[styles.text, serieStyles.episodeNavLabel]}
+						numberOfLines={1}>
+						{`${episode?.season_name ?? `Saison ${number}`} • Épisode ${episode?.episode_number}`}
 					</StyledText>
-				) : null}
-				<StyledText style={styles.text}>
-					{`${episode?.season_name ?? `Saison ${number}`} • Épisode ${episode?.episode_number}`}
-				</StyledText>
+				</View>
+
+				<View
+					style={[
+						serieStyles.episodeNavSide,
+						serieStyles.episodeNavSideEnd
+					]}>
+					{episode?.next_episode ? (
+						<Pressable
+							style={({ pressed }) => [
+								serieStyles.episodeNavButton,
+								pressed && { opacity: 0.8 }
+							]}
+							onPress={() => goToEpisode(episode.next_episode!)}>
+							<StyledText style={serieStyles.episodeNavText}>
+								{`Épisode ${episode.next_episode}`}
+							</StyledText>
+							<Ionicons
+								name="chevron-forward"
+								size={18}
+								color="white"
+							/>
+						</Pressable>
+					) : null}
+				</View>
+			</View>
+
+			<View style={serieStyles.episodeHeaderInfo}>
 				<StyledText style={styles.title} numberOfLines={3}>
 					{episode?.name}
 				</StyledText>
@@ -256,41 +314,6 @@ export default function EpisodeScreen() {
 					<CarouselCasting cast={episode.guest_stars} />
 				</View>
 			)}
-
-			<View style={serieStyles.episodeNav} testID="episode-nav">
-				{episode?.previous_episode ? (
-					<Pressable
-						style={({ pressed }) => [
-							serieStyles.episodeNavButton,
-							pressed && { opacity: 0.8 }
-						]}
-						onPress={() => goToEpisode(episode.previous_episode!)}>
-						<Ionicons name="chevron-back" size={18} color="white" />
-						<StyledText style={serieStyles.episodeNavText}>
-							{`Épisode ${episode.previous_episode}`}
-						</StyledText>
-					</Pressable>
-				) : (
-					<View />
-				)}
-				{episode?.next_episode ? (
-					<Pressable
-						style={({ pressed }) => [
-							serieStyles.episodeNavButton,
-							pressed && { opacity: 0.8 }
-						]}
-						onPress={() => goToEpisode(episode.next_episode!)}>
-						<StyledText style={serieStyles.episodeNavText}>
-							{`Épisode ${episode.next_episode}`}
-						</StyledText>
-						<Ionicons
-							name="chevron-forward"
-							size={18}
-							color="white"
-						/>
-					</Pressable>
-				) : null}
-			</View>
 		</ScrollView>
 	);
 }

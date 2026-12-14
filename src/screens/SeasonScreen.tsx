@@ -108,6 +108,14 @@ export default function SeasonScreen() {
 		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [id, number, currentUser, refreshing]);
 
+	// Previous / next replace the current page so "back" still returns to the series
+	const goToSeason = (target: number) => {
+		router.replace({
+			pathname: "/(app)/(tabs)/serie/[id]/season/[number]",
+			params: { id, number: target.toString() }
+		});
+	};
+
 	if (error) {
 		return <ErrorMessage onRetry={handleRetry} />;
 	}
@@ -196,6 +204,55 @@ export default function SeasonScreen() {
 					/>
 				</View>
 			) : null}
+
+			{/* Previous / next season, above the episodes */}
+			<View style={serieStyles.episodeNav} testID="season-nav">
+				<View style={serieStyles.episodeNavSide}>
+					{season?.previous_season ? (
+						<Pressable
+							style={({ pressed }) => [
+								serieStyles.episodeNavButton,
+								pressed && { opacity: 0.8 }
+							]}
+							onPress={() => goToSeason(season.previous_season!)}>
+							<Ionicons
+								name="chevron-back"
+								size={18}
+								color="white"
+							/>
+							<StyledText style={serieStyles.episodeNavText}>
+								{`Saison ${season.previous_season}`}
+							</StyledText>
+						</Pressable>
+					) : null}
+				</View>
+
+				<View style={serieStyles.episodeNavCenter} />
+
+				<View
+					style={[
+						serieStyles.episodeNavSide,
+						serieStyles.episodeNavSideEnd
+					]}>
+					{season?.next_season ? (
+						<Pressable
+							style={({ pressed }) => [
+								serieStyles.episodeNavButton,
+								pressed && { opacity: 0.8 }
+							]}
+							onPress={() => goToSeason(season.next_season!)}>
+							<StyledText style={serieStyles.episodeNavText}>
+								{`Saison ${season.next_season}`}
+							</StyledText>
+							<Ionicons
+								name="chevron-forward"
+								size={18}
+								color="white"
+							/>
+						</Pressable>
+					) : null}
+				</View>
+			</View>
 
 			<View
 				style={serieStyles.episodesContainer}
@@ -395,4 +452,6 @@ export type SeasonProps = {
 		character?: string | null;
 	}[];
 	video_key: string | null;
+	previous_season: number | null;
+	next_season: number | null;
 };
