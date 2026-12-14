@@ -8,7 +8,6 @@ import {
 	View
 } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
-import YoutubePlayer from "react-native-youtube-iframe";
 import { ActivityIndicator } from "react-native-paper";
 import { Ionicons } from "@expo/vector-icons";
 import {
@@ -229,19 +228,6 @@ export default function EpisodeScreen() {
 					}
 				/>
 			</View>
-
-			{episode?.video_key ? (
-				<View style={styles.videoContainer} testID="episode-video">
-					<StyledText style={styles.textCasting}>
-						Bande annonce
-					</StyledText>
-					<YoutubePlayer
-						height={275}
-						play={false}
-						videoId={episode.video_key}
-					/>
-				</View>
-			) : null}
 
 			{crew.length > 0 && (
 				<View style={serieStyles.crewContainer} testID="episode-crew">

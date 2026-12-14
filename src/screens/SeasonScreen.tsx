@@ -7,7 +7,6 @@ import {
 	ScrollView,
 	View
 } from "react-native";
-import YoutubePlayer from "react-native-youtube-iframe";
 import { ActivityIndicator } from "react-native-paper";
 import {
 	startScreenTracking,
@@ -194,19 +193,6 @@ export default function SeasonScreen() {
 						testID="season-overview"
 						style={styles.description}
 						text={season.overview}
-					/>
-				</View>
-			) : null}
-
-			{season?.video_key ? (
-				<View style={styles.videoContainer} testID="season-video">
-					<StyledText style={styles.textCasting}>
-						Bande annonce
-					</StyledText>
-					<YoutubePlayer
-						height={275}
-						play={false}
-						videoId={season.video_key}
 					/>
 				</View>
 			) : null}
