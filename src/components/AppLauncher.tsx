@@ -17,6 +17,15 @@ import * as SplashScreen from "expo-splash-screen";
 import { createAudioPlayer, setAudioModeAsync } from "expo-audio";
 import useLauncherStore from "@/src/zustand/launcherStore";
 
+// Easings créés une seule fois, hors des composants : avec Reanimated 4, les créer
+// dans des withTiming imbriqués (withRepeat / withSequence / withDelay) pose problème
+const EASE_IN_OUT_SIN = Easing.inOut(Easing.sin);
+const EASE_OUT_QUAD = Easing.out(Easing.quad);
+const EASE_OUT_CUBIC = Easing.out(Easing.cubic);
+const EASE_IN_OUT_CUBIC = Easing.inOut(Easing.cubic);
+const EASE_IN_CUBIC = Easing.in(Easing.cubic);
+const EASE_IN_QUAD = Easing.in(Easing.quad);
+
 // Durée minimale d'affichage : laisse le temps au bruitage d'atteindre son « impact »
 const MIN_DURATION_MS = 1600;
 // Sécurité : on ne bloque jamais l'utilisateur plus longtemps que ça
@@ -92,11 +101,11 @@ export default function AppLauncher() {
 				withSequence(
 					withTiming(1.06, {
 						duration: 700,
-						easing: Easing.inOut(Easing.sin)
+						easing: EASE_IN_OUT_SIN
 					}),
 					withTiming(1, {
 						duration: 700,
-						easing: Easing.inOut(Easing.sin)
+						easing: EASE_IN_OUT_SIN
 					})
 				),
 				-1
@@ -108,14 +117,14 @@ export default function AppLauncher() {
 			withRepeat(
 				withTiming(1, {
 					duration: 1400,
-					easing: Easing.out(Easing.quad)
+					easing: EASE_OUT_QUAD
 				}),
 				-1
 			)
 		);
 		titleProgress.value = withDelay(
 			600,
-			withTiming(1, { duration: 500, easing: Easing.out(Easing.cubic) })
+			withTiming(1, { duration: 500, easing: EASE_OUT_CUBIC })
 		);
 		// Barre de chargement indéterminée qui fait des allers-retours
 		barX.value = withDelay(
@@ -123,7 +132,7 @@ export default function AppLauncher() {
 			withRepeat(
 				withTiming(1, {
 					duration: 900,
-					easing: Easing.inOut(Easing.cubic)
+					easing: EASE_IN_OUT_CUBIC
 				}),
 				-1,
 				true
@@ -150,11 +159,11 @@ export default function AppLauncher() {
 		cancelAnimation(pulse);
 		logoScale.value = withTiming(1.5, {
 			duration: EXIT_DURATION_MS,
-			easing: Easing.in(Easing.cubic)
+			easing: EASE_IN_CUBIC
 		});
 		screenOpacity.value = withTiming(0, {
 			duration: EXIT_DURATION_MS,
-			easing: Easing.in(Easing.quad)
+			easing: EASE_IN_QUAD
 		});
 		const timer = setTimeout(() => setVisible(false), EXIT_DURATION_MS);
 		return () => clearTimeout(timer);

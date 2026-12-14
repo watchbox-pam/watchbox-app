@@ -18,6 +18,13 @@ import Animated, {
 	withTiming
 } from "react-native-reanimated";
 
+// Easings créés une seule fois, hors des composants : avec Reanimated 4, les créer
+// dans des withTiming imbriqués (withRepeat / withSequence / withDelay) pose problème
+const EASE_IN_OUT_SIN = Easing.inOut(Easing.sin);
+const EASE_OUT_QUAD = Easing.out(Easing.quad);
+const EASE_OUT_CUBIC = Easing.out(Easing.cubic);
+const EASE_IN_OUT_CUBIC = Easing.inOut(Easing.cubic);
+
 const ACCENT = "#E8262B";
 
 type WatchboxLoaderProps = {
@@ -53,17 +60,17 @@ export default function WatchboxLoader({
 	useEffect(() => {
 		appear.value = withTiming(1, {
 			duration: 300,
-			easing: Easing.out(Easing.cubic)
+			easing: EASE_OUT_CUBIC
 		});
 		pulse.value = withRepeat(
 			withSequence(
 				withTiming(1.08, {
 					duration: 650,
-					easing: Easing.inOut(Easing.sin)
+					easing: EASE_IN_OUT_SIN
 				}),
 				withTiming(1, {
 					duration: 650,
-					easing: Easing.inOut(Easing.sin)
+					easing: EASE_IN_OUT_SIN
 				})
 			),
 			-1
@@ -73,7 +80,7 @@ export default function WatchboxLoader({
 			withRepeat(
 				withTiming(1, {
 					duration: 1300,
-					easing: Easing.out(Easing.quad)
+					easing: EASE_OUT_QUAD
 				}),
 				-1
 			)
@@ -81,7 +88,7 @@ export default function WatchboxLoader({
 		barX.value = withRepeat(
 			withTiming(1, {
 				duration: 850,
-				easing: Easing.inOut(Easing.cubic)
+				easing: EASE_IN_OUT_CUBIC
 			}),
 			-1,
 			true
