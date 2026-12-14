@@ -5,7 +5,11 @@ import {
 } from "@react-native-google-signin/google-signin";
 import { ApiHelper } from "@/src/utils/axios";
 
-jest.mock("react-native", () => ({ Platform: { OS: "android" } }));
+// Module natif Google présent (dev build / prod), contrairement à Expo Go
+jest.mock("react-native", () => ({
+	Platform: { OS: "android" },
+	TurboModuleRegistry: { get: () => ({}) }
+}));
 jest.mock("@react-native-google-signin/google-signin", () => ({
 	GoogleSignin: {
 		configure: jest.fn(),
