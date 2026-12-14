@@ -11,18 +11,14 @@ const STORAGE_KEY = "selectedProviders";
 const SYNCED_KEY = "selectedProvidersSynced";
 
 type FiltersStore = {
-	/** Plateformes de l'utilisateur (Paramètres, onboarding) */
+	/** Plateformes de l'utilisateur (Paramètres, onboarding, filtre de la recherche) */
 	selectedProviders: number[];
 	isLoaded: boolean;
-	/** Filtre de la recherche. null = on suit les plateformes de l'utilisateur */
-	searchFilter: number[] | null;
 
 	loadProviders: () => Promise<void>;
 	saveProviders: (ids: number[]) => Promise<boolean>;
 	toggleProvider: (id: number) => Promise<boolean>;
-
-	toggleSearchFilter: (id: number) => void;
-	clearSearchFilter: () => void;
+	clearProviders: () => Promise<boolean>;
 
 	reset: () => Promise<void>;
 };
@@ -50,7 +46,6 @@ let lastRequestId = 0;
 const useFiltersStore = create<FiltersStore>((set, get) => ({
 	selectedProviders: [],
 	isLoaded: false,
-	searchFilter: null,
 
 	loadProviders: async () => {
 		// Si une sauvegarde (ou une déconnexion) a lieu pendant le chargement,
@@ -110,21 +105,12 @@ const useFiltersStore = create<FiltersStore>((set, get) => ({
 		return get().saveProviders(next);
 	},
 
-	toggleSearchFilter: (id: number) => {
-		const current = get().searchFilter ?? get().selectedProviders;
-		set({
-			searchFilter: current.includes(id)
-				? current.filter((p) => p !== id)
-				: [...current, id]
-		});
-	},
-
-	clearSearchFilter: () => set({ searchFilter: [] }),
+	clearProviders: () => get().saveProviders([]),
 
 	// Déconnexion : rien ne doit passer au compte suivant
 	reset: async () => {
 		lastRequestId++;
-		set({ selectedProviders: [], isLoaded: false, searchFilter: null });
+		set({ selectedProviders: [], isLoaded: false });
 		try {
 			await SecureStore.deleteItemAsync(STORAGE_KEY);
 			await SecureStore.deleteItemAsync(SYNCED_KEY);

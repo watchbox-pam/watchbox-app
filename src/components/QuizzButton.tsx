@@ -6,10 +6,6 @@ import { MaterialIcons } from "@expo/vector-icons";
 export default function Quizz() {
 	return (
 		<View style={styles.container}>
-			<Text style={styles.title}>
-				Envie de tester tes connaissances ? Réponds aux différents Quiz
-				!
-			</Text>
 			<TouchableOpacity
 				style={styles.buttonquizz}
 				onPress={() => router.push("/(app)/quiz" as any)}

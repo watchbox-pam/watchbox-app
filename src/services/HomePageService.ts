@@ -22,20 +22,20 @@ export const fetchPopular = async (timePeriod: TimePeriods) => {
 };
 
 /**
- * Service for fetching movies by genre from the API
+ * Service for fetching popular TV series from the API
  */
-export const fetchGenre = async (genre: string) => {
+export const fetchPopularSeries = async (timePeriod: TimePeriods) => {
 	try {
-		// Fetch movies based on a specific genre
+		// Fetch popular series based on a time period (day or week), page 1 by default
 		const data: { success: boolean; data: any } = await ApiHelper.get(
-			`movies/genres/${genre}`
+			`tv/popular/${timePeriod}?page=1`
 		);
 		return data;
 	} catch (error: any) {
 		// Return error object in case of failure
 		return {
 			success: false,
-			data: "Impossible de récupérer les films"
+			data: "Impossible de récupérer les séries"
 		};
 	}
 };

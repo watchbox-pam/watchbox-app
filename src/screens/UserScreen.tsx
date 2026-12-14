@@ -6,6 +6,7 @@ import { ActivityIndicator } from "react-native-paper";
 
 import styles from "../styles/UserScreenStyle";
 import CarouselWatchList from "../components/CarouselWatchList";
+import { playlistSections } from "../utils/playlistSections";
 import { ErrorMessage } from "../components/ErrorMessage";
 import { getUserProfile } from "../services/ProfileService";
 import {
@@ -43,6 +44,8 @@ interface UserProfile {
 
 export default function UserScreen() {
 	const [totalMovies, setTotalMovies] = useState(0);
+	const [totalShows, setTotalShows] = useState(0);
+	const [totalShowsRuntime, setTotalShowsRuntime] = useState(0);
 	const [totalRuntime, setTotalRuntime] = useState(0);
 	const [profileData, setProfileData] = useState<UserProfile | null>(null);
 	const [loading, setLoading] = useState(true);
@@ -76,6 +79,8 @@ export default function UserScreen() {
 			getMovieRuntime(hist.id).then((r) => {
 				if (r.success && r.data) {
 					setTotalMovies(r.data.movie_count);
+					setTotalShows(r.data.show_count ?? 0);
+					setTotalShowsRuntime(r.data.show_runtime ?? 0);
 					setTotalRuntime(r.data.total_runtime);
 				}
 			});
@@ -215,16 +220,16 @@ export default function UserScreen() {
 						<Text style={styles.statNum}>{totalMovies}</Text>
 						<Text style={styles.statLabel}>Films</Text>
 					</View>
-					{/* <View style={styles.statItem}>
+					<View style={styles.statItem}>
 						<Text style={styles.statNum}>{totalShows}</Text>
 						<Text style={styles.statLabel}>Séries</Text>
-					</View> */}
+					</View>
 					<View style={[styles.statItem, { borderRightWidth: 0 }]}>
 						<Text
 							style={styles.statNum}
 							numberOfLines={1}
 							adjustsFontSizeToFit>
-							{formatRuntime(totalRuntime)}
+							{formatRuntime(totalRuntime + totalShowsRuntime)}
 						</Text>
 						<Text style={styles.statLabel}>Visionnés</Text>
 					</View>
@@ -261,7 +266,7 @@ export default function UserScreen() {
 							<View style={styles.playlistCard}>
 								<View style={styles.playlistInfo}>
 									<Text style={styles.playlistName}>
-										Historique
+										Historique · Films
 									</Text>
 									<Text style={styles.playlistMeta}>
 										{totalMovies} film
@@ -272,6 +277,25 @@ export default function UserScreen() {
 							</View>
 							<CarouselWatchList
 								providers={historyPlaylist}
+								mediaType="movie"
+								showDivider={false}
+							/>
+
+							<View style={styles.playlistCard}>
+								<View style={styles.playlistInfo}>
+									<Text style={styles.playlistName}>
+										Historique · Séries
+									</Text>
+									<Text style={styles.playlistMeta}>
+										{totalShows} série
+										{totalShows !== 1 ? "s" : ""} ·{" "}
+										{formatRuntime(totalShowsRuntime)}
+									</Text>
+								</View>
+							</View>
+							<CarouselWatchList
+								providers={historyPlaylist}
+								mediaType="tv"
 								showDivider={false}
 							/>
 						</View>
@@ -279,25 +303,30 @@ export default function UserScreen() {
 
 					{/* Autres playlists */}
 					{otherPlaylists.length > 0 ? (
-						otherPlaylists.map(
-							(p, i) =>
-								!p.is_private && (
-									<View key={p.id}>
+						otherPlaylists
+							.filter((p) => !p.is_private)
+							.flatMap((p) =>
+								playlistSections(p.title).map((section) => (
+									<View
+										key={`${p.id}-${section.mediaType ?? "all"}`}>
 										<View style={styles.playlistCard}>
 											<View style={styles.playlistInfo}>
 												<Text
 													style={styles.playlistName}>
-													{p.title}
+													{section.label
+														? `${p.title} · ${section.label}`
+														: p.title}
 												</Text>
 											</View>
 										</View>
 										<CarouselWatchList
 											providers={p}
+											mediaType={section.mediaType}
 											showDivider={false}
 										/>
 									</View>
-								)
-						)
+								))
+							)
 					) : (
 						<Text style={styles.emptyPlaylists}>
 							Aucune playlist créée
