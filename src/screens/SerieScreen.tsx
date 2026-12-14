@@ -235,19 +235,6 @@ export default function SerieScreen() {
 					]}
 				/>
 
-				{serie?.video_key ? (
-					<View style={styles.videoContainer} testID="serie-video">
-						<StyledText style={styles.textCasting}>
-							Bande annonce
-						</StyledText>
-						<YoutubePlayer
-							height={275}
-							play={false}
-							videoId={serie.video_key}
-						/>
-					</View>
-				) : null}
-
 				{serie?.seasons && serie.seasons.length > 0 && (
 					<View
 						style={serieStyles.seasonsContainer}
@@ -315,6 +302,19 @@ export default function SerieScreen() {
 						/>
 					</View>
 				)}
+
+				{serie?.video_key ? (
+					<View style={styles.videoContainer} testID="serie-video">
+						<StyledText style={styles.textCasting}>
+							Bande annonce
+						</StyledText>
+						<YoutubePlayer
+							height={275}
+							play={false}
+							videoId={serie.video_key}
+						/>
+					</View>
+				) : null}
 
 				<View style={styles.castingContainer}>
 					<StyledText style={styles.textCasting}>Casting</StyledText>
