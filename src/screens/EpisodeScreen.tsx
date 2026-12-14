@@ -23,6 +23,7 @@ import CarouselCasting from "@/src/components/CarouselCasting";
 
 import styles from "@/src/styles/MovieDetailStyle";
 import serieStyles from "@/src/styles/SerieDetailStyle";
+import ExpandableText from "@/src/components/ExpandableText";
 import { fetchEpisodeDetails } from "@/src/services/SerieDetailService";
 import useSessionStore from "../zustand/sessionStore";
 import { ErrorMessage } from "../components/ErrorMessage";
@@ -218,12 +219,15 @@ export default function EpisodeScreen() {
 				)}
 			</View>
 
-			<View testID="episode-overview" style={{ marginBottom: 20 }}>
-				<StyledText style={styles.description}>
-					{episode?.overview
-						? episode.overview
-						: "Aucune description disponible pour cet épisode."}
-				</StyledText>
+			<View style={{ marginBottom: 20 }}>
+				<ExpandableText
+					testID="episode-overview"
+					style={styles.description}
+					text={
+						episode?.overview ||
+						"Aucune description disponible pour cet épisode."
+					}
+				/>
 			</View>
 
 			{episode?.video_key ? (

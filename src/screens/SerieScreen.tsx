@@ -25,6 +25,7 @@ import CarouselCasting from "@/src/components/CarouselCasting";
 
 import styles from "@/src/styles/MovieDetailStyle";
 import serieStyles from "@/src/styles/SerieDetailStyle";
+import ExpandableText from "@/src/components/ExpandableText";
 import { fetchSerieDetails } from "@/src/services/SerieDetailService";
 import useSessionStore from "../zustand/sessionStore";
 import { ErrorMessage } from "../components/ErrorMessage";
@@ -207,12 +208,15 @@ export default function SerieScreen() {
 					</View>
 				)}
 
-				<View testID="serie-overview" style={{ marginBottom: 20 }}>
-					<StyledText style={styles.description} ellipsizeMode="tail">
-						{serie?.overview
-							? serie.overview
-							: "Aucune description disponible pour cette série."}
-					</StyledText>
+				<View style={{ marginBottom: 20 }}>
+					<ExpandableText
+						testID="serie-overview"
+						style={styles.description}
+						text={
+							serie?.overview ||
+							"Aucune description disponible pour cette série."
+						}
+					/>
 				</View>
 
 				{/* Like movies: add to the Watchlist, the Favoris or another playlist */}

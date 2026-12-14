@@ -22,6 +22,7 @@ import CarouselCasting from "@/src/components/CarouselCasting";
 
 import styles from "@/src/styles/MovieDetailStyle";
 import serieStyles from "@/src/styles/SerieDetailStyle";
+import ExpandableText from "@/src/components/ExpandableText";
 import { fetchSeasonDetails } from "@/src/services/SerieDetailService";
 import useSessionStore from "../zustand/sessionStore";
 import { ErrorMessage } from "../components/ErrorMessage";
@@ -188,10 +189,12 @@ export default function SeasonScreen() {
 			</View>
 
 			{season?.overview ? (
-				<View testID="season-overview" style={{ marginBottom: 20 }}>
-					<StyledText style={styles.description}>
-						{season.overview}
-					</StyledText>
+				<View style={{ marginBottom: 20 }}>
+					<ExpandableText
+						testID="season-overview"
+						style={styles.description}
+						text={season.overview}
+					/>
 				</View>
 			) : null}
 
