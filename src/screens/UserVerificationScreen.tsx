@@ -11,15 +11,34 @@ import { useState } from "react";
 import { sendUserVerificationCode } from "@/src/services/UserVerificationService";
 import BackButton from "@/src/components/BackButton";
 import Toast from "react-native-toast-message";
+import { consumeFirstLoginImportPrompt } from "@/src/services/SignupService";
+import useSessionStore from "@/src/zustand/sessionStore";
+import { routeAfterLogin } from "@/src/utils/onboarding";
 
 export default function UserVerificationScreen() {
 	const [code, setCode] = useState<string>("");
 
+	const signIn = useSessionStore((state) => state.signIn);
+
 	const sendCode = async () => {
 		if (code.length !== 6) return;
 		const result = await sendUserVerificationCode(code);
-		if (result) {
-			router.replace("/");
+		if (result.success) {
+			const showImportPrompt = await consumeFirstLoginImportPrompt(
+				result.message.username
+			);
+			signIn(
+				result.message.id,
+				result.message.username,
+				result.message.token
+			);
+			router.replace(
+				routeAfterLogin(
+					result.message.onboardingCompleted,
+					showImportPrompt ? "/importMovies" : "/"
+				)
+			);
+			return;
 		} else {
 			Toast.show({
 				type: "error",
