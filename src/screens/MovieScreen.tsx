@@ -9,7 +9,7 @@ import {
 } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import YoutubePlayer from "react-native-youtube-iframe";
-import { Provider, ActivityIndicator } from "react-native-paper";
+import { Provider } from "react-native-paper";
 import {
 	startScreenTracking,
 	endScreenTracking,
@@ -33,6 +33,7 @@ import DropDownPlaylist from "../components/DropDownPlaylist";
 import { ErrorMessage } from "../components/ErrorMessage";
 import BtnRow from "../components/BtnRow";
 import PlaylistPickerModal from "../components/PlaylistPickerModal";
+import WatchboxLoader from "@/src/components/WatchboxLoader";
 
 export default function MovieScreen() {
 	const [loading, setLoading] = useState(true);
@@ -116,7 +117,7 @@ export default function MovieScreen() {
 	if (loading) {
 		return (
 			<View style={styles.loading} testID="loading">
-				<ActivityIndicator size="large" color="#fff" />
+				<WatchboxLoader />
 			</View>
 		);
 	}

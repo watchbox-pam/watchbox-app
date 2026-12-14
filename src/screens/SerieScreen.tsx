@@ -10,7 +10,6 @@ import {
 } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import YoutubePlayer from "react-native-youtube-iframe";
-import { ActivityIndicator } from "react-native-paper";
 import {
 	startScreenTracking,
 	endScreenTracking
@@ -32,6 +31,7 @@ import useWatchedEpisodes from "@/src/hooks/useWatchedEpisodes";
 import { usePlaylistActions } from "@/src/hooks/usePlaylistActions";
 import BtnRow from "../components/BtnRow";
 import PlaylistPickerModal from "../components/PlaylistPickerModal";
+import WatchboxLoader from "@/src/components/WatchboxLoader";
 
 const TMDB_IMAGE_URL = "https://image.tmdb.org/t/p/original";
 
@@ -111,7 +111,7 @@ export default function SerieScreen() {
 	if (loading) {
 		return (
 			<View style={styles.loading} testID="loading">
-				<ActivityIndicator size="large" color="#fff" />
+				<WatchboxLoader />
 			</View>
 		);
 	}

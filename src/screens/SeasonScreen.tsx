@@ -8,7 +8,6 @@ import {
 	View
 } from "react-native";
 import YoutubePlayer from "react-native-youtube-iframe";
-import { ActivityIndicator } from "react-native-paper";
 import {
 	startScreenTracking,
 	endScreenTracking
@@ -27,6 +26,7 @@ import useSessionStore from "../zustand/sessionStore";
 import { ErrorMessage } from "../components/ErrorMessage";
 import useWatchedEpisodes from "@/src/hooks/useWatchedEpisodes";
 import { Ionicons } from "@expo/vector-icons";
+import WatchboxLoader from "@/src/components/WatchboxLoader";
 
 const TMDB_IMAGE_URL = "https://image.tmdb.org/t/p/original";
 const TMDB_STILL_URL = "https://image.tmdb.org/t/p/w300";
@@ -115,7 +115,7 @@ export default function SeasonScreen() {
 	if (loading) {
 		return (
 			<View style={styles.loading} testID="loading">
-				<ActivityIndicator size="large" color="#fff" />
+				<WatchboxLoader />
 			</View>
 		);
 	}
