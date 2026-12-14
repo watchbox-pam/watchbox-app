@@ -163,6 +163,13 @@ const styles = StyleSheet.create({
 		fontSize: 13,
 		marginLeft: 6
 	},
+	// Episode not aired yet
+	watchedButtonDisabled: {
+		borderColor: "#4a6a8a"
+	},
+	watchedButtonTextDisabled: {
+		color: "#4a6a8a"
+	},
 	episodeCheck: {
 		paddingLeft: 10,
 		paddingVertical: 4

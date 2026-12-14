@@ -23,6 +23,7 @@ import styles from "@/src/styles/MovieDetailStyle";
 import serieStyles from "@/src/styles/SerieDetailStyle";
 import ExpandableText from "@/src/components/ExpandableText";
 import { fetchSeasonDetails } from "@/src/services/SerieDetailService";
+import { isAired } from "@/src/utils/episodes";
 import useSessionStore from "../zustand/sessionStore";
 import { ErrorMessage } from "../components/ErrorMessage";
 import useWatchedEpisodes from "@/src/hooks/useWatchedEpisodes";
@@ -45,9 +46,8 @@ export default function SeasonScreen() {
 	} = useWatchedEpisodes(+id);
 
 	// Only aired episodes can be watched, unaired ones don't count in the progress
-	const today = new Date().toISOString().slice(0, 10);
-	const airedEpisodes = (season?.episodes ?? []).filter(
-		(e) => e.air_date && e.air_date <= today
+	const airedEpisodes = (season?.episodes ?? []).filter((e) =>
+		isAired(e.air_date)
 	);
 	const watchedCount = airedEpisodes.filter((e) =>
 		isWatched(+number, e.episode_number)
@@ -328,36 +328,51 @@ export default function SeasonScreen() {
 									{formatEpisodeInfo(episode)}
 								</StyledText>
 							</View>
-							<Pressable
-								testID={`episode-check-${episode.episode_number}`}
-								hitSlop={10}
-								style={serieStyles.episodeCheck}
-								onPress={() =>
-									toggleEpisode(
-										+number,
-										episode.episode_number
-									)
-								}>
-								<Ionicons
-									name={
-										isWatched(
+							{/* Not aired yet: nothing to check (one watched before can still be unchecked) */}
+							{!isAired(episode.air_date) &&
+							!isWatched(+number, episode.episode_number) ? (
+								<View
+									testID={`episode-upcoming-${episode.episode_number}`}
+									style={serieStyles.episodeCheck}
+									accessibilityLabel="Pas encore sorti">
+									<Ionicons
+										name="time-outline"
+										size={28}
+										color="#4a6a8a"
+									/>
+								</View>
+							) : (
+								<Pressable
+									testID={`episode-check-${episode.episode_number}`}
+									hitSlop={10}
+									style={serieStyles.episodeCheck}
+									onPress={() =>
+										toggleEpisode(
 											+number,
 											episode.episode_number
 										)
-											? "checkmark-circle"
-											: "checkmark-circle-outline"
-									}
-									size={28}
-									color={
-										isWatched(
-											+number,
-											episode.episode_number
-										)
-											? "#AC2821"
-											: "#fff"
-									}
-								/>
-							</Pressable>
+									}>
+									<Ionicons
+										name={
+											isWatched(
+												+number,
+												episode.episode_number
+											)
+												? "checkmark-circle"
+												: "checkmark-circle-outline"
+										}
+										size={28}
+										color={
+											isWatched(
+												+number,
+												episode.episode_number
+											)
+												? "#AC2821"
+												: "#fff"
+										}
+									/>
+								</Pressable>
+							)}
 						</View>
 						{episode.overview ? (
 							<StyledText

@@ -22,6 +22,7 @@ import CarouselCasting from "@/src/components/CarouselCasting";
 
 import styles from "@/src/styles/MovieDetailStyle";
 import serieStyles from "@/src/styles/SerieDetailStyle";
+import { isAired } from "@/src/utils/episodes";
 import ExpandableText from "@/src/components/ExpandableText";
 import { fetchEpisodeDetails } from "@/src/services/SerieDetailService";
 import useSessionStore from "../zustand/sessionStore";
@@ -247,7 +248,28 @@ export default function EpisodeScreen() {
 						</StyledText>
 					</Tag>
 				)}
-				{episode && (
+				{episode && !isAired(episode.air_date) && !episodeWatched && (
+					<View
+						testID="episode-upcoming"
+						style={[
+							serieStyles.watchedButton,
+							serieStyles.watchedButtonDisabled
+						]}>
+						<Ionicons
+							name="time-outline"
+							size={18}
+							color="#4a6a8a"
+						/>
+						<StyledText
+							style={[
+								serieStyles.watchedButtonText,
+								serieStyles.watchedButtonTextDisabled
+							]}>
+							Pas encore sorti
+						</StyledText>
+					</View>
+				)}
+				{episode && (isAired(episode.air_date) || episodeWatched) && (
 					<Pressable
 						testID="episode-watched"
 						style={[
