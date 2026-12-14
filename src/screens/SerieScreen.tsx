@@ -1,6 +1,13 @@
 import { router, useLocalSearchParams } from "expo-router";
-import React, { useCallback, useEffect, useState } from "react";
+import React, {
+	useCallback,
+	useEffect,
+	useMemo,
+	useRef,
+	useState
+} from "react";
 import {
+	Animated,
 	FlatList,
 	Image,
 	Pressable,
@@ -10,7 +17,7 @@ import {
 } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import YoutubePlayer from "react-native-youtube-iframe";
-import { ActivityIndicator } from "react-native-paper";
+import { ActivityIndicator, Provider } from "react-native-paper";
 import {
 	startScreenTracking,
 	endScreenTracking
@@ -33,6 +40,8 @@ import useWatchedEpisodes from "@/src/hooks/useWatchedEpisodes";
 import { usePlaylistActions } from "@/src/hooks/usePlaylistActions";
 import BtnRow from "../components/BtnRow";
 import PlaylistPickerModal from "../components/PlaylistPickerModal";
+import MovieRating from "@/src/components/MovieRating";
+import MovieComments from "@/src/components/MovieComments";
 
 const TMDB_IMAGE_URL = "https://image.tmdb.org/t/p/original";
 
@@ -44,6 +53,12 @@ export default function SerieScreen() {
 	const [serie, setSerie] = useState<undefined | SerieProps>();
 	const { watched, countInSeason } = useWatchedEpisodes(+id);
 	const playlistActions = usePlaylistActions(Number(id), "tv");
+	const reviewTarget = useMemo(
+		() => ({ kind: "tv" as const, id: Number(id) }),
+		[id]
+	);
+	// Scroll position, used by MovieComments to show / hide its input bar
+	const scrollY = useRef(new Animated.Value(0)).current;
 
 	// Specials (season 0) are not listed, so they don't count in the progress
 	const totalEpisodes = (serie?.seasons ?? []).reduce(
@@ -118,11 +133,16 @@ export default function SerieScreen() {
 	}
 
 	return (
-		<>
+		<Provider>
 			<ScrollView
 				style={styles.container}
 				contentContainerStyle={styles.contentContainer}
 				overScrollMode="never"
+				scrollEventThrottle={16}
+				onScroll={Animated.event(
+					[{ nativeEvent: { contentOffset: { y: scrollY } } }],
+					{ useNativeDriver: false }
+				)}
 				refreshControl={
 					<RefreshControl
 						refreshing={refreshing}
@@ -235,6 +255,8 @@ export default function SerieScreen() {
 					]}
 				/>
 
+				<MovieRating target={reviewTarget} />
+
 				{serie?.seasons && serie.seasons.length > 0 && (
 					<View
 						style={serieStyles.seasonsContainer}
@@ -334,11 +356,13 @@ export default function SerieScreen() {
 						</View>
 					)}
 				</View>
+
+				<MovieComments target={reviewTarget} scrollY={scrollY} />
 			</ScrollView>
 
 			{/* Playlist picker (opened by "Ajouter à") */}
 			<PlaylistPickerModal actions={playlistActions} />
-		</>
+		</Provider>
 	);
 }
 
