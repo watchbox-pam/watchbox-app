@@ -27,9 +27,10 @@ import StyledText from "@/src/components/StyledText";
 import {
 	createReview,
 	deleteReview,
-	getReviewsByMedia,
+	getReviews,
 	ReportReason,
 	reportReview,
+	ReviewTarget,
 	updateReview
 } from "@/src/services/ReviewService";
 import useSessionStore, { SessionStore } from "@/src/zustand/sessionStore";
@@ -38,7 +39,8 @@ import commentaryStyles from "@/src/styles/CommentaryStyle";
 import styles, { INPUT_BAR_HEIGHT } from "@/src/styles/MovieCommentsStyle";
 
 interface MovieCommentsProps {
-	mediaId: string;
+	// Film, série, saison ou épisode commenté (à mémoriser avec useMemo chez l'appelant)
+	target: ReviewTarget;
 	// Position de scroll de la ScrollView parente (Animated.Value branché sur son onScroll)
 	scrollY: Animated.Value;
 }
@@ -49,7 +51,7 @@ interface MovieCommentsProps {
  * visible uniquement quand la section est à l'écran.
  * Doit être rendu sous un Provider react-native-paper (pour le Portal).
  */
-const MovieComments: React.FC<MovieCommentsProps> = ({ mediaId, scrollY }) => {
+const MovieComments: React.FC<MovieCommentsProps> = ({ target, scrollY }) => {
 	const currentUser = useSessionStore((state: SessionStore) => state.user);
 
 	const [reviews, setReviews] = useState<Review[]>([]);
@@ -96,9 +98,9 @@ const MovieComments: React.FC<MovieCommentsProps> = ({ mediaId, scrollY }) => {
 	}));
 
 	const fetchReviews = useCallback(async () => {
-		const result = await getReviewsByMedia(parseInt(mediaId));
+		const result = await getReviews(target);
 		if (result.success) setReviews(result.data);
-	}, [mediaId]);
+	}, [target]);
 
 	useFocusEffect(
 		useCallback(() => {
@@ -253,15 +255,18 @@ const MovieComments: React.FC<MovieCommentsProps> = ({ mediaId, scrollY }) => {
 		if (!text || sending) return;
 
 		setSending(true);
-		const result = await createReview({
-			userId: currentUser.id,
-			mediaId,
-			// La note se donne avec les étoiles au-dessus de la bande-annonce
-			rating: null,
-			comment: text,
-			isSpoiler,
-			parentId: replyTo ? replyTo.id : null
-		});
+		const result = await createReview(
+			{
+				userId: currentUser.id,
+				mediaId: String(target.id),
+				// La note se donne avec les étoiles au-dessus de la bande-annonce
+				rating: null,
+				comment: text,
+				isSpoiler,
+				parentId: replyTo ? replyTo.id : null
+			},
+			target
+		);
 		setSending(false);
 
 		if (result.success) {

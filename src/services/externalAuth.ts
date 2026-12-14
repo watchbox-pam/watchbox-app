@@ -60,7 +60,8 @@ export type RegistrationRequiredResponse = {
 };
 
 export type ExternalAuthResponse =
-	LoggedInResponse | RegistrationRequiredResponse;
+	| LoggedInResponse
+	| RegistrationRequiredResponse;
 
 /**
  * Enregistre la session exactement comme la connexion classique (LoginService) :

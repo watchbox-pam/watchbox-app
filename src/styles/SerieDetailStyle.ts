@@ -42,7 +42,7 @@ const styles = StyleSheet.create({
 		width: "100%",
 		paddingRight: 20,
 		paddingLeft: 20,
-		marginTop: 30
+		marginTop: 10
 	},
 	episodeItem: {
 		marginTop: 16
@@ -95,17 +95,32 @@ const styles = StyleSheet.create({
 	episodeNav: {
 		width: "100%",
 		flexDirection: "row",
-		justifyContent: "space-between",
+		alignItems: "center",
 		paddingRight: 20,
 		paddingLeft: 20,
-		marginTop: 30,
-		marginBottom: 30
+		marginBottom: 16
+	},
+	// Same width on both sides so the middle stays centred, even with one button
+	episodeNavSide: {
+		width: 110,
+		alignItems: "flex-start"
+	},
+	episodeNavSideEnd: {
+		alignItems: "flex-end"
+	},
+	episodeNavCenter: {
+		flex: 1,
+		alignItems: "center",
+		paddingHorizontal: 6
+	},
+	episodeNavLabel: {
+		textAlign: "center"
 	},
 	episodeNavButton: {
 		flexDirection: "row",
 		alignItems: "center",
 		paddingVertical: 10,
-		paddingHorizontal: 14,
+		paddingHorizontal: 10,
 		borderRadius: 8,
 		backgroundColor: "#1B2F4D"
 	},
@@ -147,6 +162,13 @@ const styles = StyleSheet.create({
 	watchedButtonText: {
 		fontSize: 13,
 		marginLeft: 6
+	},
+	// Episode not aired yet
+	watchedButtonDisabled: {
+		borderColor: "#4a6a8a"
+	},
+	watchedButtonTextDisabled: {
+		color: "#4a6a8a"
 	},
 	episodeCheck: {
 		paddingLeft: 10,
