@@ -11,17 +11,15 @@ import StyledText from "@/src/components/StyledText";
 
 type MaterialIconsName = ComponentProps<typeof MaterialIcons>["name"];
 
-const STAR_SIZE = 22;
-const GAP = 4;
-const TOTAL_WIDTH = STAR_SIZE * 5 + GAP * 4;
+const DEFAULT_STAR_SIZE = 22;
 
 const ACCENT = "#E8173A";
 const STAR_ACTIVE = "#FFFFFF";
 const STAR_INACTIVE = "#2A3A5C";
 
-function getRatingFromX(x: number): number {
-	const clamped = Math.max(0, Math.min(x, TOTAL_WIDTH));
-	const raw = (clamped / TOTAL_WIDTH) * 5;
+function getRatingFromX(x: number, totalWidth: number): number {
+	const clamped = Math.max(0, Math.min(x, totalWidth));
+	const raw = (clamped / totalWidth) * 5;
 	return Math.max(0.5, Math.round(raw * 2) / 2);
 }
 
@@ -38,10 +36,27 @@ function getStarIcon(
 type StarsRatingsProps = {
 	value: number | null;
 	onChange: (value: number) => void;
+	// Taille d'une étoile en px (22 par défaut)
+	size?: number;
+	// Encadré avec bordure et fond (true par défaut)
+	bordered?: boolean;
 };
 
-export default function StarsRatings({ value, onChange }: StarsRatingsProps) {
+export default function StarsRatings({
+	value,
+	onChange,
+	size = DEFAULT_STAR_SIZE,
+	bordered = true
+}: StarsRatingsProps) {
+	const gap = Math.round(size / 5);
+	const totalWidth = size * 5 + gap * 4;
+	// Ref pour que le PanResponder (créé une seule fois) lise toujours la largeur à jour
+	const totalWidthRef = useRef(totalWidth);
+	totalWidthRef.current = totalWidth;
+
+	// Position X des étoiles à l'écran (pageX des événements tactiles est relatif à l'écran)
 	const containerX = useRef<number>(0);
+	const starsRef = useRef<View>(null);
 	const scroreScale = useSharedValue(1);
 
 	const handleChange = (newValue: number) => {
@@ -59,13 +74,24 @@ export default function StarsRatings({ value, onChange }: StarsRatingsProps) {
 			onStartShouldSetPanResponder: () => true,
 			onMoveShouldSetPanResponder: () => true,
 			onPanResponderGrant: (e) => {
-				handleChange(
-					getRatingFromX(e.nativeEvent.pageX - containerX.current)
-				);
+				// Mesure la position réelle des étoiles à l'écran au moment du toucher
+				const pageX = e.nativeEvent.pageX;
+				starsRef.current?.measure((_x, _y, _w, _h, starsPageX) => {
+					containerX.current = starsPageX;
+					handleChange(
+						getRatingFromX(
+							pageX - containerX.current,
+							totalWidthRef.current
+						)
+					);
+				});
 			},
 			onPanResponderMove: (e) => {
 				handleChange(
-					getRatingFromX(e.nativeEvent.pageX - containerX.current)
+					getRatingFromX(
+						e.nativeEvent.pageX - containerX.current,
+						totalWidthRef.current
+					)
 				);
 			}
 		})
@@ -73,18 +99,16 @@ export default function StarsRatings({ value, onChange }: StarsRatingsProps) {
 
 	return (
 		<View style={styles.container}>
-			<View style={styles.row}>
+			<View style={[styles.row, bordered && styles.rowBordered]}>
 				<View
-					style={styles.stars}
-					onLayout={(e) => {
-						containerX.current = e.nativeEvent.layout.x;
-					}}
+					ref={starsRef}
+					style={[styles.stars, { gap, width: totalWidth }]}
 					{...panResponder.panHandlers}>
 					{[1, 2, 3, 4, 5].map((star) => (
 						<MaterialIcons
 							key={star}
 							name={getStarIcon(star, value)}
-							size={STAR_SIZE}
+							size={size}
 							color={
 								value !== null && value >= star - 0.5
 									? STAR_ACTIVE
@@ -93,7 +117,7 @@ export default function StarsRatings({ value, onChange }: StarsRatingsProps) {
 						/>
 					))}
 				</View>
-				<View style={styles.separator} />
+				{bordered && <View style={styles.separator} />}
 				<View style={styles.scoreBlock}>
 					<StyledText style={styles.scoreNumber}>
 						{value ?? ""}
@@ -113,7 +137,9 @@ const styles = StyleSheet.create({
 	row: {
 		flexDirection: "row",
 		alignItems: "center",
-		gap: 10,
+		gap: 10
+	},
+	rowBordered: {
 		backgroundColor: "#0F1E3C",
 		borderRadius: 10,
 		borderWidth: 1,
@@ -122,9 +148,7 @@ const styles = StyleSheet.create({
 		paddingVertical: 8
 	},
 	stars: {
-		flexDirection: "row",
-		gap: GAP,
-		width: TOTAL_WIDTH
+		flexDirection: "row"
 	},
 	separator: {
 		width: 1,
