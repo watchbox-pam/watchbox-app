@@ -1,7 +1,6 @@
 import { useEffect } from "react";
-import { Pressable, View } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
 import Animated, {
-	interpolateColor,
 	useAnimatedStyle,
 	useSharedValue,
 	withTiming
@@ -10,8 +9,6 @@ import { Ionicons } from "@expo/vector-icons";
 import styles, { OPTION_WIDTH } from "@/src/styles/MediaTypeSwitchStyle";
 
 export type MediaType = "movie" | "tv";
-
-const AnimatedIonicons = Animated.createAnimatedComponent(Ionicons);
 
 const ACTIVE_COLOR = "#FFFFFF";
 const INACTIVE_COLOR = "#4a6a8a";
@@ -36,15 +33,17 @@ function SwitchIcon({
 	index: number;
 	position: { value: number };
 }) {
-	// 1 when the pill is on this icon, 0 when it is on the other one
-	const iconStyle = useAnimatedStyle(() => ({
-		color: interpolateColor(
-			1 - Math.abs(position.value - index),
-			[0, 1],
-			[INACTIVE_COLOR, ACTIVE_COLOR]
-		)
+	const activeStyle = useAnimatedStyle(() => ({
+		opacity: 1 - Math.min(1, Math.abs(position.value - index))
 	}));
-	return <AnimatedIonicons name={icon} size={22} style={iconStyle} />;
+	return (
+		<View>
+			<Ionicons name={icon} size={22} color={INACTIVE_COLOR} />
+			<Animated.View style={[StyleSheet.absoluteFill, activeStyle]}>
+				<Ionicons name={icon} size={22} color={ACTIVE_COLOR} />
+			</Animated.View>
+		</View>
+	);
 }
 
 // Films / Séries switch at the top of the home, with a sliding pill
