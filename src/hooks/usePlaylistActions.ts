@@ -4,7 +4,7 @@ import {
 	addMediaToPlaylist,
 	getUserPlaylists
 } from "@/src/services/PlaylistService";
-import { trackMovieAddedToPlaylist } from "@/src/services/analytics";
+import { trackMovieAddedToPlaylist } from "@/src/services/AnalyticsService";
 import useSessionStore from "@/src/zustand/sessionStore";
 import Toast from "react-native-toast-message";
 

@@ -8,7 +8,7 @@ import {
 	ExternalAuthResponse,
 	ExternalSignInResult,
 	handleAuthResponse
-} from "@/src/services/externalAuth";
+} from "@/src/services/ExternalAuthService";
 
 /**
  * « Se connecter avec Apple » : iPhone uniquement (iOS 13+).

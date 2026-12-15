@@ -6,8 +6,8 @@ import {
 	TouchableOpacity,
 	ScrollView
 } from "react-native";
-import BackButton from "../components/BackButton";
-import Logo from "../components/Logo";
+import BackButton from "../components/common/BackButton";
+import Logo from "../components/common/Logo";
 import styles from "@/src/styles/NotifScreenStyle";
 
 // Notification data type

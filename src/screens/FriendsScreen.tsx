@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import {
 	FlatList,
 	Image,
@@ -16,8 +16,8 @@ import UserRelationSummary from "@/src/models/UserRelationSummary";
 import styles from "../styles/FriendsScreenStyle";
 import FollowButton from "@/src/components/profile/FollowButton";
 import useSessionStore from "@/src/zustand/sessionStore";
-import BackButton from "@/src/components/BackButton";
-import WatchboxLoader from "@/src/components/WatchboxLoader";
+import BackButton from "@/src/components/common/BackButton";
+import WatchboxLoader from "@/src/components/common/WatchboxLoader";
 
 type Relations = {
 	followers: UserRelationSummary[];

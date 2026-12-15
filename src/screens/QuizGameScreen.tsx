@@ -19,7 +19,7 @@ import Animated, {
 } from "react-native-reanimated";
 import { useLocalSearchParams, router } from "expo-router";
 import { useNavigation, NavigationAction } from "@react-navigation/native";
-import BackButton from "../components/BackButton";
+import BackButton from "../components/common/BackButton";
 import styles from "@/src/styles/QuizGameStyle";
 import {
 	fetchQuizQuestions,
@@ -28,7 +28,7 @@ import {
 	type AnswerPayload,
 	type QuizResult
 } from "@/src/services/QuizService";
-import WatchboxLoader from "@/src/components/WatchboxLoader";
+import WatchboxLoader from "@/src/components/common/WatchboxLoader";
 
 const GENRE_LABELS: Record<string, string> = {
 	horreur: "HORREUR",

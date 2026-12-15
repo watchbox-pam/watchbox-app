@@ -1,7 +1,7 @@
-import BackButton from "../components/BackButton";
+import BackButton from "../components/common/BackButton";
 import { useLocalSearchParams, router } from "expo-router";
 import { useFocusEffect } from "@react-navigation/native";
-import React, { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import {
 	View,
 	Image,
@@ -16,12 +16,15 @@ import {
 	getPlaylistById
 } from "../services/PlaylistService";
 import { MaterialIcons } from "@expo/vector-icons";
-import DropDownModifyPlaylist from "../components/DropDownModifyPlaylist";
+import DropDownModifyPlaylist from "../components/playlist/DropDownModifyPlaylist";
 import styles from "@/src/styles/WatchListScreenStyle";
-import { ErrorMessage } from "../components/ErrorMessage";
+import { ErrorMessage } from "../components/common/ErrorMessage";
 import useSessionStore from "@/src/zustand/sessionStore";
-import { endScreenTracking, startScreenTracking } from "../services/analytics";
-import WatchboxLoader from "@/src/components/WatchboxLoader";
+import {
+	endScreenTracking,
+	startScreenTracking
+} from "../services/AnalyticsService";
+import WatchboxLoader from "@/src/components/common/WatchboxLoader";
 
 type MovieItem = {
 	id: number;

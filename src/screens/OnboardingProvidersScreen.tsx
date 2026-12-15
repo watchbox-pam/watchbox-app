@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
 	ActivityIndicator,
 	FlatList,
@@ -16,7 +16,7 @@ import Provider from "@/src/models/Provider";
 import { providerService } from "@/src/services/ProviderService";
 import useFiltersStore from "@/src/zustand/filtersStore";
 import useSessionStore from "@/src/zustand/sessionStore";
-import WatchboxLoader from "@/src/components/WatchboxLoader";
+import WatchboxLoader from "@/src/components/common/WatchboxLoader";
 
 const COLUMNS = 3;
 

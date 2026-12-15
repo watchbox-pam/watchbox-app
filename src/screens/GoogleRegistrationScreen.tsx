@@ -5,10 +5,10 @@ import {
 	TouchableOpacity,
 	View
 } from "react-native";
-import BackButton from "@/src/components/BackButton";
-import Logo from "@/src/components/Logo";
+import BackButton from "@/src/components/common/BackButton";
+import Logo from "@/src/components/common/Logo";
 import styles from "@/src/styles/SignupStyle";
-import StyledText from "@/src/components/StyledText";
+import StyledText from "@/src/components/common/StyledText";
 import { useEffect, useRef, useState } from "react";
 import RNDateTimePicker, {
 	DateTimePickerEvent

@@ -1,11 +1,5 @@
 import { router, useLocalSearchParams } from "expo-router";
-import React, {
-	useCallback,
-	useEffect,
-	useMemo,
-	useRef,
-	useState
-} from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
 	Animated,
 	Image,
@@ -18,26 +12,26 @@ import { Provider } from "react-native-paper";
 import {
 	startScreenTracking,
 	endScreenTracking
-} from "@/src/services/analytics";
+} from "@/src/services/AnalyticsService";
 
-import BackButton from "@/src/components/BackButton";
-import StyledText from "@/src/components/StyledText";
-import Tag from "@/src/components/Tag";
-import TagList from "@/src/components/TagList";
-import CarouselCasting from "@/src/components/CarouselCasting";
+import BackButton from "@/src/components/common/BackButton";
+import StyledText from "@/src/components/common/StyledText";
+import Tag from "@/src/components/common/Tag";
+import TagList from "@/src/components/common/TagList";
+import CarouselCasting from "@/src/components/carousel/CarouselCasting";
 
 import styles from "@/src/styles/MovieDetailStyle";
 import serieStyles from "@/src/styles/SerieDetailStyle";
-import ExpandableText from "@/src/components/ExpandableText";
+import ExpandableText from "@/src/components/common/ExpandableText";
 import { fetchSeasonDetails } from "@/src/services/SerieDetailService";
 import { isAired } from "@/src/utils/episodes";
 import useSessionStore from "../zustand/sessionStore";
-import { ErrorMessage } from "../components/ErrorMessage";
+import { ErrorMessage } from "../components/common/ErrorMessage";
 import useWatchedEpisodes from "@/src/hooks/useWatchedEpisodes";
 import { Ionicons } from "@expo/vector-icons";
-import WatchboxLoader from "@/src/components/WatchboxLoader";
-import MovieRating from "@/src/components/MovieRating";
-import MovieComments from "@/src/components/MovieComments";
+import WatchboxLoader from "@/src/components/common/WatchboxLoader";
+import MovieRating from "@/src/components/rating/MovieRating";
+import MovieComments from "@/src/components/comments/MovieComments";
 
 const TMDB_IMAGE_URL = "https://image.tmdb.org/t/p/original";
 const TMDB_STILL_URL = "https://image.tmdb.org/t/p/w300";

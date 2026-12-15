@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import { ActivityIndicator, Text, TouchableOpacity, View } from "react-native";
 import { Redirect, router } from "expo-router";
 import SwipeScreen, { SwipeProgress } from "@/src/screens/SwipeScreen";

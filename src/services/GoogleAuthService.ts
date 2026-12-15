@@ -7,7 +7,7 @@ import {
 	ExternalSession,
 	ExternalSignInResult,
 	handleAuthResponse
-} from "@/src/services/externalAuth";
+} from "@/src/services/ExternalAuthService";
 
 /**
  * Client ID OAuth Google de type "Application Web".

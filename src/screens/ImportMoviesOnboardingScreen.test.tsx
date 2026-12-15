@@ -13,7 +13,7 @@ jest.mock("expo-router", () => ({
 	useLocalSearchParams: jest.fn()
 }));
 jest.mock("react-native-toast-message", () => ({ show: jest.fn() }));
-jest.mock("@/src/components/StyledText", () => {
+jest.mock("@/src/components/common/StyledText", () => {
 	const { Text } = jest.requireActual("react-native");
 	const MockStyledText = (props: any) => <Text {...props} />;
 	return MockStyledText;

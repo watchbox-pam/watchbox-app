@@ -1,4 +1,4 @@
-import React, { useState, useCallback, useEffect, useMemo } from "react";
+import { useState, useCallback, useEffect, useMemo } from "react";
 import {
 	View,
 	Text,
@@ -21,9 +21,9 @@ import Animated, {
 } from "react-native-reanimated";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { Ionicons } from "@expo/vector-icons";
-import CadrePublicitaire from "../components/CadrePublicitaire";
 import styles from "@/src/styles/CalendarScreenStyle";
 import Toast from "react-native-toast-message";
+import CadrePublicitaire from "../components/common/CadrePublicitaire";
 
 const STORAGE_KEY = "calendar_events";
 

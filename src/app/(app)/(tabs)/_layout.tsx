@@ -1,7 +1,7 @@
 import { Redirect, Tabs } from "expo-router";
 import { View } from "react-native";
 import useSessionStore from "@/src/zustand/sessionStore";
-import CustomTabBar from "@/src/components/CustomNavBar";
+import CustomTabBar from "@/src/components/common/CustomNavBar";
 
 export default function TabLayout() {
 	const isLoggedIn = useSessionStore((state: any) => state.isLoggedIn);

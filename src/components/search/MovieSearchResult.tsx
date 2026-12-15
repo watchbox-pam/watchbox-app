@@ -2,7 +2,7 @@ import { TouchableOpacity, View, Text } from "react-native";
 import { router } from "expo-router";
 
 import Movie from "@/src/models/Movie";
-import FallbackImage from "@/src/components/FallbackImage";
+import FallbackImage from "@/src/components/common/FallbackImage";
 import styles from "@/src/styles/SearchStyle";
 
 export default function MovieSearchResult({ movie }: { movie: Movie }) {

@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useFocusEffect } from "@react-navigation/native";
 import {
 	ScrollView,
@@ -11,10 +11,10 @@ import {
 import { LinearGradient } from "expo-linear-gradient";
 
 import styles from "../styles/UserScreenStyle";
-import CarouselWatchList from "../components/CarouselWatchList";
+import CarouselWatchList from "../components/carousel/CarouselWatchList";
 import { playlistSections } from "../utils/playlistSections";
 import { formatCount } from "../utils/formatCount";
-import { ErrorMessage } from "../components/ErrorMessage";
+import { ErrorMessage } from "../components/common/ErrorMessage";
 import { getUserProfile, getUserRelations } from "../services/ProfileService";
 import {
 	getMovieRuntime,
@@ -25,9 +25,9 @@ import Playlist from "../models/Playlist";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { followUser } from "@/src/services/UserService";
 import Toast from "react-native-toast-message";
-import BtnRow from "@/src/components/BtnRow";
+import BtnRow from "@/src/components/common/BtnRow";
 import FollowButton from "@/src/components/profile/FollowButton";
-import WatchboxLoader from "@/src/components/WatchboxLoader";
+import WatchboxLoader from "@/src/components/common/WatchboxLoader";
 
 // Adapté depuis l'ancien composant Stats
 function formatRuntime(totalMinutes: number): string {
