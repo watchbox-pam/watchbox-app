@@ -10,9 +10,9 @@ import {
 	ImportOption
 } from "@/src/services/ProviderService";
 import { importMoviesFromProvider } from "@/src/utils/importMovies";
-import StyledText from "@/src/components/StyledText";
+import StyledText from "@/src/components/common/StyledText";
 import styles from "@/src/styles/ImportMoviesOnboardingStyle";
-import WatchboxLoader from "@/src/components/WatchboxLoader";
+import WatchboxLoader from "@/src/components/common/WatchboxLoader";
 
 // Étape suivante quand la page fait partie de l'onboarding (plateformes → import → swipe)
 const ONBOARDING_NEXT_ROUTE: Href = "/onboarding/swipe";

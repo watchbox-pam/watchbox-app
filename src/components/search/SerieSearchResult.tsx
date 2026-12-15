@@ -2,7 +2,7 @@ import { TouchableOpacity, View, Text } from "react-native";
 import { router } from "expo-router";
 
 import Series from "@/src/models/Serie";
-import FallbackImage from "@/src/components/FallbackImage";
+import FallbackImage from "@/src/components/common/FallbackImage";
 import styles from "@/src/styles/SearchStyle";
 
 export default function SerieSearchResult({ serie }: { serie: Series }) {

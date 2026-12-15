@@ -7,7 +7,7 @@ import {
 	View
 } from "react-native";
 import styles from "@/src/styles/BasePageStyle";
-import StyledText from "@/src/components/StyledText";
+import StyledText from "@/src/components/common/StyledText";
 import { router } from "expo-router";
 import { useEffect, useState } from "react";
 import { checkLogin } from "@/src/services/LandingService";
@@ -27,7 +27,10 @@ import {
 	isAppleSignInAvailable,
 	signInWithApple
 } from "@/src/services/AppleAuthService";
-import { ExternalProvider, PROVIDER_LABELS } from "@/src/services/externalAuth";
+import {
+	ExternalProvider,
+	PROVIDER_LABELS
+} from "@/src/services/ExternalAuthService";
 
 export default function BaseScreen() {
 	// Retrieve the signIn function from the session store

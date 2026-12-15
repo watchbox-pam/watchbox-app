@@ -1,5 +1,5 @@
 import { create } from "zustand/react";
-import { ExternalProvider } from "@/src/services/externalAuth";
+import { ExternalProvider } from "@/src/services/ExternalAuthService";
 
 /**
  * Inscription en attente avec un compte Google ou Apple : les infos renvoyées par le backend

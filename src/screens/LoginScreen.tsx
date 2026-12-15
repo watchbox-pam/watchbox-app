@@ -1,8 +1,8 @@
 import { Text, TextInput, TouchableOpacity, View } from "react-native";
 import styles from "@/src/styles/LoginStyle";
-import BackButton from "@/src/components/BackButton";
-import Logo from "@/src/components/Logo";
-import StyledText from "@/src/components/StyledText";
+import BackButton from "@/src/components/common/BackButton";
+import Logo from "@/src/components/common/Logo";
+import StyledText from "@/src/components/common/StyledText";
 import { useState } from "react";
 import { loginUser } from "@/src/services/LoginService";
 import { router, Link } from "expo-router";

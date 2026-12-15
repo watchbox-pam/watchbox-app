@@ -9,7 +9,7 @@ import styles from "@/src/styles/ForgotPasswordStyle";
 import { router } from "expo-router";
 import { useState } from "react";
 import { sendPasswordResetEmail } from "@/src/services/PasswordResetService";
-import BackButton from "@/src/components/BackButton";
+import BackButton from "@/src/components/common/BackButton";
 import Toast from "react-native-toast-message";
 
 export default function ForgotPasswordScreen() {

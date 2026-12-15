@@ -10,20 +10,19 @@ import {
 	RefreshControl,
 	Keyboard
 } from "react-native";
-import { useState, useEffect, useCallback, useRef, use } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import Toast from "react-native-toast-message";
 import { searchService } from "@/src/services/SearchService";
 import { providerService } from "@/src/services/ProviderService";
 import styles from "@/src/styles/SearchStyle";
-import StyledText from "../components/StyledText";
-import Header from "../components/Header";
-import CadrePublicitaire from "../components/CadrePublicitaire";
+import StyledText from "../components/common/StyledText";
+import Header from "../components/common/Header";
 import Movie from "@/src/models/Movie";
 import Person from "@/src/models/Person";
 import Series from "@/src/models/Serie";
 import Provider from "@/src/models/Provider";
 import useFiltersStore from "@/src/zustand/filtersStore";
-import { ErrorMessage } from "../components/ErrorMessage";
+import { ErrorMessage } from "../components/common/ErrorMessage";
 import Entypo from "@expo/vector-icons/Entypo";
 import MovieSearchResult from "@/src/components/search/MovieSearchResult";
 import PersonSearchResult from "@/src/components/search/PersonSearchResult";
@@ -34,8 +33,9 @@ import {
 	endScreenTracking,
 	startScreenTracking,
 	trackSearchPerformed
-} from "../services/analytics";
-import WatchboxLoader from "@/src/components/WatchboxLoader";
+} from "../services/AnalyticsService";
+import WatchboxLoader from "@/src/components/common/WatchboxLoader";
+import CadrePublicitaire from "../components/common/CadrePublicitaire";
 
 type SearchSuggestion = Movie | Series | Person;
 

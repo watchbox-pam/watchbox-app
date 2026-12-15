@@ -9,7 +9,7 @@ import styles from "@/src/styles/UserVerificationStyle";
 import { router } from "expo-router";
 import { useState } from "react";
 import { sendUserVerificationCode } from "@/src/services/UserVerificationService";
-import BackButton from "@/src/components/BackButton";
+import BackButton from "@/src/components/common/BackButton";
 import Toast from "react-native-toast-message";
 import { consumeFirstLoginImportPrompt } from "@/src/services/SignupService";
 import useSessionStore from "@/src/zustand/sessionStore";

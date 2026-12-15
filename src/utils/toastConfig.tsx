@@ -1,5 +1,5 @@
 // App.jsx
-import Toast, {
+import {
 	BaseToast,
 	ErrorToast,
 	ToastConfigParams

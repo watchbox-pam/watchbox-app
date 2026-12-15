@@ -3,9 +3,9 @@ import { testFirebaseAnalytics } from "@/src/services/firebase-test";
 import {
 	startScreenTracking,
 	endScreenTracking
-} from "@/src/services/analytics";
-import CarouselPoster from "../components/CarouselPoster";
-import CarouselBigPoster from "../components/CarouselBigPoster";
+} from "@/src/services/AnalyticsService";
+import CarouselPoster from "../components/carousel/CarouselPoster";
+import CarouselBigPoster from "../components/carousel/CarouselBigPoster";
 import {
 	View,
 	ScrollView,
@@ -13,7 +13,7 @@ import {
 	Text,
 	TouchableOpacity
 } from "react-native";
-import StyledText from "@/src/components/StyledText";
+import StyledText from "@/src/components/common/StyledText";
 import styles from "@/src/styles/HomeStyle";
 import {
 	fetchPopular,
@@ -26,12 +26,14 @@ import {
 	RecommendedMovie
 } from "@/src/services/RecommendationService";
 import { buildHomeSections } from "@/src/utils/homeSections";
-import { ErrorMessage } from "../components/ErrorMessage";
+import { ErrorMessage } from "../components/common/ErrorMessage";
 import IconCalendar from "@/src/components/icons/IconCalendar";
-import MediaTypeSwitch, { MediaType } from "../components/MediaTypeSwitch";
-import Quizz from "../components/QuizzButton";
+import MediaTypeSwitch, {
+	MediaType
+} from "../components/common/MediaTypeSwitch";
+import Quizz from "../components/quiz/QuizzButton";
 import { BackgroundLine } from "../assets/background/BackgroundLine";
-import WatchboxLoader from "@/src/components/WatchboxLoader";
+import WatchboxLoader from "@/src/components/common/WatchboxLoader";
 
 type PopularWindow = "day" | "week";
 

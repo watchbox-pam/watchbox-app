@@ -1,4 +1,4 @@
-import { trackEvent } from "@/src/services/analytics";
+import { trackEvent } from "@/src/services/AnalyticsService";
 
 export async function testFirebaseAnalytics() {
 	try {

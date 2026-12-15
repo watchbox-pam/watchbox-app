@@ -1,11 +1,5 @@
 import { useLocalSearchParams } from "expo-router";
-import React, {
-	useCallback,
-	useEffect,
-	useMemo,
-	useRef,
-	useState
-} from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
 	Animated,
 	Image,
@@ -20,26 +14,25 @@ import {
 	startScreenTracking,
 	endScreenTracking,
 	trackMovieOpened
-} from "@/src/services/analytics";
+} from "@/src/services/AnalyticsService";
 
-import BackButton from "@/src/components/BackButton";
+import BackButton from "@/src/components/common/BackButton";
 import { usePlaylistActions } from "@/src/hooks/usePlaylistActions";
-import Tag from "@/src/components/Tag";
-import StyledText from "@/src/components/StyledText";
-import TagList from "@/src/components/TagList";
-import CarouselProviders from "@/src/components/CarouselProviders";
-import CarouselCasting from "@/src/components/CarouselCasting";
+import Tag from "@/src/components/common/Tag";
+import StyledText from "@/src/components/common/StyledText";
+import TagList from "@/src/components/common/TagList";
+import CarouselProviders from "@/src/components/carousel/CarouselProviders";
+import CarouselCasting from "@/src/components/carousel/CarouselCasting";
 
 import styles from "@/src/styles/MovieDetailStyle";
-import MovieComments from "@/src/components/MovieComments";
-import MovieRating from "@/src/components/MovieRating";
+import MovieComments from "@/src/components/comments/MovieComments";
+import MovieRating from "@/src/components/rating/MovieRating";
 import { fetchMovieDetails } from "@/src/services/MovieDetailService";
 import useSessionStore from "../zustand/sessionStore";
-import DropDownPlaylist from "../components/DropDownPlaylist";
-import { ErrorMessage } from "../components/ErrorMessage";
-import BtnRow from "../components/BtnRow";
-import PlaylistPickerModal from "../components/PlaylistPickerModal";
-import WatchboxLoader from "@/src/components/WatchboxLoader";
+import { ErrorMessage } from "../components/common/ErrorMessage";
+import BtnRow from "../components/common/BtnRow";
+import PlaylistPickerModal from "../components/playlist/PlaylistPickerModal";
+import WatchboxLoader from "@/src/components/common/WatchboxLoader";
 
 export default function MovieScreen() {
 	const [loading, setLoading] = useState(true);
