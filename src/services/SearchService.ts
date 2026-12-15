@@ -63,6 +63,35 @@ export const searchService = {
 	},
 
 	/**
+	 * Search only TV series
+	 * @param searchTerm The term to search for
+	 * @param providers Optional list of provider IDs to filter by
+	 * @returns Series search results
+	 */
+	searchSeries: async (searchTerm: string, providers?: number[]) => {
+		try {
+			const validSearchTerm = searchTerm.trim();
+			let url = `/search/tv/${validSearchTerm}`;
+
+			// Add provider query params if they exist
+			if (providers && providers.length > 0) {
+				const providerParams = providers
+					.map((id) => `providers=${id}`)
+					.join("&");
+				url += `?${providerParams}`;
+			}
+
+			const response = await ApiHelper.get(url);
+			return response;
+		} catch (error) {
+			return {
+				success: false,
+				data: []
+			};
+		}
+	},
+
+	/**
 	 * Search only actors/people
 	 * @param searchTerm The term to search for
 	 * @returns Actors search results
@@ -73,6 +102,27 @@ export const searchService = {
 			const response = await ApiHelper.get(
 				`/search/person/${validSearchTerm}`
 			);
+			return response;
+		} catch (error) {
+			return {
+				success: false,
+				data: []
+			};
+		}
+	},
+
+	/**
+	 * Search only users
+	 * @param searchTerm The term to search for
+	 * @returns Users search results
+	 */
+	searchUsers: async (searchTerm: string) => {
+		try {
+			const validSearchTerm = searchTerm.trim();
+			const response = await ApiHelper.get(
+				`/search/users/${validSearchTerm}`
+			);
+			console.log(response);
 			return response;
 		} catch (error) {
 			return {

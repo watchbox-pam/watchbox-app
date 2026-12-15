@@ -1,36 +1,44 @@
-import BackButton from "../components/BackButton";
+import BackButton from "../components/common/BackButton";
 import { useLocalSearchParams, router } from "expo-router";
-import React, { useCallback, useEffect, useState } from "react";
+import { useFocusEffect } from "@react-navigation/native";
+import { useCallback, useEffect, useState } from "react";
 import {
 	View,
 	Image,
 	Text,
 	FlatList,
 	TouchableOpacity,
-	RefreshControl,
-	ScrollView
+	RefreshControl
 } from "react-native";
-import StyledText from "../components/StyledText";
 import {
 	deleteMediaFromPlaylist,
 	getMediaInPlaylist,
 	getPlaylistById
 } from "../services/PlaylistService";
 import { MaterialIcons } from "@expo/vector-icons";
-import DropDownModifyPlaylist from "../components/DropDownModifyPlaylist";
-import { ActivityIndicator } from "react-native-paper";
+import DropDownModifyPlaylist from "../components/playlist/DropDownModifyPlaylist";
 import styles from "@/src/styles/WatchListScreenStyle";
-import { ErrorMessage } from "../components/ErrorMessage";
+import { ErrorMessage } from "../components/common/ErrorMessage";
+import useSessionStore from "@/src/zustand/sessionStore";
+import {
+	endScreenTracking,
+	startScreenTracking
+} from "../services/AnalyticsService";
+import WatchboxLoader from "@/src/components/common/WatchboxLoader";
 
 type MovieItem = {
 	id: number;
 	image: string | null;
 	title: string | null;
 	release_date: string | null;
+	// The history also holds series, added when an episode is watched
+	media_type: "movie" | "tv";
 };
 
 export default function Index() {
-	const { id }: { id: string } = useLocalSearchParams();
+	// "type" comes from the profile, which shows the history movies and series apart
+	const { id, type }: { id: string; type?: "movie" | "tv" } =
+		useLocalSearchParams();
 	const stringifiedId = id ? String(id) : "";
 
 	const [movieList, setMovieList] = useState<MovieItem[]>([]);
@@ -39,57 +47,84 @@ export default function Index() {
 	const [loading, setLoading] = useState(true);
 	const [refreshing, setRefreshing] = useState(false);
 	const [error, setError] = useState(false);
+	const [isCurrentUser, setIsCurrentUser] = useState<boolean>(false);
 
-	const restrictedNames = ["Watchlist", "Historique", "Favoris"];
+	const restrictedNames = ["A Regarder", "Historique", "Favoris"];
 	const shouldShowEditButton = !restrictedNames.includes(playlistTitle);
+	const currentUser = useSessionStore((state: any) => state.user);
 
 	const onRefresh = useCallback(() => {
 		setRefreshing(true);
 	}, []);
 
 	useEffect(() => {
-		if (error && !refreshing) return;
+		startScreenTracking("WatchList");
 
-		setLoading(true);
-
-		const fetchData = async () => {
-			try {
-				const [playlistResult, mediaResult] = await Promise.all([
-					getPlaylistById(stringifiedId),
-					getMediaInPlaylist(stringifiedId)
-				]);
-
-				if (playlistResult.success) {
-					setPlaylistTitle(playlistResult.data.title);
-				} else {
-					setError(true);
-					return;
-				}
-
-				if (mediaResult.success) {
-					setMovieList(mediaResult.data as MovieItem[]);
-				} else {
-					setError(true);
-				}
-			} catch {
-				setError(true);
-			} finally {
-				setLoading(false);
-				if (refreshing) setRefreshing(false);
-			}
+		return () => {
+			endScreenTracking();
 		};
+	}, []);
 
-		fetchData();
-	}, [stringifiedId, refreshing, error]);
+	const fetchData = useCallback(async () => {
+		if (error && !refreshing) return;
+		try {
+			const [playlistResult, mediaResult] = await Promise.all([
+				getPlaylistById(stringifiedId),
+				getMediaInPlaylist(stringifiedId)
+			]);
 
-	const handleDeleteMedia = async (movieId: number) => {
+			if (playlistResult.success) {
+				setPlaylistTitle(playlistResult.data.title);
+				if (playlistResult.data.user_id == currentUser.id) {
+					setIsCurrentUser(true);
+				}
+			} else {
+				setError(true);
+				return;
+			}
+
+			if (mediaResult.success) {
+				const medias = mediaResult.data as MovieItem[];
+				setMovieList(
+					type
+						? medias.filter(
+								(m) => (m.media_type ?? "movie") === type
+							)
+						: medias
+				);
+			} else {
+				setError(true);
+			}
+		} catch {
+			setError(true);
+		} finally {
+			setLoading(false);
+			if (refreshing) setRefreshing(false);
+		}
+	}, [stringifiedId, type, refreshing, error, currentUser]);
+
+	useFocusEffect(
+		useCallback(() => {
+			fetchData();
+		}, [fetchData])
+	);
+
+	const handleDeleteMedia = async (media: MovieItem) => {
 		try {
 			const result = await deleteMediaFromPlaylist(
 				stringifiedId,
-				movieId
+				media.id,
+				media.media_type
 			);
 			if (result.success) {
-				setMovieList((prev) => prev.filter((m) => m.id !== movieId));
+				// A movie and a series can share the same TMDB id
+				setMovieList((prev) =>
+					prev.filter(
+						(m) =>
+							m.id !== media.id ||
+							m.media_type !== media.media_type
+					)
+				);
 			}
 		} catch {
 			setError(true);
@@ -100,6 +135,56 @@ export default function Index() {
 		setError(false);
 		setTimeout(() => setRefreshing(true), 500);
 	};
+
+	const renderMovie = ({ item }: { item: MovieItem }) => (
+		<View style={styles.viewResult}>
+			<TouchableOpacity
+				onPress={() =>
+					router.push(
+						item.media_type === "tv"
+							? {
+									pathname: "/(app)/(tabs)/serie/[id]",
+									params: { id: item.id }
+								}
+							: `/(app)/(tabs)/movie/${item.id}`
+					)
+				}
+				style={styles.resultatInfo}
+				activeOpacity={0.7}>
+				{item.image != null ? (
+					<Image
+						source={{
+							uri: `https://image.tmdb.org/t/p/w500${item.image}`
+						}}
+						style={styles.image}
+						resizeMode="cover"
+					/>
+				) : (
+					<View style={styles.image} />
+				)}
+				<View style={styles.resultInfo}>
+					<Text style={styles.resultTitle} numberOfLines={3}>
+						{item.title}
+					</Text>
+					<Text style={styles.resultYear}>
+						{item.release_date?.toString().split("-")[0] ??
+							"Date inconnue"}
+					</Text>
+				</View>
+				{isCurrentUser && (
+					<TouchableOpacity
+						onPress={() => handleDeleteMedia(item)}
+						style={styles.deleteIconContainer}>
+						<MaterialIcons
+							name="delete"
+							size={20}
+							color="#e05a5a"
+						/>
+					</TouchableOpacity>
+				)}
+			</TouchableOpacity>
+		</View>
+	);
 
 	if (error) {
 		return (
@@ -113,30 +198,45 @@ export default function Index() {
 	if (loading) {
 		return (
 			<View style={styles.loading} testID="loading">
-				<ActivityIndicator size="large" color="#fff" />
+				<WatchboxLoader />
 			</View>
 		);
 	}
 
 	return (
-		<ScrollView
-			style={styles.container}
-			contentContainerStyle={styles.contentContainer}
-			overScrollMode="never"
-			refreshControl={
-				<RefreshControl
-					refreshing={refreshing}
-					onRefresh={onRefresh}
-					tintColor="#1E90FF"
-				/>
-			}>
-			{/* Header */}
+		<View style={styles.container}>
+			<FlatList
+				data={movieList}
+				keyExtractor={(item) => `${item.media_type}-${item.id}`}
+				renderItem={renderMovie}
+				contentContainerStyle={styles.contentContainer}
+				overScrollMode="never"
+				initialNumToRender={8}
+				maxToRenderPerBatch={10}
+				windowSize={7}
+				refreshControl={
+					<RefreshControl
+						refreshing={refreshing}
+						onRefresh={onRefresh}
+						tintColor="#1E90FF"
+					/>
+				}
+				ListEmptyComponent={
+					<Text style={styles.NoResult}>
+						Aucun film dans cette playlist
+					</Text>
+				}
+			/>
+
+			{/* Header en overlay absolu (hors FlatList) */}
 			<View style={styles.headers}>
 				<BackButton />
 				<Text style={styles.playlistName} numberOfLines={1}>
-					{playlistTitle}
+					{type
+						? `${playlistTitle} · ${type === "tv" ? "Séries" : "Films"}`
+						: playlistTitle}
 				</Text>
-				{shouldShowEditButton ? (
+				{shouldShowEditButton && isCurrentUser ? (
 					<DropDownModifyPlaylist
 						playlistId={stringifiedId}
 						initialTitle={playlistTitle}
@@ -150,54 +250,6 @@ export default function Index() {
 					<View style={{ width: 44 }} /> // spacer pour centrer le titre
 				)}
 			</View>
-
-			{movieList?.length > 0 ? (
-				movieList.map((movie) => (
-					<View key={movie.id} style={styles.viewResult}>
-						<TouchableOpacity
-							onPress={() =>
-								router.push(`/(app)/(tabs)/movie/${movie.id}`)
-							}
-							style={styles.resultatInfo}
-							activeOpacity={0.7}>
-							<Image
-								source={{
-									uri: movie.image
-										? `https://image.tmdb.org/t/p/w500${movie.image}`
-										: ""
-								}}
-								style={styles.image}
-								resizeMode="cover"
-							/>
-							<View style={styles.resultInfo}>
-								<Text
-									style={styles.resultTitle}
-									numberOfLines={3}>
-									{movie.title}
-								</Text>
-								<Text style={styles.resultYear}>
-									{movie.release_date
-										?.toString()
-										.split("-")[0] ?? "Date inconnue"}
-								</Text>
-							</View>
-							<TouchableOpacity
-								onPress={() => handleDeleteMedia(movie.id)}
-								style={styles.deleteIconContainer}>
-								<MaterialIcons
-									name="delete"
-									size={20}
-									color="#e05a5a"
-								/>
-							</TouchableOpacity>
-						</TouchableOpacity>
-					</View>
-				))
-			) : (
-				<Text style={styles.NoResult}>
-					Aucun film dans cette playlist
-				</Text>
-			)}
-		</ScrollView>
+		</View>
 	);
 }

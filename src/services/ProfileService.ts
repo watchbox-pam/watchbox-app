@@ -18,7 +18,7 @@ export async function getUserProfile(userId: string) {
 
 	try {
 		// Send GET request to retrieve the user's profile
-		const result = await ApiHelper.get(`/users/profile`);
+		const result = await ApiHelper.get(`/users/profile/${userId}`);
 
 		if (result.success) {
 			return {
@@ -110,6 +110,24 @@ export async function deleteAccount(): Promise<{
 			success: false,
 			message: error instanceof Error ? error.message : "Erreur inconnue"
 		};
+	}
+}
+
+export async function getUserRelations(userId: string) {
+	try {
+		const userRelationsResult = await ApiHelper.get(
+			`/users/${userId}/relations`
+		);
+		if (userRelationsResult.success) {
+			return { success: true, data: userRelationsResult.data };
+		} else {
+			return {
+				success: false,
+				data: "Echec de la récupéation des relations"
+			};
+		}
+	} catch (error) {
+		return { success: false, data: "error" };
 	}
 }
 

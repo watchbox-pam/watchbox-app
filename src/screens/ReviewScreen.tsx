@@ -1,14 +1,14 @@
 import { Switch, Text, TextInput, TouchableOpacity, View } from "react-native";
 import styles from "@/src/styles/ReviewStyle";
-import StyledText from "@/src/components/StyledText";
+import StyledText from "@/src/components/common/StyledText";
 import { useState } from "react";
 import useSessionStore from "@/src/zustand/sessionStore";
 import Review from "@/src/models/Review";
 import { router, useLocalSearchParams } from "expo-router";
 import { createReview } from "@/src/services/ReviewService";
-import BackButton from "@/src/components/BackButton";
+import BackButton from "@/src/components/common/BackButton";
 import Toast from "react-native-toast-message";
-import StarsRatings from "../components/StarsRatings";
+import StarsRatings from "../components/rating/StarsRatings";
 
 export default function ReviewScreen() {
 	// Get the media ID from the route params
@@ -27,7 +27,7 @@ export default function ReviewScreen() {
 		const review: Review = {
 			userId: currentUser.id,
 			mediaId: Array.isArray(id) ? id[0] : id,
-			rating: rating,
+			rating: rating! * 2,
 			comment: comment,
 			isSpoiler: isSpoiler
 		};

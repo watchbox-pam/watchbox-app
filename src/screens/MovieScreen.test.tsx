@@ -37,11 +37,11 @@ jest.mock("expo-font", () => ({
 	loadAsync: jest.fn()
 }));
 
-jest.mock("@/src/components/StyledText", () => {
+jest.mock("@/src/components/common/StyledText", () => {
 	return ({ children }: any) => children;
 });
 
-jest.mock("@/src/components/TagList", () => {
+jest.mock("@/src/components/common/TagList", () => {
 	const { View, Text } = require("react-native");
 
 	// mock les composants de TagList
@@ -62,7 +62,8 @@ jest.mock("@/src/components/TagList", () => {
 	};
 });
 
-jest.mock("@/src/screens/CommentaryScreen", () => "CommentaryScreen");
+jest.mock("@/src/components/comments/MovieComments", () => "MovieComments");
+jest.mock("@/src/components/rating/MovieRating", () => "MovieRating");
 
 beforeEach(() => {
 	jest.clearAllMocks();

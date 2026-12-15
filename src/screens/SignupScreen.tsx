@@ -1,8 +1,8 @@
 import { Text, TextInput, TouchableOpacity, View } from "react-native";
-import BackButton from "@/src/components/BackButton";
-import Logo from "@/src/components/Logo";
+import BackButton from "@/src/components/common/BackButton";
+import Logo from "@/src/components/common/Logo";
 import styles from "@/src/styles/SignupStyle";
-import StyledText from "@/src/components/StyledText";
+import StyledText from "@/src/components/common/StyledText";
 import { useState } from "react";
 import { registerUser } from "@/src/services/SignupService";
 import RNDateTimePicker, {
@@ -80,6 +80,7 @@ export default function SignupScreen() {
 				placeholder="Adresse mail"
 				placeholderTextColor="#fff"
 				onChangeText={setEmail}
+				autoCapitalize="none"
 			/>
 			<TextInput
 				style={styles.input}
@@ -111,11 +112,10 @@ export default function SignupScreen() {
 					maximumDate={new Date(Date.now())}
 				/>
 			)}
-			<View style={styles.btnSignUp}>
-				<TouchableOpacity style={styles.button} onPress={signupUser}>
-					<Text style={styles.buttonText}>Créez votre compte</Text>
-				</TouchableOpacity>
-			</View>
+
+			<TouchableOpacity style={styles.button} onPress={signupUser}>
+				<Text style={styles.buttonText}>Créez votre compte</Text>
+			</TouchableOpacity>
 
 			<View style={styles.linkContainer}>
 				<Text style={styles.linkText}>

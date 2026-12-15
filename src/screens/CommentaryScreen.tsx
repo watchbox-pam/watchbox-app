@@ -1,10 +1,11 @@
-import { useEffect, useState } from "react";
+import { useCallback, useState } from "react";
 import { View, Text } from "react-native";
-import CommentSection from "../components/CommentSection";
+import { useFocusEffect } from "@react-navigation/native";
+import CommentSection from "../components/comments/CommentSection";
 import styles from "@/src/styles/CommentaryStyle";
 import { Link } from "expo-router";
 import { getReviewsByMedia } from "@/src/services/ReviewService";
-import StyledText from "../components/StyledText";
+import StyledText from "../components/common/StyledText";
 
 const CommentaryScreen = ({ mediaId }: { mediaId: string }) => {
 	// Controls whether to show only user's comments or all comments
@@ -30,10 +31,12 @@ const CommentaryScreen = ({ mediaId }: { mediaId: string }) => {
 		}
 	};
 
-	useEffect(() => {
-		fetchReviews();
-		// eslint-disable-next-line react-hooks/exhaustive-deps
-	}, []);
+	useFocusEffect(
+		useCallback(() => {
+			fetchReviews();
+			// eslint-disable-next-line react-hooks/exhaustive-deps
+		}, [mediaId])
+	);
 
 	return (
 		<View style={styles.container}>

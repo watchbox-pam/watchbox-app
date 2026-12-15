@@ -1,23 +1,38 @@
 import { useLocalSearchParams } from "expo-router";
-import React, { useCallback, useEffect, useState } from "react";
-import { Image, ScrollView, View, RefreshControl } from "react-native";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+	Animated,
+	Image,
+	ScrollView,
+	View,
+	RefreshControl
+} from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import YoutubePlayer from "react-native-youtube-iframe";
-import { Provider, ActivityIndicator } from "react-native-paper";
+import { Provider } from "react-native-paper";
+import {
+	startScreenTracking,
+	endScreenTracking,
+	trackMovieOpened
+} from "@/src/services/AnalyticsService";
 
-import BackButton from "@/src/components/BackButton";
-import Tag from "@/src/components/Tag";
-import StyledText from "@/src/components/StyledText";
-import TagList from "@/src/components/TagList";
-import CarouselProviders from "@/src/components/CarouselProviders";
-import CarouselCasting from "@/src/components/CarouselCasting";
+import BackButton from "@/src/components/common/BackButton";
+import { usePlaylistActions } from "@/src/hooks/usePlaylistActions";
+import Tag from "@/src/components/common/Tag";
+import StyledText from "@/src/components/common/StyledText";
+import TagList from "@/src/components/common/TagList";
+import CarouselProviders from "@/src/components/carousel/CarouselProviders";
+import CarouselCasting from "@/src/components/carousel/CarouselCasting";
 
 import styles from "@/src/styles/MovieDetailStyle";
-import CommentaryScreen from "@/src/screens/CommentaryScreen";
+import MovieComments from "@/src/components/comments/MovieComments";
+import MovieRating from "@/src/components/rating/MovieRating";
 import { fetchMovieDetails } from "@/src/services/MovieDetailService";
 import useSessionStore from "../zustand/sessionStore";
-import DropDownPlaylist from "../components/DropDownPlaylist";
-import { ErrorMessage } from "../components/ErrorMessage";
+import { ErrorMessage } from "../components/common/ErrorMessage";
+import BtnRow from "../components/common/BtnRow";
+import PlaylistPickerModal from "../components/playlist/PlaylistPickerModal";
+import WatchboxLoader from "@/src/components/common/WatchboxLoader";
 
 export default function MovieScreen() {
 	const [loading, setLoading] = useState(true);
@@ -25,6 +40,14 @@ export default function MovieScreen() {
 	const { id }: { id: string } = useLocalSearchParams();
 
 	const [media, setMedia] = useState<undefined | MovieProps>();
+	const movieId = Array.isArray(id) ? id[0] : id;
+	const reviewTarget = useMemo(
+		() => ({ kind: "movie" as const, id: parseInt(movieId) }),
+		[movieId]
+	);
+
+	// Position de scroll, utilisée par MovieComments pour afficher/masquer sa barre de saisie
+	const scrollY = useRef(new Animated.Value(0)).current;
 
 	const currentUser = useSessionStore((state: any) => state.user);
 
@@ -38,6 +61,14 @@ export default function MovieScreen() {
 		setRefreshing(true);
 	}, []);
 
+	useEffect(() => {
+		startScreenTracking("MovieDetail");
+
+		return () => {
+			endScreenTracking();
+		};
+	}, []);
+
 	const fetchData = async () => {
 		try {
 			setLoading(true);
@@ -45,6 +76,10 @@ export default function MovieScreen() {
 			const response = await fetchMovieDetails(+id);
 			if (response.success && response.data) {
 				setMedia(response.data);
+				await trackMovieOpened(
+					response.data.id ?? id,
+					response.data.title
+				);
 			} else {
 				setError(true);
 			}
@@ -55,6 +90,8 @@ export default function MovieScreen() {
 			setLoading(false);
 		}
 	};
+
+	const playlistActions = usePlaylistActions(Number(id));
 
 	useEffect(() => {
 		const userId = currentUser && currentUser.id;
@@ -84,7 +121,7 @@ export default function MovieScreen() {
 	if (loading) {
 		return (
 			<View style={styles.loading} testID="loading">
-				<ActivityIndicator size="large" color="#fff" />
+				<WatchboxLoader />
 			</View>
 		);
 	}
@@ -95,6 +132,11 @@ export default function MovieScreen() {
 				style={styles.container}
 				contentContainerStyle={styles.contentContainer}
 				overScrollMode="never"
+				scrollEventThrottle={16}
+				onScroll={Animated.event(
+					[{ nativeEvent: { contentOffset: { y: scrollY } } }],
+					{ useNativeDriver: false }
+				)}
 				refreshControl={
 					<RefreshControl
 						refreshing={refreshing}
@@ -103,7 +145,6 @@ export default function MovieScreen() {
 				}>
 				<View style={styles.headers}>
 					<BackButton />
-					<DropDownPlaylist movieId={Number(id)} />
 				</View>
 
 				<View style={styles.imageBannerContainer}>
@@ -188,13 +229,50 @@ export default function MovieScreen() {
 					</View>
 				)}
 
-				<View testID="movie-overview">
+				<View testID="movie-overview" style={{ marginBottom: 20 }}>
 					<StyledText style={styles.description} ellipsizeMode="tail">
 						{media?.overview
 							? media.overview
 							: "Aucune description disponible pour ce film."}
 					</StyledText>
 				</View>
+
+				{/* Bouton */}
+
+				<BtnRow
+					items={[
+						{
+							label: "Aimé",
+							icon: "heart-outline",
+							iconActive: "heart",
+							toggle: true,
+							onPress: () => {
+								/* logique like */
+							}
+						},
+						{
+							label: "Pas pour moi",
+							icon: "ban-outline",
+							iconActive: "ban",
+							toggle: true,
+							onPress: () => {
+								/* logique dislike */
+							}
+						},
+						{
+							label: "Ajouter à",
+							icon: "add",
+							onPress: playlistActions.openModal
+						},
+						{
+							label: "Partager",
+							icon: "share-social",
+							onPress: playlistActions.onShare
+						}
+					]}
+				/>
+
+				<MovieRating target={reviewTarget} />
 
 				{media?.video_key ? (
 					<View style={styles.videoContainer} testID="movie-video">
@@ -236,13 +314,17 @@ export default function MovieScreen() {
 						)}
 					</View>
 				</View>
-				<CommentaryScreen mediaId={Array.isArray(id) ? id[0] : id} />
+				<MovieComments target={reviewTarget} scrollY={scrollY} />
 			</ScrollView>
+
+			{/* Modal sélection playlist (déclenché par BtnRow "Ajouter à") */}
+			<PlaylistPickerModal actions={playlistActions} />
 		</Provider>
 	);
 }
 
 export type MovieProps = {
+	id?: number;
 	backdrop_path: string;
 	poster_path: string;
 	title: string;

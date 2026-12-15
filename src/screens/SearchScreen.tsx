@@ -11,31 +11,52 @@ import {
 	Keyboard
 } from "react-native";
 import { useState, useEffect, useCallback, useRef } from "react";
+import Toast from "react-native-toast-message";
 import { searchService } from "@/src/services/SearchService";
 import { providerService } from "@/src/services/ProviderService";
 import styles from "@/src/styles/SearchStyle";
-import { router } from "expo-router";
-import StyledText from "../components/StyledText";
-import Header from "../components/Header";
-import CadrePublicitaire from "../components/CadrePublicitaire";
+import StyledText from "../components/common/StyledText";
+import Header from "../components/common/Header";
 import Movie from "@/src/models/Movie";
 import Person from "@/src/models/Person";
+import Series from "@/src/models/Serie";
 import Provider from "@/src/models/Provider";
 import useFiltersStore from "@/src/zustand/filtersStore";
-import { ErrorMessage } from "../components/ErrorMessage";
-import FallbackImage from "../components/FallbackImage";
+import { ErrorMessage } from "../components/common/ErrorMessage";
 import Entypo from "@expo/vector-icons/Entypo";
+import MovieSearchResult from "@/src/components/search/MovieSearchResult";
+import PersonSearchResult from "@/src/components/search/PersonSearchResult";
+import SerieSearchResult from "@/src/components/search/SerieSearchResult";
+import UserSearchResultModel from "@/src/models/UserSearchResultModel";
+import UserSearchResult from "@/src/components/search/UserSearchResult";
+import {
+	endScreenTracking,
+	startScreenTracking,
+	trackSearchPerformed
+} from "../services/AnalyticsService";
+import WatchboxLoader from "@/src/components/common/WatchboxLoader";
+import CadrePublicitaire from "../components/common/CadrePublicitaire";
+
+type SearchSuggestion = Movie | Series | Person;
+
+// Films use "title", series and people use "name"
+const suggestionLabel = (item: SearchSuggestion) =>
+	item.media_type === "movie"
+		? (item as Movie).title
+		: (item as Series | Person).name;
 
 export default function SearchScreen() {
 	// State variables for search input, loading state, results and filter
 	const [searchTerm, setSearchTerm] = useState<string>("");
 	const [isLoading, setIsLoading] = useState<boolean>(false);
 	const [movies, setMovies] = useState<Movie[]>([]);
+	const [series, setSeries] = useState<Series[]>([]);
 	const [actors, setActors] = useState<Person[]>([]);
+	const [users, setUsers] = useState<UserSearchResultModel[]>([]);
 	const [selectedFilter, setSelectedFilter] = useState("all");
 	const [error, setError] = useState(false);
 	const [searchError, setSearchError] = useState(false);
-	const [suggestions, setSuggestions] = useState<(Movie | Person)[]>([]);
+	const [suggestions, setSuggestions] = useState<SearchSuggestion[]>([]);
 	const [showSuggestions, setShowSuggestions] = useState(false);
 	const [isLoadingSuggestions, setIsLoadingSuggestions] = useState(false);
 
@@ -51,11 +72,29 @@ export default function SearchScreen() {
 		clearProviders
 	} = useFiltersStore();
 
+	const showSaveError = (saved: boolean) => {
+		if (!saved) {
+			Toast.show({
+				type: "error",
+				text1: "Erreur",
+				text2: "Impossible d'enregistrer vos plateformes"
+			});
+		}
+	};
+
 	const hasInteracted = useRef(false);
 
 	const [refreshing, setRefreshing] = useState(false);
 	const onRefresh = useCallback(() => {
 		setRefreshing(true);
+	}, []);
+
+	useEffect(() => {
+		startScreenTracking("Search");
+
+		return () => {
+			endScreenTracking();
+		};
 	}, []);
 
 	useEffect(() => {
@@ -78,7 +117,9 @@ export default function SearchScreen() {
 	const filters = [
 		{ key: "all", label: "Tous" },
 		{ key: "films", label: "Films" },
-		{ key: "actors", label: "Personnes" }
+		{ key: "series", label: "Séries" },
+		{ key: "actors", label: "Personnes" },
+		{ key: "users", label: "Utilisateurs" }
 	];
 
 	// Load providers and selected providers when component mounts
@@ -132,11 +173,8 @@ export default function SearchScreen() {
 		}
 	};
 
-	const handleSuggestionSelect = (item: Movie | Person) => {
-		const title =
-			item.media_type === "movie"
-				? (item as Movie).title
-				: (item as Person).name;
+	const handleSuggestionSelect = (item: SearchSuggestion) => {
+		const title = suggestionLabel(item);
 		hasInteracted.current = false;
 		setShowSuggestions(false);
 		setSearchTerm(title);
@@ -148,10 +186,14 @@ export default function SearchScreen() {
 	const search = async (termOverride?: string) => {
 		const term = termOverride ?? searchTerm;
 		hasInteracted.current = false;
+
 		if (term.trim()) {
+			await trackSearchPerformed(term, selectedFilter);
+
 			setShowSuggestions(false);
 			Keyboard.dismiss();
 			setIsLoading(true);
+
 			try {
 				switch (selectedFilter) {
 					case "films":
@@ -163,7 +205,24 @@ export default function SearchScreen() {
 						);
 						if (movieResults.success) {
 							setMovies(movieResults.data);
+							setSeries([]);
 							setActors([]); // Clear actors when filtering movies
+							setUsers([]);
+						}
+						break;
+
+					case "series":
+						const seriesResults = await searchService.searchSeries(
+							term,
+							selectedProviders.length > 0
+								? selectedProviders
+								: undefined
+						);
+						if (seriesResults.success) {
+							setSeries(seriesResults.data);
+							setMovies([]);
+							setActors([]);
+							setUsers([]);
 						}
 						break;
 
@@ -177,6 +236,19 @@ export default function SearchScreen() {
 							);
 							setActors(sortedActors);
 							setMovies([]);
+							setSeries([]);
+							setUsers([]);
+						}
+						break;
+
+					case "users":
+						const userResults =
+							await searchService.searchUsers(term);
+						if (userResults.success) {
+							setUsers(userResults.data);
+							setMovies([]);
+							setSeries([]);
+							setActors([]);
 						}
 						break;
 
@@ -190,7 +262,9 @@ export default function SearchScreen() {
 						);
 						if (allResults.success) {
 							setMovies(allResults.data.movies || []);
+							setSeries(allResults.data.tv || []);
 							setActors(allResults.data.people || []);
+							setUsers(allResults.data.users || []);
 						}
 						break;
 				}
@@ -218,97 +292,8 @@ export default function SearchScreen() {
 		//eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [selectedFilter]);
 
-	// Render single movie item
-	const renderMovieItem = (item: Movie) => (
-		<View key={item.id} style={styles.viewResult}>
-			<TouchableOpacity
-				onPress={() => router.push(`/(app)/(tabs)/movie/${item.id}`)}
-				style={styles.resultatInfo}>
-				<FallbackImage
-					uri={
-						item.poster_path
-							? `https://image.tmdb.org/t/p/w500${item.poster_path}`
-							: null
-					}
-					style={styles.image}
-					fallbackStyle={{
-						borderWidth: 1,
-						borderColor: "#AC2821",
-						borderRadius: 10,
-						aspectRatio: 2 / 3
-					}}
-				/>
-				<View style={styles.resultInfo}>
-					<Text style={styles.resultTitle} numberOfLines={2}>
-						{item.title}
-					</Text>
-					<Text style={styles.resultDetails}>
-						{item.original_title
-							? `${item.original_title}`
-							: "Titre original inconnue"}
-					</Text>
-					<Text style={styles.resultDetails}>
-						{item.release_date
-							? new Date(item.release_date).getFullYear()
-							: "N/A"}
-					</Text>
-				</View>
-			</TouchableOpacity>
-		</View>
-	);
-
-	// Render single actor item
-	// const renderActorItem = (item: Person) => (
-	// 	<View key={item.id} style={styles.viewResult}>
-	// 		<TouchableOpacity
-	// 			onPress={() => router.push(`/(app)/(tabs)/person/${item.id}`)}
-	// 			style={styles.resultatInfo}>
-	// 			<Image
-	// 				source={{
-	// 					uri: item.profile_path
-	// 						? `https://image.tmdb.org/t/p/w500${item.profile_path}`
-	// 						: "https://via.placeholder.com/500x750?text=No+Image"
-	// 				}}
-	// 				style={styles.image}
-	// 				resizeMode="cover"
-	// 			/>
-	// 			<View style={styles.resultInfo}>
-	// 				<Text style={styles.resultTitle} numberOfLines={2}>
-	// 					{item.name}
-	// 				</Text>
-	// 				<Text style={styles.resultDetails}>
-	// 					{item.known_for_department || "Actor/Actress"}
-	// 				</Text>
-	// 			</View>
-	// 		</TouchableOpacity>
-	// 	</View>
-	// );
-
-	const renderActorItem = (item: Person) => (
-		<TouchableOpacity
-			key={item.id}
-			onPress={() => router.push(`/(app)/(tabs)/person/${item.id}`)}
-			style={styles.actorCard}>
-			<FallbackImage
-				uri={
-					item.profile_path
-						? `https://image.tmdb.org/t/p/w500${item.profile_path}`
-						: null
-				}
-				style={styles.actorImage}
-				resizeMode="cover"
-			/>
-			<Text style={styles.actorName} numberOfLines={2}>
-				{item.name}
-			</Text>
-			<Text style={styles.actorDepartment} numberOfLines={1}>
-				{item.known_for_department || "Actor/Actress"}
-			</Text>
-		</TouchableOpacity>
-	);
-	const renderSuggestionItem = (item: Movie | Person) => {
-		const isMovie = item.media_type === "movie";
-		const title = isMovie ? (item as Movie).title : (item as Person).name;
+	const renderSuggestionItem = (item: SearchSuggestion) => {
+		const title = suggestionLabel(item);
 		const uniqueKey = `${item.media_type}-${item.id}`;
 
 		return (
@@ -369,7 +354,9 @@ export default function SearchScreen() {
 								setShowSuggestions(false);
 								hasInteracted.current = false;
 								setMovies([]);
+								setSeries([]);
 								setActors([]);
+								setUsers([]);
 							}}>
 							<Entypo name="cross" size={20} color="black" />
 						</TouchableOpacity>
@@ -449,7 +436,10 @@ export default function SearchScreen() {
 						<Text style={styles.providerFilterTitle}>
 							Plateformes
 						</Text>
-						<TouchableOpacity onPress={clearProviders}>
+						<TouchableOpacity
+							onPress={async () =>
+								showSaveError(await clearProviders())
+							}>
 							<Text style={styles.clearText}>Effacer tout</Text>
 						</TouchableOpacity>
 					</View>
@@ -466,7 +456,11 @@ export default function SearchScreen() {
 									selectedProviders.includes(provider.id) &&
 										styles.selectedProviderItem
 								]}
-								onPress={() => toggleProvider(provider.id)}>
+								onPress={async () =>
+									showSaveError(
+										await toggleProvider(provider.id)
+									)
+								}>
 								{provider.logo_path ? (
 									<Image
 										source={{
@@ -516,7 +510,7 @@ export default function SearchScreen() {
 				{/* Loading indicator */}
 				{isLoading && (
 					<View style={styles.loadingContainer}>
-						<ActivityIndicator size="large" color="#fff" />
+						<WatchboxLoader />
 					</View>
 				)}
 
@@ -533,7 +527,7 @@ export default function SearchScreen() {
 								)}
 								{movies.map((movie, index) => (
 									<View key={`movie-${movie.id}`}>
-										{renderMovieItem(movie)}
+										<MovieSearchResult movie={movie} />
 										{/* {((index + 1) % 11 === 5 ||
 											(index + 1) % 11 === 0) && (
 											<CadrePublicitaire
@@ -548,29 +542,21 @@ export default function SearchScreen() {
 							</View>
 						)}
 
-						{/* {actors.length > 0 && (
-							<View key={`actors-section`}> 
-								{selectedFilter !== "actors" && (
+						{series.length > 0 && (
+							<View>
+								{selectedFilter !== "series" && (
 									<StyledText style={styles.sectionTitle}>
-										Acteurs
+										Séries
 									</StyledText>
 								)}
-								{actors.map((actor, index) => (
-									<View key={`actor-${actor.id}`}>
-										{renderActorItem(actor)}
-										{((index + 1) % 11 === 5 ||
-											(index + 1) % 11 === 0) && (
-											<CadrePublicitaire
-												title="🎬 Streaming Premium"
-												description="Profitez de 30 jours gratuits sur toutes les plateformes"
-												imageUrl="https://via.placeholder.com/150"
-												link="https://example.com"
-											/>
-										)}
-									</View>
+								{series.map((serie) => (
+									<SerieSearchResult
+										key={`tv-${serie.id}`}
+										serie={serie}
+									/>
 								))}
 							</View>
-						)} */}
+						)}
 
 						{actors.length > 0 && (
 							<View key={`actors-section`}>
@@ -584,10 +570,28 @@ export default function SearchScreen() {
 										<View
 											key={`actor-${actor.id}`}
 											style={styles.actorGridItem}>
-											{renderActorItem(actor)}
+											<PersonSearchResult
+												person={actor}
+											/>
 										</View>
 									))}
 								</View>
+							</View>
+						)}
+
+						{users.length > 0 && (
+							<View>
+								{/* Show section title only if filter is not strictly movies */}
+								{selectedFilter !== "users" && (
+									<StyledText style={styles.sectionTitle}>
+										Utilisateurs
+									</StyledText>
+								)}
+								{users.map((user, index) => (
+									<View key={`user-${user.id}`}>
+										<UserSearchResult user={user} />
+									</View>
+								))}
 							</View>
 						)}
 
@@ -595,7 +599,9 @@ export default function SearchScreen() {
 						{!isLoading &&
 							searchTerm.trim() &&
 							movies.length === 0 &&
-							actors.length === 0 && (
+							series.length === 0 &&
+							actors.length === 0 &&
+							users.length === 0 && (
 								<StyledText style={styles.NoResult}>
 									Aucun résultat
 								</StyledText>

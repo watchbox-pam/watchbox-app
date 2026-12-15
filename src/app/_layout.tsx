@@ -8,16 +8,18 @@ import { useFocusEffect } from "@react-navigation/native";
 import * as NavigationBar from "expo-navigation-bar";
 import Toast from "react-native-toast-message";
 import { toastConfig } from "@/src/utils/toastConfig";
+import * as SplashScreen from "expo-splash-screen";
+import AppLauncher from "@/src/components/common/AppLauncher";
+
+// Le splash natif reste affiché jusqu’à ce que l’animation de lancement soit prête
+SplashScreen.preventAutoHideAsync().catch(() => {});
+SplashScreen.setOptions({ fade: true, duration: 200 });
 
 const STATUS_BAR_BG = "#0A1E38"; // barre du haut
 
 async function applyImmersiveAndroid() {
 	if (Platform.OS !== "android") return;
-
-	await NavigationBar.setBehaviorAsync("overlay-swipe");
-
 	await NavigationBar.setVisibilityAsync("hidden");
-
 	await NavigationBar.setButtonStyleAsync("light");
 }
 
@@ -57,6 +59,7 @@ export default function Root() {
 				</SafeAreaView>
 			</PaperProvider>
 			<Toast position={"top"} topOffset={75} config={toastConfig} />
+			<AppLauncher />
 		</SafeAreaProvider>
 	);
 }

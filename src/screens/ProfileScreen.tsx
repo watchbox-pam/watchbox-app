@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useFocusEffect } from "@react-navigation/native";
 import {
 	ScrollView,
@@ -13,14 +13,15 @@ import {
 	Animated
 } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
-import { ActivityIndicator } from "react-native-paper";
+import { Ionicons } from "@expo/vector-icons";
 import Toast from "react-native-toast-message";
 
 import styles from "../styles/ProfileScreenStyle";
-import CarouselWatchList from "../components/CarouselWatchList";
-import DropDownButton from "../components/DropDownButton";
-import { ErrorMessage } from "../components/ErrorMessage";
-import { getUserProfile } from "../services/ProfileService";
+import CarouselWatchList from "../components/carousel/CarouselWatchList";
+import { ErrorMessage } from "../components/common/ErrorMessage";
+import { getUserProfile, getUserRelations } from "../services/ProfileService";
+import { useRouter } from "expo-router";
+import BtnRow from "../components/common/BtnRow";
 import {
 	createPlaylist,
 	getMovieRuntime,
@@ -28,6 +29,13 @@ import {
 } from "@/src/services/PlaylistService";
 import useSessionStore from "../zustand/sessionStore";
 import Playlist from "../models/Playlist";
+import {
+	endScreenTracking,
+	startScreenTracking
+} from "../services/AnalyticsService";
+import { playlistSections } from "../utils/playlistSections";
+import FollowStats from "@/src/components/profile/FollowStats";
+import WatchboxLoader from "@/src/components/common/WatchboxLoader";
 
 // Adapté depuis l'ancien composant Stats
 function formatRuntime(totalMinutes: number): string {
@@ -68,19 +76,28 @@ export default function ProfileScreen() {
 	const [playlistTitle, setPlaylistTitle] = useState("");
 	const [isPrivate, setIsPrivate] = useState(false);
 	const [totalMovies, setTotalMovies] = useState(0);
-	//const [totalShows, setTotalShows] = useState(0);
+	const [totalShows, setTotalShows] = useState(0);
+	const [totalShowsRuntime, setTotalShowsRuntime] = useState(0);
 	const [totalRuntime, setTotalRuntime] = useState(0);
 	const [profileData, setProfileData] = useState<UserProfile | null>(null);
 	const [loading, setLoading] = useState(true);
 	const [error, setError] = useState(false);
 	const [userPlaylists, setUserPlaylists] = useState<Playlist[]>([]);
 	const [refreshing, setRefreshing] = useState(false);
-	const [editModalVisible, setEditModalVisible] = useState(false);
-	const [newUsername, setNewUsername] = useState("");
+	const [followersCount, setFollowersCount] = useState(0);
+	const [followingCount, setFollowingCount] = useState(0);
 	const playlistSlide = useSlideIn(modalVisible);
-	const editSlide = useSlideIn(editModalVisible);
+	const router = useRouter();
 
 	const currentUser = useSessionStore((state: any) => state.user);
+
+	useEffect(() => {
+		startScreenTracking("Profile");
+
+		return () => {
+			endScreenTracking();
+		};
+	}, []);
 
 	useEffect(() => {
 		setLoading(true);
@@ -105,7 +122,8 @@ export default function ProfileScreen() {
 			getMovieRuntime(hist.id).then((r) => {
 				if (r.success && r.data) {
 					setTotalMovies(r.data.movie_count);
-					//setTotalShows(r.data.show_count);
+					setTotalShows(r.data.show_count ?? 0);
+					setTotalShowsRuntime(r.data.show_runtime ?? 0);
 					setTotalRuntime(r.data.total_runtime);
 				}
 			});
@@ -113,6 +131,28 @@ export default function ProfileScreen() {
 	}, [currentUser]);
 
 	useFocusEffect(fetchStats);
+
+	// Compteurs abonnés / abonnements, rafraîchis à chaque retour sur l'écran
+	const fetchRelationsCount = useCallback(() => {
+		const userId = currentUser?.id;
+		if (!userId) return;
+		getUserRelations(userId).then((res) => {
+			if (!res.success) return;
+			setFollowersCount(res.data?.followers?.length ?? 0);
+			setFollowingCount(res.data?.following?.length ?? 0);
+		});
+	}, [currentUser]);
+
+	useFocusEffect(fetchRelationsCount);
+
+	const openRelations = (type: "followers" | "following") => {
+		const userId = currentUser?.id;
+		if (!userId) return;
+		router.push({
+			pathname: "/user/[id]/friends",
+			params: { id: String(userId), type }
+		});
+	};
 
 	const fetchData = async (userId: string) => {
 		try {
@@ -166,7 +206,7 @@ export default function ProfileScreen() {
 	if (loading)
 		return (
 			<View style={styles.loading}>
-				<ActivityIndicator size="large" color="#1E90FF" />
+				<WatchboxLoader />
 			</View>
 		);
 
@@ -206,22 +246,18 @@ export default function ProfileScreen() {
 							source={require("../assets/images/default-user.png")}
 							style={styles.avatar}
 						/>
-						<View style={styles.avatarActions}>
-							<TouchableOpacity
-								style={styles.btnEdit}
-								onPress={() => {
-									setNewUsername(profileData?.username ?? "");
-									setEditModalVisible(true);
-								}}>
-								<Text style={styles.btnEditText}>Modifier</Text>
-							</TouchableOpacity>
-							<DropDownButton />
-						</View>
 					</View>
 
-					<Text style={styles.username}>
-						{profileData?.username ?? "—"}
-					</Text>
+					<View style={styles.nameRow}>
+						<Text style={styles.username} numberOfLines={1}>
+							{profileData?.username ?? "—"}
+						</Text>
+						<FollowStats
+							followersCount={followersCount}
+							followingCount={followingCount}
+							onPress={openRelations}
+						/>
+					</View>
 					<Text style={styles.handle}>
 						@{profileData?.username?.toLowerCase() ?? "—"}
 					</Text>
@@ -235,32 +271,48 @@ export default function ProfileScreen() {
 
 				{/* Stats */}
 				<View style={styles.statsRow}>
-					{/* <TouchableOpacity style={styles.statItem}>
-						<Text style={styles.statNum}>{follower}142</Text>
-						<Text style={styles.statLabel}>Abonnés</Text>
-					</TouchableOpacity>
-					<TouchableOpacity style={styles.statItem}>
-						<Text style={styles.statNum}>{follow}89</Text>
-						<Text style={styles.statLabel}>Abonnements</Text>
-					</TouchableOpacity> */}
 					<View style={styles.statItem}>
 						<Text style={styles.statNum}>{totalMovies}</Text>
 						<Text style={styles.statLabel}>Films</Text>
 					</View>
-					{/* <View style={styles.statItem}>
+					<View style={styles.statItem}>
 						<Text style={styles.statNum}>{totalShows}</Text>
 						<Text style={styles.statLabel}>Séries</Text>
-					</View> */}
+					</View>
 					<View style={[styles.statItem, { borderRightWidth: 0 }]}>
 						<Text
 							style={styles.statNum}
 							numberOfLines={1}
 							adjustsFontSizeToFit>
-							{formatRuntime(totalRuntime)}
+							{formatRuntime(totalRuntime + totalShowsRuntime)}
 						</Text>
 						<Text style={styles.statLabel}>Visionnés</Text>
 					</View>
 				</View>
+
+				{/* Divider */}
+				<View style={styles.divider} />
+
+				{/* Bouton */}
+				<BtnRow
+					items={[
+						{
+							label: "Commentaires",
+							icon: "chatbubble",
+							route: "/commentary"
+						},
+						{
+							label: "Notifications",
+							icon: "notifications",
+							route: "/notifs"
+						},
+						{
+							label: "Paramètres",
+							icon: "settings",
+							route: "/param"
+						}
+					]}
+				/>
 
 				{/* Playlists */}
 				<View style={styles.section}>
@@ -275,12 +327,13 @@ export default function ProfileScreen() {
 						</TouchableOpacity>
 					</View>
 
+					{/* Same "Historique" playlist, shown in two parts: movies, then series */}
 					{historyPlaylist && (
 						<View>
 							<View style={styles.playlistCard}>
 								<View style={styles.playlistInfo}>
 									<Text style={styles.playlistName}>
-										Historique
+										Historique · Films
 									</Text>
 									<Text style={styles.playlistMeta}>
 										{totalMovies} film
@@ -288,14 +341,54 @@ export default function ProfileScreen() {
 										{formatRuntime(totalRuntime)}
 									</Text>
 								</View>
-								<View style={styles.badge}>
-									<Text style={styles.badgeText}>
-										Publique
-									</Text>
-								</View>
+								{historyPlaylist.is_private ? (
+									<View style={styles.badgePrivate}>
+										<Text style={styles.badgePrivateText}>
+											Privée
+										</Text>
+									</View>
+								) : (
+									<View style={styles.badge}>
+										<Text style={styles.badgeText}>
+											Publique
+										</Text>
+									</View>
+								)}
 							</View>
 							<CarouselWatchList
 								providers={historyPlaylist}
+								mediaType="movie"
+								showDivider={false}
+							/>
+
+							<View style={styles.playlistCard}>
+								<View style={styles.playlistInfo}>
+									<Text style={styles.playlistName}>
+										Historique · Séries
+									</Text>
+									<Text style={styles.playlistMeta}>
+										{totalShows} série
+										{totalShows !== 1 ? "s" : ""} ·{" "}
+										{formatRuntime(totalShowsRuntime)}
+									</Text>
+								</View>
+								{historyPlaylist.is_private ? (
+									<View style={styles.badgePrivate}>
+										<Text style={styles.badgePrivateText}>
+											Privée
+										</Text>
+									</View>
+								) : (
+									<View style={styles.badge}>
+										<Text style={styles.badgeText}>
+											Publique
+										</Text>
+									</View>
+								)}
+							</View>
+							<CarouselWatchList
+								providers={historyPlaylist}
+								mediaType="tv"
 								showDivider={false}
 							/>
 						</View>
@@ -303,41 +396,61 @@ export default function ProfileScreen() {
 
 					{/* Autres playlists */}
 					{otherPlaylists.length > 0 ? (
-						otherPlaylists.map((p, i) => (
-							<View key={p.id}>
-								<View style={styles.playlistCard}>
-									<View style={styles.playlistInfo}>
-										<Text style={styles.playlistName}>
-											{p.title}
-										</Text>
+						otherPlaylists.flatMap((p) =>
+							playlistSections(p.title).map((section) => (
+								<View
+									key={`${p.id}-${section.mediaType ?? "all"}`}>
+									<View style={styles.playlistCard}>
+										<View style={styles.playlistInfo}>
+											<Text style={styles.playlistName}>
+												{section.label
+													? `${p.title} · ${section.label}`
+													: p.title}
+											</Text>
+										</View>
+										{p.is_private ? (
+											<View style={styles.badgePrivate}>
+												<Text
+													style={
+														styles.badgePrivateText
+													}>
+													Privée
+												</Text>
+											</View>
+										) : (
+											<View style={styles.badge}>
+												<Text style={styles.badgeText}>
+													Publique
+												</Text>
+											</View>
+										)}
 									</View>
-									{p.is_private ? (
-										<View style={styles.badgePrivate}>
-											<Text
-												style={styles.badgePrivateText}>
-												Privée
-											</Text>
-										</View>
-									) : (
-										<View style={styles.badge}>
-											<Text style={styles.badgeText}>
-												Publique
-											</Text>
-										</View>
-									)}
+									<CarouselWatchList
+										providers={p}
+										mediaType={section.mediaType}
+										showDivider={false}
+									/>
 								</View>
-								<CarouselWatchList
-									providers={p}
-									showDivider={false}
-								/>
-							</View>
-						))
+							))
+						)
 					) : (
 						<Text style={styles.emptyPlaylists}>
 							Aucune playlist créée
 						</Text>
 					)}
 				</View>
+
+				{/* Déconnexion */}
+				<TouchableOpacity
+					style={styles.btnLogout}
+					onPress={useSessionStore.getState().signOut}>
+					<Ionicons
+						name="log-out-outline"
+						size={18}
+						color="#ff4444"
+					/>
+					<Text style={styles.btnLogoutText}>Se déconnecter</Text>
+				</TouchableOpacity>
 			</ScrollView>
 
 			{/* Modal bottom sheet */}
@@ -392,79 +505,6 @@ export default function ProfileScreen() {
 									onPress={handleSavePlaylist}>
 									<Text style={styles.btnConfirmText}>
 										Créer
-									</Text>
-								</Pressable>
-							</View>
-						</Pressable>
-					</Animated.View>
-				</Pressable>
-			</Modal>
-			<Modal
-				animationType="fade"
-				transparent
-				visible={editModalVisible}
-				onRequestClose={() => setEditModalVisible(false)}>
-				<Pressable
-					style={styles.modalOverlay}
-					onPress={() => setEditModalVisible(false)}>
-					<Animated.View
-						style={{ transform: [{ translateY: editSlide }] }}>
-						<Pressable
-							onPress={(e) => e.stopPropagation()}
-							style={styles.modalSheet}>
-							<View style={styles.modalHandle} />
-							<Text style={styles.modalTitle}>
-								Modifier le profil
-							</Text>
-
-							{/* Bannière */}
-							<Text style={styles.editSectionLabel}>
-								Bannière
-							</Text>
-							<Pressable style={styles.editMediaButton}>
-								<Text style={styles.editMediaText}>
-									Changer la bannière
-								</Text>
-								<Text style={styles.editMediaArrow}>›</Text>
-							</Pressable>
-
-							{/* Photo de profil */}
-							<Text style={styles.editSectionLabel}>
-								Photo de profil
-							</Text>
-							<Pressable style={styles.editMediaButton}>
-								<Text style={styles.editMediaText}>
-									Changer la photo
-								</Text>
-								<Text style={styles.editMediaArrow}>›</Text>
-							</Pressable>
-
-							{/* Pseudo */}
-							<Text style={styles.editSectionLabel}>Pseudo</Text>
-							<TextInput
-								style={styles.input}
-								placeholder="Nouveau pseudo"
-								placeholderTextColor="rgba(255,255,255,0.25)"
-								value={newUsername}
-								onChangeText={setNewUsername}
-							/>
-
-							<View style={styles.modalButtons}>
-								<Pressable
-									style={styles.btnCancel}
-									onPress={() => setEditModalVisible(false)}>
-									<Text style={styles.btnCancelText}>
-										Annuler
-									</Text>
-								</Pressable>
-								<Pressable
-									style={styles.btnConfirm}
-									onPress={() => {
-										// TODO: appel service update profil
-										setEditModalVisible(false);
-									}}>
-									<Text style={styles.btnConfirmText}>
-										Enregistrer
 									</Text>
 								</Pressable>
 							</View>

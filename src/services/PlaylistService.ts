@@ -1,3 +1,4 @@
+import axios from "axios";
 import Playlist from "@/src/models/Playlist";
 import { ApiHelper } from "@/src/utils/axios";
 
@@ -203,7 +204,11 @@ export async function getUserPlaylists(userId: string) {
  * @param mediaId Media item identifier
  * @returns Operation result with success status and message
  */
-export async function addMediaToPlaylist(playlistId: string, mediaId: number) {
+export async function addMediaToPlaylist(
+	playlistId: string,
+	mediaId: number,
+	mediaType: "movie" | "tv" = "movie"
+) {
 	if (!playlistId || typeof playlistId !== "string") {
 		return {
 			success: false,
@@ -220,7 +225,7 @@ export async function addMediaToPlaylist(playlistId: string, mediaId: number) {
 
 	try {
 		const result = await ApiHelper.post(
-			`/playlists/${playlistId}/media/${mediaId}`,
+			`/playlists/${playlistId}/media/${mediaId}?media_type=${mediaType}`,
 			{
 				playlist_id: playlistId,
 				media_id: mediaId
@@ -330,7 +335,8 @@ export async function getPlaylistById(playlistId: string) {
  */
 export async function deleteMediaFromPlaylist(
 	playlistId: string,
-	mediaId: number
+	mediaId: number,
+	mediaType: "movie" | "tv" = "movie"
 ) {
 	if (!playlistId || typeof playlistId !== "string") {
 		return {
@@ -347,7 +353,9 @@ export async function deleteMediaFromPlaylist(
 	}
 
 	try {
-		await ApiHelper.delete(`/playlists/${playlistId}/media/${mediaId}`);
+		await ApiHelper.delete(
+			`/playlists/${playlistId}/media/${mediaId}?media_type=${mediaType}`
+		);
 		return {
 			success: true,
 			message: "Média supprimé de la playlist avec succès"
@@ -369,7 +377,6 @@ export async function deleteMediaFromPlaylist(
 export async function getMovieRuntime(playlistId: string) {
 	try {
 		const result = await ApiHelper.get(`/playlists/${playlistId}/runtime`);
-		console.log("getMovieRuntime result:", result);
 		return {
 			success: true,
 			data: result.data
@@ -384,6 +391,66 @@ export async function getMovieRuntime(playlistId: string) {
 			message:
 				(error as any).message ||
 				"Erreur lors de la récupération de la playlist"
+		};
+	}
+}
+
+/**
+ * Uploads a file to history playlist for importing movies.
+ * @param fileUri URI of the file to upload
+ * @param type MIME type of the file
+ * @param name Name of the file
+ * @param id Identifier for the import provider
+ * @returns Operation result with success status and message
+ */
+export async function UploadFileToPlaylist(
+	fileUri: string,
+	type: string,
+	name: string,
+	id: string
+) {
+	try {
+		const formData = new FormData();
+		formData.append("file", {
+			uri: fileUri,
+			type: type,
+			name: name
+		} as unknown as Blob);
+
+		const options = {
+			headers: {
+				"Content-Type": "multipart/form-data"
+			}
+		};
+
+		const result = await ApiHelper.uploadFile(
+			`/playlists/import/${id}`,
+			formData,
+			options
+		);
+		if (result.success) {
+			return {
+				success: true,
+				message: "Fichier importé avec succès"
+			};
+		} else {
+			return {
+				success: false,
+				message:
+					result.data || "Erreur lors de l'importation du fichier"
+			};
+		}
+	} catch (error) {
+		const errorMessage = axios.isAxiosError<{ detail?: string }>(error)
+			? (error.response?.data?.detail ?? error.message)
+			: error instanceof Error
+				? error.message
+				: "Unknown error";
+
+		console.error("Error in UploadFileToPlaylist:", errorMessage);
+		return {
+			success: false,
+			message: errorMessage || "Erreur lors de l'importation du fichier"
 		};
 	}
 }

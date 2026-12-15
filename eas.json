@@ -1,22 +1,27 @@
 {
-  "cli": {
-    "version": ">= 15.0.15",
-    "appVersionSource": "remote"
-  },
-  "build": {
-    "development": {
-      "developmentClient": true,
-      "distribution": "internal"
-    },
-    "preview": {
-      "distribution": "internal"
-    },
-    "production": {
-      "autoIncrement": true,
-      "node": "20.19.4"
-    }
-  },
-  "submit": {
-    "production": {}
-  }
+	"cli": {
+		"version": ">= 15.0.15",
+		"appVersionSource": "remote"
+	},
+	"build": {
+		"development": {
+			"developmentClient": true,
+			"distribution": "internal"
+		},
+		"preview": {
+			"distribution": "internal"
+		},
+		"production": {
+			"autoIncrement": true,
+			"node": "20.19.4"
+		}
+	},
+	"submit": {
+		"production": {
+			"ios": {
+				"ascAppId": "6755971888", 
+				"appleId": "teamwatchbox@gmail.com" 
+			}
+		}
+	}
 }

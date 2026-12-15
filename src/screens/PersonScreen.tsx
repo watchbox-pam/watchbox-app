@@ -1,20 +1,20 @@
 import { useLocalSearchParams } from "expo-router";
 import { Image, RefreshControl, ScrollView, View } from "react-native";
 import styles from "@/src/styles/PersonStyle";
-import BackButton from "../components/BackButton";
+import BackButton from "../components/common/BackButton";
 import { useCallback, useEffect, useState } from "react";
-import { ActivityIndicator } from "react-native-paper";
-import StyledText from "../components/StyledText";
-import ReadMore from "../components/ReadMore";
-import PersonMediaList from "../components/PersonMediaList";
+import StyledText from "../components/common/StyledText";
+import ReadMore from "../components/common/ReadMore";
+import PersonMediaList from "../components/person/PersonMediaList";
 import { fetchPerson } from "@/src/services/PersonService";
-import { ErrorMessage } from "../components/ErrorMessage";
-import DropDownSharePeople from "../components/DropDownSharePeople";
-import countries from "i18n-iso-countries";
+import { ErrorMessage } from "../components/common/ErrorMessage";
+import DropDownSharePeople from "../components/playlist/DropDownSharePeople";
+import countries from "i18n-iso-countries/index";
 import fr from "i18n-iso-countries/langs/fr.json";
 import en from "i18n-iso-countries/langs/en.json";
 import es from "i18n-iso-countries/langs/es.json";
 import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
+import WatchboxLoader from "@/src/components/common/WatchboxLoader";
 
 export default function PersonScreen() {
 	const [loading, setLoading] = useState(true);
@@ -267,7 +267,7 @@ export default function PersonScreen() {
 	if (loading) {
 		return (
 			<View style={styles.loading}>
-				<ActivityIndicator size="large" color="#fff" />
+				<WatchboxLoader />
 			</View>
 		);
 	}

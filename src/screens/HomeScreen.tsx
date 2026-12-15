@@ -1,23 +1,68 @@
-import { useEffect, useState, useCallback } from "react";
-import CarouselPoster from "../components/CarouselPoster";
-//import LogoButton from "../components/Logo";
-import CadrePublicitaire from "../components/CadrePublicitaire";
-import { View, ScrollView, RefreshControl } from "react-native";
-import StyledText from "@/src/components/StyledText";
+import { useEffect, useState, useCallback, useMemo } from "react";
+import { testFirebaseAnalytics } from "@/src/services/firebase-test";
+import {
+	startScreenTracking,
+	endScreenTracking
+} from "@/src/services/AnalyticsService";
+import CarouselPoster from "../components/carousel/CarouselPoster";
+import CarouselBigPoster from "../components/carousel/CarouselBigPoster";
+import {
+	View,
+	ScrollView,
+	RefreshControl,
+	Text,
+	TouchableOpacity
+} from "react-native";
+import StyledText from "@/src/components/common/StyledText";
 import styles from "@/src/styles/HomeStyle";
-import { fetchGenre, fetchPopular } from "@/src/services/HomePageService";
-import useSessionStore from "@/src/zustand/sessionStore";
-import { ActivityIndicator } from "react-native-paper";
-import { ErrorMessage } from "../components/ErrorMessage";
-//import IconProfile from "@/src/components/IconProfile";
-import Header from "../components/Header";
-import Quizz from "../components/QuizzButton";
+import {
+	fetchPopular,
+	fetchPopularSeries
+} from "@/src/services/HomePageService";
+import {
+	BecauseYouLiked,
+	fetchBecauseYouLiked,
+	fetchHomeRecommendations,
+	RecommendedMovie
+} from "@/src/services/RecommendationService";
+import { buildHomeSections } from "@/src/utils/homeSections";
+import { ErrorMessage } from "../components/common/ErrorMessage";
+import IconCalendar from "@/src/components/icons/IconCalendar";
+import MediaTypeSwitch, {
+	MediaType
+} from "../components/common/MediaTypeSwitch";
+import Quizz from "../components/quiz/QuizzButton";
 import { BackgroundLine } from "../assets/background/BackgroundLine";
+import WatchboxLoader from "@/src/components/common/WatchboxLoader";
+
+type PopularWindow = "day" | "week";
+
+const POPULAR_WINDOWS: { value: PopularWindow; label: string }[] = [
+	{ value: "day", label: "Aujourd'hui" },
+	{ value: "week", label: "Cette semaine" }
+];
+
+type HomeMovies = {
+	popularDay: RecommendedMovie[];
+	popularWeek: RecommendedMovie[];
+	recommended: RecommendedMovie[];
+	because: BecauseYouLiked;
+};
+
+type PosterItem = { id: number; poster_path?: string | null };
+
+// No recommendations for series: only the popular ones, like the movies without recommendations
+type HomeSeries = {
+	popularDay: PosterItem[];
+	popularWeek: PosterItem[];
+};
 
 export default function HomeScreen() {
-	const [movies, setMovies] = useState<{ title?: string; movies: any[] }[]>(
-		[]
-	);
+	const [mediaType, setMediaType] = useState<MediaType>("movie");
+	const [popularWindow, setPopularWindow] = useState<PopularWindow>("day");
+	// Both homes are kept once loaded, so switching back is instant
+	const [homeMovies, setHomeMovies] = useState<HomeMovies | null>(null);
+	const [homeSeries, setHomeSeries] = useState<HomeSeries | null>(null);
 	const [loading, setLoading] = useState(true);
 	const [error, setError] = useState(false);
 
@@ -26,65 +71,63 @@ export default function HomeScreen() {
 		setRefreshing(true);
 	}, []);
 
-	const currentUser = useSessionStore((state: any) => state.user);
+	useEffect(() => {
+		startScreenTracking("Home");
 
-	// Fetch movie data from multiple endpoints
+		return () => {
+			endScreenTracking();
+		};
+	}, []);
+
+	useEffect(() => {
+		testFirebaseAnalytics();
+	}, []);
+
 	const fetchMovies = async () => {
+		const [popularDay, popularWeek, recommended, because] =
+			await Promise.all([
+				fetchPopular("day"),
+				fetchPopular("week"),
+				fetchHomeRecommendations(),
+				fetchBecauseYouLiked()
+			]);
+
+		if (!popularDay.success || !popularWeek.success) {
+			return false;
+		}
+
+		setHomeMovies({
+			popularDay: popularDay.data["results"],
+			popularWeek: popularWeek.data["results"],
+			recommended,
+			because
+		});
+		return true;
+	};
+
+	const fetchSeries = async () => {
+		const [popularDay, popularWeek] = await Promise.all([
+			fetchPopularSeries("day"),
+			fetchPopularSeries("week")
+		]);
+
+		if (!popularDay.success || !popularWeek.success) {
+			return false;
+		}
+
+		setHomeSeries({
+			popularDay: popularDay.data["results"],
+			popularWeek: popularWeek.data["results"]
+		});
+		return true;
+	};
+
+	const fetchHome = async (type: MediaType) => {
+		setLoading(true);
 		try {
-			const list = [];
-			const popularDay = await fetchPopular("day");
-			const popularWeek = await fetchPopular("week");
-			const actionGenre = await fetchGenre("28");
-			const comedyGenre = await fetchGenre("35");
-			const dramaGenre = await fetchGenre("18");
-
-			// If any fetch fails, show error state
-			if (
-				!popularDay.success ||
-				!popularWeek.success ||
-				!actionGenre.success ||
-				!comedyGenre.success ||
-				!dramaGenre.success
-			) {
-				setError(true);
-				return;
-			}
-
-			// Build the movie sections
-			list.push(
-				{
-					title: "Populaires aujourd'hui",
-					movies: popularDay.data["results"]
-				},
-				{
-					title: "Populaires cette semaine",
-					movies: popularWeek.data["results"]
-				},
-				{
-					title: "Action",
-					movies: actionGenre.data["results"]
-				},
-				{
-					title: "Comédie",
-					movies: comedyGenre.data["results"]
-				},
-				{
-					title: "Drama",
-					movies: dramaGenre.data["results"]
-				},
-				{
-					title: "Drama",
-					movies: dramaGenre.data["results"]
-				},
-				{
-					title: "Drama",
-					movies: dramaGenre.data["results"]
-				}
-			);
-
-			setMovies(list);
-			if (list.length === 0) throw new Error("movie list is empty");
-			setError(false);
+			const ok =
+				type === "tv" ? await fetchSeries() : await fetchMovies();
+			setError(!ok);
 		} catch (error) {
 			console.error(error);
 			setError(true);
@@ -93,26 +136,121 @@ export default function HomeScreen() {
 		}
 	};
 
+	// Pull to refresh reloads the home shown; switching loads the other one the first time
 	useEffect(() => {
-		setLoading(true);
-
-		fetchMovies();
+		const loaded = mediaType === "tv" ? homeSeries : homeMovies;
+		if (refreshing || !loaded) {
+			fetchHome(mediaType);
+		}
 		if (refreshing) {
 			setRefreshing(false);
 		}
-	}, [refreshing]);
+		// eslint-disable-next-line react-hooks/exhaustive-deps
+	}, [refreshing, mediaType]);
+
+	const movieSections = useMemo(
+		() =>
+			homeMovies
+				? buildHomeSections(
+						homeMovies.popularDay,
+						homeMovies.popularWeek,
+						homeMovies.recommended,
+						homeMovies.because
+					)
+				: [],
+		[homeMovies]
+	);
 
 	if (error) {
 		return <ErrorMessage onRetry={() => setRefreshing(!refreshing)} />;
 	}
 
-	if (loading) {
+	// Full screen loader only the first time: after that the switch stays visible
+	if (loading && !homeMovies && !homeSeries) {
 		return (
 			<View style={styles.loading} testID="loading">
-				<ActivityIndicator size="large" color="#fff" />
+				<WatchboxLoader />
 			</View>
 		);
 	}
+
+	// Section title with the Aujourd'hui / Cette semaine toggle
+	const renderPopularTitle = (title: string) => (
+		<View style={styles.TitleRow}>
+			<StyledText style={styles.MainTitleWatchList}>{title}</StyledText>
+			<View style={styles.toggle}>
+				{POPULAR_WINDOWS.map(({ value, label }) => (
+					<TouchableOpacity
+						key={value}
+						accessibilityRole="button"
+						accessibilityState={{
+							selected: popularWindow === value
+						}}
+						style={[
+							styles.toggleOption,
+							popularWindow === value && styles.toggleOptionActive
+						]}
+						onPress={() => setPopularWindow(value)}>
+						<Text
+							style={[
+								styles.toggleText,
+								popularWindow === value &&
+									styles.toggleTextActive
+							]}>
+							{label}
+						</Text>
+					</TouchableOpacity>
+				))}
+			</View>
+		</View>
+	);
+
+	const renderMovies = () =>
+		movieSections.map((section) => (
+			<View key={section.kind} style={styles.WatchList}>
+				{section.kind === "popular" ? (
+					renderPopularTitle(section.title)
+				) : (
+					<View style={styles.TitleWatchList}>
+						<StyledText style={styles.MainTitleWatchList}>
+							{section.title}
+						</StyledText>
+						{section.kind === "for-you" && (
+							<StyledText style={styles.SubTitleWatchList}>
+								{section.subtitle}
+							</StyledText>
+						)}
+					</View>
+				)}
+				{section.kind === "for-you" && (
+					<CarouselBigPoster data={section.movies} />
+				)}
+				{section.kind === "because" && (
+					<CarouselPoster data={section.movies} />
+				)}
+				{section.kind === "popular" &&
+					(section.featured ? (
+						<CarouselBigPoster data={section[popularWindow]} />
+					) : (
+						<CarouselPoster data={section[popularWindow]} />
+					))}
+			</View>
+		));
+
+	const renderSeries = () =>
+		homeSeries && (
+			<View style={styles.WatchList}>
+				{renderPopularTitle("Populaires")}
+				<CarouselBigPoster
+					data={
+						popularWindow === "day"
+							? homeSeries.popularDay
+							: homeSeries.popularWeek
+					}
+					mediaType="tv"
+				/>
+			</View>
+		);
 
 	return (
 		<View style={styles.wrapper}>
@@ -129,31 +267,31 @@ export default function HomeScreen() {
 				<BackgroundLine />
 				<BackgroundLine />
 
-				<Header title={`Hello there, ${currentUser.identifier}`} />
+				<View style={styles.topBar}>
+					<MediaTypeSwitch
+						value={mediaType}
+						onChange={setMediaType}
+					/>
+					<IconCalendar />
+				</View>
 
-				{movies &&
-					movies.map(({ title, movies }, index) => (
-						<View key={index}>
-							<View style={styles.WatchList}>
-								<View style={styles.TitleWatchList}>
-									<StyledText
-										style={styles.MainTitleWatchList}>
-										{title}
-									</StyledText>
-								</View>
-								{movies && <CarouselPoster data={movies} />}
-							</View>
-							{(index + 1) % 5 === 0 && <Quizz />}
-							{/* {(index + 1) % 3 === 0 && (
-                                <CadrePublicitaire
-                                    title="🎬 Streaming Premium"
-                                    description="Profitez de 30 jours gratuits sur toutes les plateformes"
-                                    imageUrl="https://via.placeholder.com/150"
-                                    link="https://example.com"
-                                />
-                            )} */}
-						</View>
-					))}
+				{loading ? (
+					<View style={styles.sectionLoading} testID="loading">
+						<WatchboxLoader size={48} />
+					</View>
+				) : mediaType === "tv" ? (
+					renderSeries()
+				) : (
+					renderMovies()
+				)}
+
+				<Quizz />
+				{/* <CadrePublicitaire
+					title="🎬 Streaming Premium"
+					description="Profitez de 30 jours gratuits sur toutes les plateformes"
+					imageUrl="https://via.placeholder.com/150"
+					link="https://example.com"
+				/> */}
 			</ScrollView>
 		</View>
 	);

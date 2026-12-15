@@ -1,8 +1,10 @@
 import { create } from "zustand/react";
 import * as SecureStore from "expo-secure-store";
 import { Platform } from "react-native";
+import { signOutFromGoogle } from "@/src/services/GoogleAuthService";
+import useFiltersStore from "@/src/zustand/filtersStore";
 
-type SessionStore = {
+export type SessionStore = {
 	isLoggedIn: boolean;
 	user: {
 		id: string;
@@ -32,6 +34,11 @@ const useSessionStore = create<SessionStore>((set) => ({
 			localStorage.removeItem("identifier");
 			localStorage.removeItem("token");
 		}
+		// Si l'utilisateur s'était connecté avec Google, on déconnecte aussi le compte Google
+		// de l'appareil : la prochaine fois, il pourra choisir un autre compte
+		await signOutFromGoogle();
+		// Les plateformes du compte précédent ne doivent pas passer au suivant
+		await useFiltersStore.getState().reset();
 		set({ isLoggedIn: false, user: { id: "", identifier: "", token: "" } });
 	}
 }));

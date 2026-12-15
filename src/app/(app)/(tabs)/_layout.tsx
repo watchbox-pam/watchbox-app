@@ -1,7 +1,7 @@
 import { Redirect, Tabs } from "expo-router";
 import { View } from "react-native";
 import useSessionStore from "@/src/zustand/sessionStore";
-import CustomTabBar from "@/src/components/CustomNavBar";
+import CustomTabBar from "@/src/components/common/CustomNavBar";
 
 export default function TabLayout() {
 	const isLoggedIn = useSessionStore((state: any) => state.isLoggedIn);
@@ -45,18 +45,25 @@ export default function TabLayout() {
 					}}
 				/>
 				<Tabs.Screen
-					name="calendar"
+					name="profile"
 					options={{
 						title: ""
 					}}
 				/>
 				{/* Routes cachées (href: null) */}
-				<Tabs.Screen name="profile" options={{ href: null }} />
 				<Tabs.Screen name="commentary" options={{ href: null }} />
-				<Tabs.Screen name="friends" options={{ href: null }} />
 				<Tabs.Screen name="notifs" options={{ href: null }} />
 				<Tabs.Screen name="param" options={{ href: null }} />
 				<Tabs.Screen name="movie/[id]" options={{ href: null }} />
+				<Tabs.Screen name="serie/[id]" options={{ href: null }} />
+				<Tabs.Screen
+					name="serie/[id]/season/[number]"
+					options={{ href: null }}
+				/>
+				<Tabs.Screen
+					name="serie/[id]/season/[number]/episode/[episode]"
+					options={{ href: null }}
+				/>
 				<Tabs.Screen name="person/[id]" options={{ href: null }} />
 				<Tabs.Screen name="review/[id]" options={{ href: null }} />
 			</Tabs>
