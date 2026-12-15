@@ -14,7 +14,7 @@ import {
 	ScrollView,
 	View
 } from "react-native";
-import { ActivityIndicator, Provider } from "react-native-paper";
+import { Provider } from "react-native-paper";
 import {
 	startScreenTracking,
 	endScreenTracking
@@ -35,6 +35,7 @@ import useSessionStore from "../zustand/sessionStore";
 import { ErrorMessage } from "../components/ErrorMessage";
 import useWatchedEpisodes from "@/src/hooks/useWatchedEpisodes";
 import { Ionicons } from "@expo/vector-icons";
+import WatchboxLoader from "@/src/components/WatchboxLoader";
 import MovieRating from "@/src/components/MovieRating";
 import MovieComments from "@/src/components/MovieComments";
 
@@ -138,7 +139,7 @@ export default function SeasonScreen() {
 	if (loading) {
 		return (
 			<View style={styles.loading} testID="loading">
-				<ActivityIndicator size="large" color="#fff" />
+				<WatchboxLoader />
 			</View>
 		);
 	}

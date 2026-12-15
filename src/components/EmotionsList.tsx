@@ -1,7 +1,8 @@
-import { View, ScrollView, ActivityIndicator } from "react-native";
+import { View, ScrollView } from "react-native";
 import EmotionCard from "./EmotionsCard";
 import styles from "@/src/styles/EmotionListStyle";
 import Emotion from "@/src/models/Emotion";
+import WatchboxLoader from "@/src/components/WatchboxLoader";
 
 interface EmotionsListProps {
 	emotions: Emotion[];
@@ -49,7 +50,7 @@ export default function EmotionList({
 						justifyContent: "center",
 						alignItems: "center"
 					}}>
-					<ActivityIndicator size="large" color="#ffffff" />
+					<WatchboxLoader />
 				</View>
 			)}
 		</View>

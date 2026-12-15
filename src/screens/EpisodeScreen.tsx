@@ -15,7 +15,7 @@ import {
 	View
 } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
-import { ActivityIndicator, Provider } from "react-native-paper";
+import { Provider } from "react-native-paper";
 import { Ionicons } from "@expo/vector-icons";
 import {
 	startScreenTracking,
@@ -35,6 +35,7 @@ import { fetchEpisodeDetails } from "@/src/services/SerieDetailService";
 import useSessionStore from "../zustand/sessionStore";
 import { ErrorMessage } from "../components/ErrorMessage";
 import useWatchedEpisodes from "@/src/hooks/useWatchedEpisodes";
+import WatchboxLoader from "@/src/components/WatchboxLoader";
 import MovieRating from "@/src/components/MovieRating";
 import MovieComments from "@/src/components/MovieComments";
 
@@ -138,7 +139,7 @@ export default function EpisodeScreen() {
 	if (loading) {
 		return (
 			<View style={styles.loading} testID="loading">
-				<ActivityIndicator size="large" color="#fff" />
+				<WatchboxLoader />
 			</View>
 		);
 	}

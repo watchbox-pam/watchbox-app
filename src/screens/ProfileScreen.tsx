@@ -14,7 +14,6 @@ import {
 } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { Ionicons } from "@expo/vector-icons";
-import { ActivityIndicator } from "react-native-paper";
 import Toast from "react-native-toast-message";
 
 import styles from "../styles/ProfileScreenStyle";
@@ -31,6 +30,7 @@ import useSessionStore from "../zustand/sessionStore";
 import Playlist from "../models/Playlist";
 import { endScreenTracking, startScreenTracking } from "../services/analytics";
 import { playlistSections } from "../utils/playlistSections";
+import WatchboxLoader from "@/src/components/WatchboxLoader";
 
 // Adapté depuis l'ancien composant Stats
 function formatRuntime(totalMinutes: number): string {
@@ -176,7 +176,7 @@ export default function ProfileScreen() {
 	if (loading)
 		return (
 			<View style={styles.loading}>
-				<ActivityIndicator size="large" color="#1E90FF" />
+				<WatchboxLoader />
 			</View>
 		);
 

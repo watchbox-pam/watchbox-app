@@ -15,6 +15,7 @@ import { getOnboardingStatus } from "@/src/services/OnboardingService";
 import { routeAfterLogin } from "@/src/utils/onboarding";
 import useSessionStore from "@/src/zustand/sessionStore";
 import useGoogleRegistrationStore from "@/src/zustand/googleRegistrationStore";
+import useLauncherStore from "@/src/zustand/launcherStore";
 import * as SecureStore from "expo-secure-store";
 import Toast from "react-native-toast-message";
 import * as AppleAuthentication from "expo-apple-authentication";
@@ -126,8 +127,11 @@ export default function BaseScreen() {
 		}
 	};
 
+	// Prévient l’animation de lancement que le démarrage est terminé
+	const setAppReady = useLauncherStore((state) => state.setAppReady);
+
 	useEffect(() => {
-		checkUserLogin();
+		checkUserLogin().finally(setAppReady);
 		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, []);
 

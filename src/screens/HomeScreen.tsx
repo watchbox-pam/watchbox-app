@@ -26,12 +26,12 @@ import {
 	RecommendedMovie
 } from "@/src/services/RecommendationService";
 import { buildHomeSections } from "@/src/utils/homeSections";
-import { ActivityIndicator } from "react-native-paper";
 import { ErrorMessage } from "../components/ErrorMessage";
 import IconCalendar from "@/src/components/icons/IconCalendar";
 import MediaTypeSwitch, { MediaType } from "../components/MediaTypeSwitch";
 import Quizz from "../components/QuizzButton";
 import { BackgroundLine } from "../assets/background/BackgroundLine";
+import WatchboxLoader from "@/src/components/WatchboxLoader";
 
 type PopularWindow = "day" | "week";
 
@@ -167,7 +167,7 @@ export default function HomeScreen() {
 	if (loading && !homeMovies && !homeSeries) {
 		return (
 			<View style={styles.loading} testID="loading">
-				<ActivityIndicator size="large" color="#fff" />
+				<WatchboxLoader />
 			</View>
 		);
 	}
@@ -275,7 +275,7 @@ export default function HomeScreen() {
 
 				{loading ? (
 					<View style={styles.sectionLoading} testID="loading">
-						<ActivityIndicator size="large" color="#fff" />
+						<WatchboxLoader size={48} />
 					</View>
 				) : mediaType === "tv" ? (
 					renderSeries()

@@ -2,7 +2,6 @@ import React, { useCallback, useEffect, useState } from "react";
 import { useFocusEffect } from "@react-navigation/native";
 import { ScrollView, View, Text, Image, RefreshControl } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
-import { ActivityIndicator } from "react-native-paper";
 
 import styles from "../styles/UserScreenStyle";
 import CarouselWatchList from "../components/CarouselWatchList";
@@ -20,6 +19,7 @@ import { followUser } from "@/src/services/UserService";
 import Toast from "react-native-toast-message";
 import BtnRow from "@/src/components/BtnRow";
 import FollowButton from "@/src/components/profile/FollowButton";
+import WatchboxLoader from "@/src/components/WatchboxLoader";
 
 // Adapté depuis l'ancien composant Stats
 function formatRuntime(totalMinutes: number): string {
@@ -142,7 +142,7 @@ export default function UserScreen() {
 	if (loading)
 		return (
 			<View style={styles.loading}>
-				<ActivityIndicator size="large" color="#1E90FF" />
+				<WatchboxLoader />
 			</View>
 		);
 

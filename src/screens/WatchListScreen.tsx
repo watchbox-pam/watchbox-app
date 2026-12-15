@@ -17,11 +17,11 @@ import {
 } from "../services/PlaylistService";
 import { MaterialIcons } from "@expo/vector-icons";
 import DropDownModifyPlaylist from "../components/DropDownModifyPlaylist";
-import { ActivityIndicator } from "react-native-paper";
 import styles from "@/src/styles/WatchListScreenStyle";
 import { ErrorMessage } from "../components/ErrorMessage";
 import useSessionStore from "@/src/zustand/sessionStore";
 import { endScreenTracking, startScreenTracking } from "../services/analytics";
+import WatchboxLoader from "@/src/components/WatchboxLoader";
 
 type MovieItem = {
 	id: number;
@@ -195,7 +195,7 @@ export default function Index() {
 	if (loading) {
 		return (
 			<View style={styles.loading} testID="loading">
-				<ActivityIndicator size="large" color="#fff" />
+				<WatchboxLoader />
 			</View>
 		);
 	}

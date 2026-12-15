@@ -18,6 +18,7 @@ import { trackMovieAddedToWatchlist } from "@/src/services/analytics";
 import useSessionStore from "@/src/zustand/sessionStore";
 import styles from "@/src/styles/DropDownPlaylistStyle";
 import Toast from "react-native-toast-message";
+import WatchboxLoader from "@/src/components/WatchboxLoader";
 
 const DropDownPlaylist = ({ movieId }: { movieId: number }) => {
 	const [menuVisible, setMenuVisible] = useState(false);
@@ -251,9 +252,8 @@ const DropDownPlaylist = ({ movieId }: { movieId: number }) => {
 							Choisis une playlist
 						</Text>
 						{isFetchingPlaylists ? (
-							<ActivityIndicator
-								size="large"
-								color="#FFFFFF"
+							<WatchboxLoader
+								size={48}
 								style={{ marginVertical: 20 }}
 							/>
 						) : (

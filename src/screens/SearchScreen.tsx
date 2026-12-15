@@ -35,6 +35,7 @@ import {
 	startScreenTracking,
 	trackSearchPerformed
 } from "../services/analytics";
+import WatchboxLoader from "@/src/components/WatchboxLoader";
 
 type SearchSuggestion = Movie | Series | Person;
 
@@ -509,7 +510,7 @@ export default function SearchScreen() {
 				{/* Loading indicator */}
 				{isLoading && (
 					<View style={styles.loadingContainer}>
-						<ActivityIndicator size="large" color="#fff" />
+						<WatchboxLoader />
 					</View>
 				)}
 

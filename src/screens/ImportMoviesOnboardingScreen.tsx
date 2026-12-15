@@ -1,11 +1,5 @@
 import { useEffect, useState } from "react";
-import {
-	ActivityIndicator,
-	ScrollView,
-	Text,
-	TouchableOpacity,
-	View
-} from "react-native";
+import { ScrollView, Text, TouchableOpacity, View } from "react-native";
 import { Href, router, useLocalSearchParams } from "expo-router";
 import Toast from "react-native-toast-message";
 import ImportMovies, {
@@ -18,6 +12,7 @@ import {
 import { importMoviesFromProvider } from "@/src/utils/importMovies";
 import StyledText from "@/src/components/StyledText";
 import styles from "@/src/styles/ImportMoviesOnboardingStyle";
+import WatchboxLoader from "@/src/components/WatchboxLoader";
 
 // Étape suivante quand la page fait partie de l'onboarding (plateformes → import → swipe)
 const ONBOARDING_NEXT_ROUTE: Href = "/onboarding/swipe";
@@ -74,11 +69,7 @@ const ImportMoviesOnboardingScreen = () => {
 				</Text>
 
 				{isLoading ? (
-					<ActivityIndicator
-						size="large"
-						color="#fff"
-						style={styles.loader}
-					/>
+					<WatchboxLoader style={styles.loader} />
 				) : (
 					<ImportMovies
 						movieImports={movieImports}

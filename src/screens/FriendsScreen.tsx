@@ -1,6 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import {
-	ActivityIndicator,
 	FlatList,
 	Image,
 	Pressable,
@@ -18,6 +17,7 @@ import styles from "../styles/FriendsScreenStyle";
 import FollowButton from "@/src/components/profile/FollowButton";
 import useSessionStore from "@/src/zustand/sessionStore";
 import BackButton from "@/src/components/BackButton";
+import WatchboxLoader from "@/src/components/WatchboxLoader";
 
 type Relations = {
 	followers: UserRelationSummary[];
@@ -229,10 +229,7 @@ export default function FriendsScreen() {
 			/>
 
 			{loading ? (
-				<ActivityIndicator
-					style={styles.loader}
-					color={COLORS.accent}
-				/>
+				<WatchboxLoader size={40} style={styles.loader} />
 			) : (
 				<FlatList
 					data={data}
