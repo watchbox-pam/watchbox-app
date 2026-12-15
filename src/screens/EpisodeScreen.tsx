@@ -1,11 +1,5 @@
 import { router, useLocalSearchParams } from "expo-router";
-import React, {
-	useCallback,
-	useEffect,
-	useMemo,
-	useRef,
-	useState
-} from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
 	Animated,
 	Image,
@@ -20,24 +14,24 @@ import { Ionicons } from "@expo/vector-icons";
 import {
 	startScreenTracking,
 	endScreenTracking
-} from "@/src/services/analytics";
+} from "@/src/services/AnalyticsService";
 
-import BackButton from "@/src/components/BackButton";
-import StyledText from "@/src/components/StyledText";
-import Tag from "@/src/components/Tag";
-import CarouselCasting from "@/src/components/CarouselCasting";
+import BackButton from "@/src/components/common/BackButton";
+import StyledText from "@/src/components/common/StyledText";
+import Tag from "@/src/components/common/Tag";
+import CarouselCasting from "@/src/components/carousel/CarouselCasting";
 
 import styles from "@/src/styles/MovieDetailStyle";
 import serieStyles from "@/src/styles/SerieDetailStyle";
 import { isAired } from "@/src/utils/episodes";
-import ExpandableText from "@/src/components/ExpandableText";
+import ExpandableText from "@/src/components/common/ExpandableText";
 import { fetchEpisodeDetails } from "@/src/services/SerieDetailService";
 import useSessionStore from "../zustand/sessionStore";
-import { ErrorMessage } from "../components/ErrorMessage";
+import { ErrorMessage } from "../components/common/ErrorMessage";
 import useWatchedEpisodes from "@/src/hooks/useWatchedEpisodes";
-import WatchboxLoader from "@/src/components/WatchboxLoader";
-import MovieRating from "@/src/components/MovieRating";
-import MovieComments from "@/src/components/MovieComments";
+import WatchboxLoader from "@/src/components/common/WatchboxLoader";
+import MovieRating from "@/src/components/rating/MovieRating";
+import MovieComments from "@/src/components/comments/MovieComments";
 
 const TMDB_IMAGE_URL = "https://image.tmdb.org/t/p/original";
 

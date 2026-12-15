@@ -9,7 +9,7 @@ import * as NavigationBar from "expo-navigation-bar";
 import Toast from "react-native-toast-message";
 import { toastConfig } from "@/src/utils/toastConfig";
 import * as SplashScreen from "expo-splash-screen";
-import AppLauncher from "@/src/components/AppLauncher";
+import AppLauncher from "@/src/components/common/AppLauncher";
 
 // Le splash natif reste affiché jusqu’à ce que l’animation de lancement soit prête
 SplashScreen.preventAutoHideAsync().catch(() => {});

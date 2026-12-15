@@ -4,13 +4,16 @@ import { useLocalSearchParams } from "expo-router";
 
 import styles from "@/src/styles/RecommendationScreenStyle";
 import Emotion from "@/src/models/Emotion";
-import MovieList from "../components/MovieList";
-import EmotionsList from "../components/EmotionsList";
+import MovieList from "../components/recommendation/MovieList";
+import EmotionsList from "../components/emotions/EmotionsList";
 import { fetchRecommendations } from "@/src/services/RecommendationService";
-import Header from "../components/Header";
+import Header from "../components/common/Header";
 import useSessionStore from "@/src/zustand/sessionStore";
-import { endScreenTracking, startScreenTracking } from "../services/analytics";
-import WatchboxLoader from "@/src/components/WatchboxLoader";
+import {
+	endScreenTracking,
+	startScreenTracking
+} from "../services/AnalyticsService";
+import WatchboxLoader from "@/src/components/common/WatchboxLoader";
 
 interface Movie {
 	id: number;

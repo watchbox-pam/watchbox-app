@@ -2,7 +2,7 @@ import { router } from "expo-router";
 import { Text, TouchableOpacity } from "react-native";
 
 import styles from "@/src/styles/SearchStyle";
-import FallbackImage from "@/src/components/FallbackImage";
+import FallbackImage from "@/src/components/common/FallbackImage";
 import Person from "@/src/models/Person";
 
 export default function PersonSearchResult({ person }: { person: Person }) {

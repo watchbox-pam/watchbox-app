@@ -13,7 +13,7 @@ import {
 import { router, useFocusEffect } from "expo-router";
 import { MaterialIcons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
-import BackButton from "../components/BackButton";
+import BackButton from "../components/common/BackButton";
 import styles from "@/src/styles/QuizHomeStyle";
 import {
 	fetchUserScores,
@@ -22,7 +22,7 @@ import {
 	fetchQuizStatus,
 	type LeaderboardEntry
 } from "@/src/services/QuizService";
-import WatchboxLoader from "@/src/components/WatchboxLoader";
+import WatchboxLoader from "@/src/components/common/WatchboxLoader";
 
 type Genre = {
 	slug: string;

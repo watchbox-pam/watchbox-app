@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import {
 	View,
 	Text,
@@ -8,7 +8,7 @@ import {
 	TouchableOpacity,
 	ImageSourcePropType
 } from "react-native";
-import StyledText from "../../StyledText";
+import StyledText from "../../common/StyledText";
 import styles from "../../../styles/ParamStyle";
 import importMoviesStyles from "../../../styles/ImportMoviesStyle";
 import { ImportOption } from "@/src/services/ProviderService";

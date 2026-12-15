@@ -1,5 +1,5 @@
 import Svg, { Line, Path, ClipPath, Rect, Defs, G } from "react-native-svg";
-import { StyleSheet, View } from "react-native";
+import { StyleSheet } from "react-native";
 
 export function BackgroundLine() {
 	return (

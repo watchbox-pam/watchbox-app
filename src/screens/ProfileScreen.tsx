@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useFocusEffect } from "@react-navigation/native";
 import {
 	ScrollView,
@@ -17,10 +17,10 @@ import { Ionicons } from "@expo/vector-icons";
 import Toast from "react-native-toast-message";
 
 import styles from "../styles/ProfileScreenStyle";
-import CarouselWatchList from "../components/CarouselWatchList";
-import { ErrorMessage } from "../components/ErrorMessage";
+import CarouselWatchList from "../components/carousel/CarouselWatchList";
+import { ErrorMessage } from "../components/common/ErrorMessage";
 import { getUserProfile } from "../services/ProfileService";
-import BtnRow from "../components/BtnRow";
+import BtnRow from "../components/common/BtnRow";
 import {
 	createPlaylist,
 	getMovieRuntime,
@@ -28,9 +28,12 @@ import {
 } from "@/src/services/PlaylistService";
 import useSessionStore from "../zustand/sessionStore";
 import Playlist from "../models/Playlist";
-import { endScreenTracking, startScreenTracking } from "../services/analytics";
+import {
+	endScreenTracking,
+	startScreenTracking
+} from "../services/AnalyticsService";
 import { playlistSections } from "../utils/playlistSections";
-import WatchboxLoader from "@/src/components/WatchboxLoader";
+import WatchboxLoader from "@/src/components/common/WatchboxLoader";
 
 // Adapté depuis l'ancien composant Stats
 function formatRuntime(totalMinutes: number): string {

@@ -23,9 +23,9 @@ jest.mock("expo-secure-store", () => ({
 	setItemAsync: jest.fn(),
 	deleteItemAsync: jest.fn()
 }));
-jest.mock("@/src/components/BackButton", () => () => null);
-jest.mock("@/src/components/Logo", () => () => null);
-jest.mock("@/src/components/StyledText", () => {
+jest.mock("@/src/components/common/BackButton", () => () => null);
+jest.mock("@/src/components/common/Logo", () => () => null);
+jest.mock("@/src/components/common/StyledText", () => {
 	const { Text } = jest.requireActual("react-native");
 	const MockStyledText = (props: any) => <Text {...props} />;
 	return MockStyledText;
