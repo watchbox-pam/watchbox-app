@@ -1,5 +1,5 @@
 import { useState, useCallback, useRef, useEffect } from "react";
-import { Animated, StatusBar, View, ActivityIndicator } from "react-native";
+import { Animated, StatusBar, View } from "react-native";
 import { useLocalSearchParams } from "expo-router";
 
 import styles from "@/src/styles/RecommendationScreenStyle";
@@ -10,6 +10,7 @@ import { fetchRecommendations } from "@/src/services/RecommendationService";
 import Header from "../components/Header";
 import useSessionStore from "@/src/zustand/sessionStore";
 import { endScreenTracking, startScreenTracking } from "../services/analytics";
+import WatchboxLoader from "@/src/components/WatchboxLoader";
 
 interface Movie {
 	id: number;
@@ -252,7 +253,7 @@ export default function RecommendationScreen() {
 
 			{loading && (
 				<View style={styles.loadingOverlay}>
-					<ActivityIndicator size="large" color="#fff" />
+					<WatchboxLoader />
 				</View>
 			)}
 

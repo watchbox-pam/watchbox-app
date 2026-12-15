@@ -5,7 +5,6 @@ import {
 	Image,
 	ScrollView,
 	TouchableOpacity,
-	ActivityIndicator,
 	Modal,
 	AppState,
 	type AppStateStatus
@@ -29,6 +28,7 @@ import {
 	type AnswerPayload,
 	type QuizResult
 } from "@/src/services/QuizService";
+import WatchboxLoader from "@/src/components/WatchboxLoader";
 
 const GENRE_LABELS: Record<string, string> = {
 	horreur: "HORREUR",
@@ -324,7 +324,7 @@ export default function QuizGameScreen() {
 	if (loading || generating) {
 		return (
 			<View style={[styles.container, styles.loadingContainer]}>
-				<ActivityIndicator size="large" color="#AC2821" />
+				<WatchboxLoader />
 				<Text style={styles.loadingText}>
 					{generating
 						? "Génération des questions…\nça peut prendre quelques secondes"
@@ -396,7 +396,7 @@ export default function QuizGameScreen() {
 
 				{submitting ? (
 					<View style={styles.resultContainer}>
-						<ActivityIndicator size="large" color="#AC2821" />
+						<WatchboxLoader />
 					</View>
 				) : (
 					<View style={styles.resultContainer}>

@@ -6,6 +6,7 @@ import StyledText from "@/src/components/StyledText";
 import { usePlaylistActions } from "@/src/hooks/usePlaylistActions";
 import styles from "@/src/styles/MovieDetailStyle";
 import ddStyles from "@/src/styles/DropDownPlaylistStyle";
+import WatchboxLoader from "@/src/components/WatchboxLoader";
 
 // Playlist picker opened by the "Ajouter à" button, for a movie or a series
 export default function PlaylistPickerModal({
@@ -31,9 +32,8 @@ export default function PlaylistPickerModal({
 						Choisissez une Watchlist
 					</StyledText>
 					{actions.isFetchingPlaylists ? (
-						<ActivityIndicator
-							size="large"
-							color="#FFFFFF"
+						<WatchboxLoader
+							size={48}
 							style={{ marginVertical: 20 }}
 						/>
 					) : (

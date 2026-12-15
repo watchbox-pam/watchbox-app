@@ -22,6 +22,7 @@ import {
 	fetchQuizStatus,
 	type LeaderboardEntry
 } from "@/src/services/QuizService";
+import WatchboxLoader from "@/src/components/WatchboxLoader";
 
 type Genre = {
 	slug: string;
@@ -263,9 +264,8 @@ export default function QuizHomeScreen() {
 						</Text>
 
 						{leaderboardLoading ? (
-							<ActivityIndicator
-								size="large"
-								color="#AC2821"
+							<WatchboxLoader
+								size={48}
 								style={{ marginVertical: 32 }}
 							/>
 						) : (

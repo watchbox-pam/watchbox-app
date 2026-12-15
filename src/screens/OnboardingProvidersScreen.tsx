@@ -16,6 +16,7 @@ import Provider from "@/src/models/Provider";
 import { providerService } from "@/src/services/ProviderService";
 import useFiltersStore from "@/src/zustand/filtersStore";
 import useSessionStore from "@/src/zustand/sessionStore";
+import WatchboxLoader from "@/src/components/WatchboxLoader";
 
 const COLUMNS = 3;
 
@@ -143,7 +144,7 @@ export default function OnboardingProvidersScreen() {
 
 			{loadingProviders ? (
 				<View style={styles.center}>
-					<ActivityIndicator size="large" color="#fff" />
+					<WatchboxLoader />
 				</View>
 			) : loadError ? (
 				<View style={styles.center}>

@@ -5,7 +5,6 @@ import {
 	Text,
 	FlatList,
 	TouchableOpacity,
-	ActivityIndicator,
 	Animated,
 	RefreshControl,
 	StyleSheet
@@ -14,6 +13,7 @@ import { Link } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { postFeedback } from "@/src/services/ReviewService";
 import styles from "@/src/styles/MovieListStyle";
+import WatchboxLoader from "@/src/components/WatchboxLoader";
 
 interface Movie {
 	id: number;
@@ -269,10 +269,7 @@ const MovieList: React.FC<MovieListProps> = ({
 
 			{loading ? (
 				<View style={styles.loadingContainer}>
-					<ActivityIndicator
-						size="large"
-						color={selectedEmotion?.color ?? "#fff"}
-					/>
+					<WatchboxLoader color={selectedEmotion?.color} />
 					<Text style={styles.loadingText}>
 						Recherche de films...
 					</Text>

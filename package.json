@@ -15,7 +15,8 @@
     "prepare": "husky"
   },
   "jest": {
-    "preset": "jest-expo"
+    "preset": "jest-expo",
+    "setupFiles": ["<rootDir>/jest.setup.js"]
   },
   "dependencies": {
     "@expo/vector-icons": "^15.1.1",
@@ -32,6 +33,7 @@
     "axios": "1.15.0",
     "expo": "~55.0.26",
     "expo-apple-authentication": "~55.0.17",
+    "expo-audio": "~55.0.18",
     "expo-blur": "~55.0.13",
     "expo-clipboard": "~55.0.17",
     "expo-constants": "~55.0.16",
