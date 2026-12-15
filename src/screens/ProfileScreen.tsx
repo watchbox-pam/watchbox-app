@@ -31,6 +31,7 @@ import useSessionStore from "../zustand/sessionStore";
 import Playlist from "../models/Playlist";
 import { endScreenTracking, startScreenTracking } from "../services/analytics";
 import { playlistSections } from "../utils/playlistSections";
+import { useRouter } from "expo-router";
 
 // Adapté depuis l'ancien composant Stats
 function formatRuntime(totalMinutes: number): string {
@@ -82,6 +83,7 @@ export default function ProfileScreen() {
 	const playlistSlide = useSlideIn(modalVisible);
 
 	const currentUser = useSessionStore((state: any) => state.user);
+	const router = useRouter();
 
 	useEffect(() => {
 		startScreenTracking("Profile");
@@ -216,6 +218,15 @@ export default function ProfileScreen() {
 							source={require("../assets/images/default-user.png")}
 							style={styles.avatar}
 						/>
+						<View style={styles.avatarActions}>
+							<TouchableOpacity
+								style={styles.btnEdit}
+								onPress={() => {
+									router.push("/profile/edit");
+								}}>
+								<Text style={styles.btnEditText}>Modifier</Text>
+							</TouchableOpacity>
+						</View>
 					</View>
 
 					<Text style={styles.username}>

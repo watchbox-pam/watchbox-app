@@ -215,7 +215,7 @@ export default function MovieScreen() {
 
 				{!media?.providers || media?.providers.length <= 0 ? null : (
 					<View style={styles.providersContainer}>
-						<StyledText>ou regarder ?</StyledText>
+						<StyledText>Où regarder ?</StyledText>
 						<CarouselProviders
 							providers={media?.providers}
 							link={media?.providers_link}

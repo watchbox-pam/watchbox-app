@@ -198,7 +198,7 @@ export default function SerieScreen() {
 
 				{!serie?.providers || serie.providers.length <= 0 ? null : (
 					<View style={styles.providersContainer}>
-						<StyledText>ou regarder ?</StyledText>
+						<StyledText>Où regarder ?</StyledText>
 						<CarouselProviders
 							providers={serie.providers}
 							link={serie.providers_link}

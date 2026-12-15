@@ -5,7 +5,15 @@ import styles from "@/src/styles/HeaderStyle";
 import StyledText from "@/src/components/StyledText";
 
 // "left" replaces the title (e.g. the Films / Séries switch of the home)
-const Header = ({ title, left }: { title?: string; left?: ReactNode }) => {
+const Header = ({
+	title,
+	left,
+	showCalendar = true
+}: {
+	title?: string;
+	left?: ReactNode;
+	showCalendar?: boolean;
+}) => {
 	return (
 		<View style={styles.container}>
 			{left ?? (
@@ -16,7 +24,7 @@ const Header = ({ title, left }: { title?: string; left?: ReactNode }) => {
 					{title}
 				</StyledText>
 			)}
-			<IconCalendar />
+			{showCalendar && <IconCalendar />}
 		</View>
 	);
 };

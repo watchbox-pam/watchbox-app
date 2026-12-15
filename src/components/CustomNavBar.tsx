@@ -15,7 +15,13 @@ import SwipeIcon from "@/src/components/icons/SwipeIcon";
 //import CalendarIcon from "@/src/components/icons/CalendarIcon";
 import ProfileIcon from "@/src/components/icons/ProfileIcon";
 
-const VISIBLE_TABS = ["index", "search", "recommendation", "swipe", "profile"];
+const VISIBLE_TABS = [
+	"index",
+	"search",
+	"recommendation",
+	"swipe",
+	"profile/index"
+];
 
 const PADDING = 16;
 const SCREEN_WIDTH = Dimensions.get("window").width;

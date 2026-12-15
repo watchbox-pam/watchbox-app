@@ -13,4 +13,15 @@ type UserProfile = {
 	created_at: Date;
 };
 
-export default UserProfile;
+type UserEditInfo = {
+	id: string;
+	username: string;
+	profile_picture_path: string;
+	banner_path: string;
+	is_private: boolean;
+	history_private: boolean;
+	adult_content: boolean;
+	birthdate: Date;
+};
+
+export type { UserProfile, UserEditInfo };

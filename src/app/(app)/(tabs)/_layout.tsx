@@ -45,7 +45,7 @@ export default function TabLayout() {
 					}}
 				/>
 				<Tabs.Screen
-					name="profile"
+					name="profile/index"
 					options={{
 						title: ""
 					}}
@@ -66,6 +66,7 @@ export default function TabLayout() {
 				/>
 				<Tabs.Screen name="person/[id]" options={{ href: null }} />
 				<Tabs.Screen name="review/[id]" options={{ href: null }} />
+				<Tabs.Screen name="profile/edit" options={{ href: null }} />
 			</Tabs>
 		</View>
 	);
