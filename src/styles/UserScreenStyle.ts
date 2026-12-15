@@ -98,11 +98,18 @@ const styles = StyleSheet.create({
 	},
 	btnDotsText: { color: "#8ba4c0", fontSize: 12 },
 
+	// Pseudo à gauche, abonnés / abonnements à droite
+	nameRow: {
+		flexDirection: "row",
+		alignItems: "center",
+		gap: 12,
+		marginTop: 10
+	},
 	username: {
+		flex: 1,
 		color: "#ffffff",
 		fontSize: 22,
 		fontWeight: "700",
-		marginTop: 10,
 		letterSpacing: -0.3
 	},
 	handle: {

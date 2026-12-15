@@ -40,30 +40,25 @@ const styles = StyleSheet.create({
 		paddingVertical: 5,
 		color: "#fff"
 	},
-	tabs: {
+	header: {
 		flexDirection: "row",
+		alignItems: "baseline",
+		justifyContent: "center",
+		gap: 8,
+		paddingTop: 14,
+		paddingBottom: 12,
 		borderBottomWidth: StyleSheet.hairlineWidth,
 		borderBottomColor: COLORS.border
 	},
-	tab: {
-		flex: 1,
-		alignItems: "center",
-		paddingTop: 14
+	headerTitle: {
+		fontSize: 18,
+		fontWeight: "700",
+		color: COLORS.text
 	},
-	tabText: {
+	headerCount: {
 		fontSize: 15,
 		fontWeight: "500",
-		color: COLORS.muted,
-		paddingBottom: 12
-	},
-	tabTextActive: {
-		color: COLORS.text,
-		fontWeight: "700"
-	},
-	tabIndicator: {
-		alignSelf: "stretch",
-		height: 2,
-		backgroundColor: "transparent"
+		color: COLORS.muted
 	},
 	loader: {
 		marginTop: 40
