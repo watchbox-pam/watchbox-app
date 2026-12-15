@@ -134,7 +134,12 @@ export const updateReview = async (
 
 // Motifs de signalement, identiques à ceux acceptés par le backend
 export type ReportReason =
-	"spam" | "harassment" | "hate" | "spoiler" | "inappropriate" | "other";
+	| "spam"
+	| "harassment"
+	| "hate"
+	| "spoiler"
+	| "inappropriate"
+	| "other";
 
 // Signale le commentaire d'un autre utilisateur (il ne lui sera plus affiché)
 export const reportReview = async (
