@@ -34,7 +34,7 @@ import {
 	startScreenTracking
 } from "../services/AnalyticsService";
 import { playlistSections } from "../utils/playlistSections";
-import { formatCount } from "../utils/formatCount";
+import FollowStats from "@/src/components/profile/FollowStats";
 import WatchboxLoader from "@/src/components/common/WatchboxLoader";
 
 // Adapté depuis l'ancien composant Stats
@@ -248,9 +248,16 @@ export default function ProfileScreen() {
 						/>
 					</View>
 
-					<Text style={styles.username}>
-						{profileData?.username ?? "—"}
-					</Text>
+					<View style={styles.nameRow}>
+						<Text style={styles.username} numberOfLines={1}>
+							{profileData?.username ?? "—"}
+						</Text>
+						<FollowStats
+							followersCount={followersCount}
+							followingCount={followingCount}
+							onPress={openRelations}
+						/>
+					</View>
 					<Text style={styles.handle}>
 						@{profileData?.username?.toLowerCase() ?? "—"}
 					</Text>
@@ -264,32 +271,6 @@ export default function ProfileScreen() {
 
 				{/* Stats */}
 				<View style={styles.statsRow}>
-					<TouchableOpacity
-						style={styles.statItem}
-						onPress={() => openRelations("followers")}>
-						<Text style={styles.statNum}>
-							{formatCount(followersCount)}
-						</Text>
-						<Text
-							style={styles.statLabel}
-							numberOfLines={1}
-							adjustsFontSizeToFit>
-							Abonnés
-						</Text>
-					</TouchableOpacity>
-					<TouchableOpacity
-						style={styles.statItem}
-						onPress={() => openRelations("following")}>
-						<Text style={styles.statNum}>
-							{formatCount(followingCount)}
-						</Text>
-						<Text
-							style={styles.statLabel}
-							numberOfLines={1}
-							adjustsFontSizeToFit>
-							Abonnements
-						</Text>
-					</TouchableOpacity>
 					<View style={styles.statItem}>
 						<Text style={styles.statNum}>{totalMovies}</Text>
 						<Text style={styles.statLabel}>Films</Text>

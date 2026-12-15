@@ -1,19 +1,12 @@
 import { useCallback, useEffect, useState } from "react";
 import { useFocusEffect } from "@react-navigation/native";
-import {
-	ScrollView,
-	View,
-	Text,
-	Image,
-	RefreshControl,
-	TouchableOpacity
-} from "react-native";
+import { ScrollView, View, Text, Image, RefreshControl } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 
 import styles from "../styles/UserScreenStyle";
 import CarouselWatchList from "../components/carousel/CarouselWatchList";
 import { playlistSections } from "../utils/playlistSections";
-import { formatCount } from "../utils/formatCount";
+import FollowStats from "@/src/components/profile/FollowStats";
 import { ErrorMessage } from "../components/common/ErrorMessage";
 import { getUserProfile, getUserRelations } from "../services/ProfileService";
 import {
@@ -229,9 +222,16 @@ export default function UserScreen() {
 						</View>
 					</View>
 
-					<Text style={styles.username}>
-						{profileData?.username ?? "—"}
-					</Text>
+					<View style={styles.nameRow}>
+						<Text style={styles.username} numberOfLines={1}>
+							{profileData?.username ?? "—"}
+						</Text>
+						<FollowStats
+							followersCount={followersCount}
+							followingCount={followingCount}
+							onPress={openRelations}
+						/>
+					</View>
 					<Text style={styles.handle}>
 						@{profileData?.username?.toLowerCase() ?? "—"}
 					</Text>
@@ -245,32 +245,6 @@ export default function UserScreen() {
 
 				{/* Stats */}
 				<View style={styles.statsRow}>
-					<TouchableOpacity
-						style={styles.statItem}
-						onPress={() => openRelations("followers")}>
-						<Text style={styles.statNum}>
-							{formatCount(followersCount)}
-						</Text>
-						<Text
-							style={styles.statLabel}
-							numberOfLines={1}
-							adjustsFontSizeToFit>
-							Abonnés
-						</Text>
-					</TouchableOpacity>
-					<TouchableOpacity
-						style={styles.statItem}
-						onPress={() => openRelations("following")}>
-						<Text style={styles.statNum}>
-							{formatCount(followingCount)}
-						</Text>
-						<Text
-							style={styles.statLabel}
-							numberOfLines={1}
-							adjustsFontSizeToFit>
-							Abonnements
-						</Text>
-					</TouchableOpacity>
 					<View style={styles.statItem}>
 						<Text style={styles.statNum}>{totalMovies}</Text>
 						<Text style={styles.statLabel}>Films</Text>
