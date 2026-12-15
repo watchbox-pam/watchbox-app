@@ -24,7 +24,12 @@ type Relations = {
 	following: UserRelationSummary[];
 };
 
-type TabKey = "followers" | "following";
+type RelationType = "followers" | "following";
+
+const TITLES: Record<RelationType, string> = {
+	followers: "Abonnés",
+	following: "Abonnements"
+};
 
 const COLORS = {
 	bg: "#0f1115",
@@ -40,7 +45,13 @@ const Separator = () => <View style={styles.separator} />;
 
 export default function FriendsScreen() {
 	const router = useRouter();
-	const { id } = useLocalSearchParams<{ id: string }>();
+	const { id, type: typeParam } = useLocalSearchParams<{
+		id: string;
+		type?: string;
+	}>();
+	// Liste affichée : choisie depuis la stat cliquée sur le profil
+	const type: RelationType =
+		typeParam === "following" ? "following" : "followers";
 	const currentUser = useSessionStore((state: any) => state.user);
 
 	const [relations, setRelations] = useState<Relations>({
@@ -52,7 +63,6 @@ export default function FriendsScreen() {
 	// id utilisateur -> requête follow/unfollow en cours
 	const [pending, setPending] = useState<Record<string, boolean>>({});
 
-	const [tab, setTab] = useState<TabKey>("followers");
 	const [search, setSearch] = useState("");
 	const [loading, setLoading] = useState(true);
 	const [refreshing, setRefreshing] = useState(false);
@@ -135,11 +145,11 @@ export default function FriendsScreen() {
 
 	const data = useMemo(() => {
 		const q = search.trim().toLowerCase();
-		const list = relations[tab];
+		const list = relations[type];
 		return q
 			? list.filter((u) => u.username.toLowerCase().includes(q))
 			: list;
-	}, [relations, tab, search]);
+	}, [relations, type, search]);
 
 	const openProfile = (userId: UserRelationSummary["id"]) => {
 		if (userId === currentUser?.id) {
@@ -152,23 +162,6 @@ export default function FriendsScreen() {
 				params: { id: String(userId) }
 			});
 		}
-	};
-
-	const renderTab = (key: TabKey, label: string) => {
-		const active = tab === key;
-		return (
-			<Pressable
-				key={key}
-				style={styles.tab}
-				onPress={() => setTab(key)}
-				accessibilityRole="tab"
-				accessibilityState={{ selected: active }}>
-				<Text style={[styles.tabText, active && styles.tabTextActive]}>
-					{relations[key].length} {label}
-				</Text>
-				<View style={[styles.tabIndicator]} />
-			</Pressable>
-		);
 	};
 
 	const renderItem = ({ item }: { item: UserRelationSummary }) => {
@@ -205,16 +198,22 @@ export default function FriendsScreen() {
 
 	const emptyText = search
 		? `Aucun résultat pour « ${search} »`
-		: tab === "followers"
+		: type === "followers"
 			? "Aucun abonné pour le moment"
 			: "Aucun abonnement pour le moment";
 
 	return (
 		<View style={styles.container}>
 			<BackButton />
-			<View style={styles.tabs} accessibilityRole="tablist">
-				{renderTab("followers", "abonnés")}
-				{renderTab("following", "abonnements")}
+			<View style={styles.header}>
+				<Text style={styles.headerTitle} accessibilityRole="header">
+					{TITLES[type]}
+				</Text>
+				{!loading && (
+					<Text style={styles.headerCount}>
+						{relations[type].length}
+					</Text>
+				)}
 			</View>
 
 			<TextInput

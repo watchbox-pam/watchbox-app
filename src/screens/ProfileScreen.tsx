@@ -19,7 +19,8 @@ import Toast from "react-native-toast-message";
 import styles from "../styles/ProfileScreenStyle";
 import CarouselWatchList from "../components/CarouselWatchList";
 import { ErrorMessage } from "../components/ErrorMessage";
-import { getUserProfile } from "../services/ProfileService";
+import { getUserProfile, getUserRelations } from "../services/ProfileService";
+import { useRouter } from "expo-router";
 import BtnRow from "../components/BtnRow";
 import {
 	createPlaylist,
@@ -30,6 +31,7 @@ import useSessionStore from "../zustand/sessionStore";
 import Playlist from "../models/Playlist";
 import { endScreenTracking, startScreenTracking } from "../services/analytics";
 import { playlistSections } from "../utils/playlistSections";
+import { formatCount } from "../utils/formatCount";
 import WatchboxLoader from "@/src/components/WatchboxLoader";
 
 // Adapté depuis l'ancien composant Stats
@@ -79,7 +81,10 @@ export default function ProfileScreen() {
 	const [error, setError] = useState(false);
 	const [userPlaylists, setUserPlaylists] = useState<Playlist[]>([]);
 	const [refreshing, setRefreshing] = useState(false);
+	const [followersCount, setFollowersCount] = useState(0);
+	const [followingCount, setFollowingCount] = useState(0);
 	const playlistSlide = useSlideIn(modalVisible);
+	const router = useRouter();
 
 	const currentUser = useSessionStore((state: any) => state.user);
 
@@ -123,6 +128,28 @@ export default function ProfileScreen() {
 	}, [currentUser]);
 
 	useFocusEffect(fetchStats);
+
+	// Compteurs abonnés / abonnements, rafraîchis à chaque retour sur l'écran
+	const fetchRelationsCount = useCallback(() => {
+		const userId = currentUser?.id;
+		if (!userId) return;
+		getUserRelations(userId).then((res) => {
+			if (!res.success) return;
+			setFollowersCount(res.data?.followers?.length ?? 0);
+			setFollowingCount(res.data?.following?.length ?? 0);
+		});
+	}, [currentUser]);
+
+	useFocusEffect(fetchRelationsCount);
+
+	const openRelations = (type: "followers" | "following") => {
+		const userId = currentUser?.id;
+		if (!userId) return;
+		router.push({
+			pathname: "/user/[id]/friends",
+			params: { id: String(userId), type }
+		});
+	};
 
 	const fetchData = async (userId: string) => {
 		try {
@@ -234,14 +261,32 @@ export default function ProfileScreen() {
 
 				{/* Stats */}
 				<View style={styles.statsRow}>
-					{/* <TouchableOpacity style={styles.statItem}>
-						<Text style={styles.statNum}>{follower}142</Text>
-						<Text style={styles.statLabel}>Abonnés</Text>
+					<TouchableOpacity
+						style={styles.statItem}
+						onPress={() => openRelations("followers")}>
+						<Text style={styles.statNum}>
+							{formatCount(followersCount)}
+						</Text>
+						<Text
+							style={styles.statLabel}
+							numberOfLines={1}
+							adjustsFontSizeToFit>
+							Abonnés
+						</Text>
 					</TouchableOpacity>
-					<TouchableOpacity style={styles.statItem}>
-						<Text style={styles.statNum}>{follow}89</Text>
-						<Text style={styles.statLabel}>Abonnements</Text>
-					</TouchableOpacity> */}
+					<TouchableOpacity
+						style={styles.statItem}
+						onPress={() => openRelations("following")}>
+						<Text style={styles.statNum}>
+							{formatCount(followingCount)}
+						</Text>
+						<Text
+							style={styles.statLabel}
+							numberOfLines={1}
+							adjustsFontSizeToFit>
+							Abonnements
+						</Text>
+					</TouchableOpacity>
 					<View style={styles.statItem}>
 						<Text style={styles.statNum}>{totalMovies}</Text>
 						<Text style={styles.statLabel}>Films</Text>
@@ -276,11 +321,6 @@ export default function ProfileScreen() {
 							label: "Notifications",
 							icon: "notifications",
 							route: "/notifs"
-						},
-						{
-							label: "Relations",
-							icon: "people",
-							route: `/user/${currentUser?.id}/friends`
 						},
 						{
 							label: "Paramètres",

@@ -1,20 +1,28 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { useFocusEffect } from "@react-navigation/native";
-import { ScrollView, View, Text, Image, RefreshControl } from "react-native";
+import {
+	ScrollView,
+	View,
+	Text,
+	Image,
+	RefreshControl,
+	TouchableOpacity
+} from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 
 import styles from "../styles/UserScreenStyle";
 import CarouselWatchList from "../components/CarouselWatchList";
 import { playlistSections } from "../utils/playlistSections";
+import { formatCount } from "../utils/formatCount";
 import { ErrorMessage } from "../components/ErrorMessage";
-import { getUserProfile } from "../services/ProfileService";
+import { getUserProfile, getUserRelations } from "../services/ProfileService";
 import {
 	getMovieRuntime,
 	getUserPlaylists
 } from "@/src/services/PlaylistService";
 
 import Playlist from "../models/Playlist";
-import { useLocalSearchParams } from "expo-router";
+import { useLocalSearchParams, useRouter } from "expo-router";
 import { followUser } from "@/src/services/UserService";
 import Toast from "react-native-toast-message";
 import BtnRow from "@/src/components/BtnRow";
@@ -54,6 +62,9 @@ export default function UserScreen() {
 	const [refreshing, setRefreshing] = useState(false);
 	const [userFollowed, setUserFollowed] = useState(false);
 	const [followButtonDisabled, setFollowButtonDisabled] = useState(false);
+	const [followersCount, setFollowersCount] = useState(0);
+	const [followingCount, setFollowingCount] = useState(0);
+	const router = useRouter();
 
 	const { id }: { id: string } = useLocalSearchParams();
 
@@ -89,6 +100,28 @@ export default function UserScreen() {
 
 	useFocusEffect(fetchStats);
 
+	// Compteurs abonnés / abonnements, rafraîchis à chaque retour sur l'écran
+	const fetchRelationsCount = useCallback(() => {
+		const userId = id;
+		if (!userId) return;
+		getUserRelations(userId).then((res) => {
+			if (!res.success) return;
+			setFollowersCount(res.data?.followers?.length ?? 0);
+			setFollowingCount(res.data?.following?.length ?? 0);
+		});
+	}, [id]);
+
+	useFocusEffect(fetchRelationsCount);
+
+	const openRelations = (type: "followers" | "following") => {
+		const userId = id;
+		if (!userId) return;
+		router.push({
+			pathname: "/user/[id]/friends",
+			params: { id: String(userId), type }
+		});
+	};
+
 	const fetchData = async (userId: string) => {
 		try {
 			const [profileRes, playlistRes] = await Promise.allSettled([
@@ -114,6 +147,10 @@ export default function UserScreen() {
 			setFollowButtonDisabled(true);
 			const result = await followUser(id);
 			if (result.success) {
+				// Mon abonnement change le nombre d'abonnés de ce profil
+				setFollowersCount((c) =>
+					Math.max(0, c + (userFollowed ? -1 : 1))
+				);
 				setUserFollowed(!userFollowed);
 			} else {
 				Toast.show({
@@ -208,14 +245,32 @@ export default function UserScreen() {
 
 				{/* Stats */}
 				<View style={styles.statsRow}>
-					{/* <TouchableOpacity style={styles.statItem}>
-						<Text style={styles.statNum}>{follower}142</Text>
-						<Text style={styles.statLabel}>Abonnés</Text>
+					<TouchableOpacity
+						style={styles.statItem}
+						onPress={() => openRelations("followers")}>
+						<Text style={styles.statNum}>
+							{formatCount(followersCount)}
+						</Text>
+						<Text
+							style={styles.statLabel}
+							numberOfLines={1}
+							adjustsFontSizeToFit>
+							Abonnés
+						</Text>
 					</TouchableOpacity>
-					<TouchableOpacity style={styles.statItem}>
-						<Text style={styles.statNum}>{follow}89</Text>
-						<Text style={styles.statLabel}>Abonnements</Text>
-					</TouchableOpacity> */}
+					<TouchableOpacity
+						style={styles.statItem}
+						onPress={() => openRelations("following")}>
+						<Text style={styles.statNum}>
+							{formatCount(followingCount)}
+						</Text>
+						<Text
+							style={styles.statLabel}
+							numberOfLines={1}
+							adjustsFontSizeToFit>
+							Abonnements
+						</Text>
+					</TouchableOpacity>
 					<View style={styles.statItem}>
 						<Text style={styles.statNum}>{totalMovies}</Text>
 						<Text style={styles.statLabel}>Films</Text>
@@ -244,11 +299,6 @@ export default function UserScreen() {
 							label: "Commentaires",
 							icon: "chatbubble",
 							route: "/commentary"
-						},
-						{
-							label: "Relations",
-							icon: "people",
-							route: `/user/${id}/friends`
 						}
 					]}
 				/>
