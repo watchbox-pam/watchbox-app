@@ -42,7 +42,6 @@ app-example
 .vscode
 
 bun.lockb
-package-lock.json
 yarn.lock
 
 #exceptions

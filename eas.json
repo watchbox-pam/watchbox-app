@@ -13,7 +13,7 @@
 		},
 		"production": {
 			"autoIncrement": true,
-			"node": "20.19.4"
+			"node": "22.14.0"
 		}
 	},
 	"submit": {
