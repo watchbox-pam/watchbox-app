@@ -32,6 +32,7 @@ import MediaTypeSwitch, {
 	MediaType
 } from "../components/common/MediaTypeSwitch";
 import Quizz from "../components/quiz/QuizzButton";
+import ChatButton from "../components/chat/ChatButton";
 import { BackgroundLine } from "../assets/background/BackgroundLine";
 import WatchboxLoader from "@/src/components/common/WatchboxLoader";
 
@@ -274,6 +275,8 @@ export default function HomeScreen() {
 					/>
 					<IconCalendar />
 				</View>
+
+				<ChatButton />
 
 				{loading ? (
 					<View style={styles.sectionLoading} testID="loading">

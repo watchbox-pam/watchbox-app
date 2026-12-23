@@ -14,8 +14,13 @@ import RecommendationIcon from "@/src/components/icons/RecommendationIcon";
 import SwipeIcon from "@/src/components/icons/SwipeIcon";
 //import CalendarIcon from "@/src/components/icons/CalendarIcon";
 import ProfileIcon from "@/src/components/icons/ProfileIcon";
+import ChatIcon from "@/src/components/icons/ChatIcon";
+import { CHAT_ENABLED } from "@/src/utils/featureFlags";
 
-const VISIBLE_TABS = ["index", "search", "recommendation", "swipe", "profile"];
+// L'onglet du chat (essai IA) n'apparaît que si EXPO_PUBLIC_CHAT_ENABLED="true"
+const VISIBLE_TABS = CHAT_ENABLED
+	? ["index", "search", "recommendation", "chat", "swipe", "profile"]
+	: ["index", "search", "recommendation", "swipe", "profile"];
 
 const PADDING = 16;
 const SCREEN_WIDTH = Dimensions.get("window").width;
@@ -108,6 +113,8 @@ export default function CustomNavBar({
 							<SearchIcon color={color} size={35} />
 						) : route.name === "recommendation" ? (
 							<RecommendationIcon color={color} size={35} />
+						) : route.name === "chat" ? (
+							<ChatIcon color={color} size={35} />
 						) : route.name === "swipe" ? (
 							<SwipeIcon color={color} size={35} />
 						) : (

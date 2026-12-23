@@ -2,6 +2,7 @@ import { Redirect, Tabs } from "expo-router";
 import { View } from "react-native";
 import useSessionStore from "@/src/zustand/sessionStore";
 import CustomTabBar from "@/src/components/common/CustomNavBar";
+import { CHAT_ENABLED } from "@/src/utils/featureFlags";
 
 export default function TabLayout() {
 	const isLoggedIn = useSessionStore((state: any) => state.isLoggedIn);
@@ -36,6 +37,14 @@ export default function TabLayout() {
 					name="recommendation"
 					options={{
 						title: ""
+					}}
+				/>
+				<Tabs.Screen
+					name="chat"
+					options={{
+						title: "",
+						// Onglet visible seulement si le chat est activé
+						href: CHAT_ENABLED ? undefined : null
 					}}
 				/>
 				<Tabs.Screen
