@@ -24,6 +24,7 @@ import Provider from "@/src/models/Provider";
 import useFiltersStore from "@/src/zustand/filtersStore";
 import { ErrorMessage } from "../components/common/ErrorMessage";
 import Entypo from "@expo/vector-icons/Entypo";
+import { Ionicons } from "@expo/vector-icons";
 import MovieSearchResult from "@/src/components/search/MovieSearchResult";
 import PersonSearchResult from "@/src/components/search/PersonSearchResult";
 import SerieSearchResult from "@/src/components/search/SerieSearchResult";
@@ -323,6 +324,13 @@ export default function SearchScreen() {
 			<Header title="Recherche" />
 			{/* Search input and button */}
 			<View style={styles.topSection}>
+				<TouchableOpacity
+					onPress={() => search()}
+					style={styles.BtnSearch}
+					accessibilityRole="button"
+					accessibilityLabel="Lancer la recherche">
+					<Ionicons name="search" size={20} color="#c0d4f0" />
+				</TouchableOpacity>
 				<View style={styles.searchInputContainer}>
 					<TextInput
 						style={styles.input}
@@ -332,7 +340,7 @@ export default function SearchScreen() {
 						}}
 						value={searchTerm}
 						placeholder="Rechercher..."
-						placeholderTextColor="#888"
+						placeholderTextColor="#8A9BB5"
 						onSubmitEditing={() => search()}
 						returnKeyType="search"
 						onFocus={() => {
@@ -358,7 +366,7 @@ export default function SearchScreen() {
 								setActors([]);
 								setUsers([]);
 							}}>
-							<Entypo name="cross" size={20} color="black" />
+							<Entypo name="cross" size={20} color="#c0d4f0" />
 						</TouchableOpacity>
 					)}
 					{/* Suggestions dropdown */}
@@ -377,12 +385,6 @@ export default function SearchScreen() {
 						</View>
 					)}
 				</View>
-
-				<TouchableOpacity
-					onPress={() => search()}
-					style={styles.BtnSearch}>
-					<Entypo name="magnifying-glass" size={20} color="#000" />
-				</TouchableOpacity>
 			</View>
 
 			{/* Filter selection horizontal list */}
@@ -421,10 +423,15 @@ export default function SearchScreen() {
 							styles.activeProviderFilterButton
 					]}
 					onPress={() => setShowProviderFilter(!showProviderFilter)}>
+					<Ionicons
+						name="options-outline"
+						size={16}
+						color="#FFFFFF"
+					/>
 					<Text style={styles.providerFilterText}>
 						{selectedProviders.length > 0
-							? `Filtres (${selectedProviders.length})`
-							: "Filtres"}
+							? `Plateformes (${selectedProviders.length})`
+							: "Plateformes"}
 					</Text>
 				</TouchableOpacity>
 			</View>
@@ -434,7 +441,7 @@ export default function SearchScreen() {
 				<View style={styles.providerFilterContainer}>
 					<View style={styles.providerFilterHeader}>
 						<Text style={styles.providerFilterTitle}>
-							Plateformes
+							Mes plateformes
 						</Text>
 						<TouchableOpacity
 							onPress={async () =>

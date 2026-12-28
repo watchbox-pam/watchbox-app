@@ -5,35 +5,39 @@ const styles = StyleSheet.create({
 		flex: 1,
 		backgroundColor: "#0A1E38",
 		margin: 0,
-		padding: 0,
-		paddingTop: 20
+		padding: 0
 	},
 	topSection: {
-		marginHorizontal: 10,
-		width: "auto",
+		marginHorizontal: 20,
 		flexDirection: "row",
-		justifyContent: "space-between",
-		marginBottom: 10,
-		backgroundColor: "#fff",
+		alignItems: "center",
+		height: 50,
+		marginBottom: 6,
+		backgroundColor: "#0F2E57",
 		borderWidth: 1,
-		borderRadius: 8
+		borderColor: "#AC2821",
+		borderRadius: 14,
+		zIndex: 10
 	},
 	input: {
-		color: "#000",
-		paddingLeft: 20,
-		marginRight: 5,
-		height: 40,
+		color: "#FFFFFF",
+		fontSize: 15,
+		paddingRight: 36,
+		height: 48,
 		width: "100%"
 	},
 	clearButton: {
 		position: "absolute",
-		right: 4,
-		top: "40%",
-		transform: [{ translateY: -10 }],
+		right: 8,
+		top: 0,
+		bottom: 0,
+		justifyContent: "center",
 		padding: 4
 	},
 	BtnSearch: {
-		paddingHorizontal: 12,
+		paddingLeft: 16,
+		paddingRight: 10,
+		height: "100%",
 		alignItems: "center",
 		justifyContent: "center"
 	},
@@ -49,25 +53,29 @@ const styles = StyleSheet.create({
 	suggestionsContainer: {
 		position: "absolute",
 		top: "100%",
-		left: 0,
-		right: 0,
-		backgroundColor: "#1a1a1a",
-		borderRadius: 8,
-		marginTop: 4,
+		left: -46,
+		right: -1,
+		backgroundColor: "#0F2E57",
+		borderWidth: 1,
+		borderColor: "#1f4a80",
+		borderRadius: 14,
+		marginTop: 8,
 		maxHeight: 300,
+		overflow: "hidden",
 		zIndex: 1000,
-		elevation: 5,
+		elevation: 8,
 		shadowColor: "#000",
-		shadowOffset: { width: 0, height: 2 },
-		shadowOpacity: 0.25,
-		shadowRadius: 3.84
+		shadowOffset: { width: 0, height: 6 },
+		shadowOpacity: 0.35,
+		shadowRadius: 10
 	},
 	suggestionItem: {
 		flexDirection: "row",
 		alignItems: "center",
-		padding: 12,
+		paddingVertical: 13,
+		paddingHorizontal: 16,
 		borderBottomWidth: 1,
-		borderBottomColor: "#333"
+		borderBottomColor: "#1B2F4D"
 	},
 	suggestionImage: {
 		width: 40,
@@ -86,37 +94,39 @@ const styles = StyleSheet.create({
 	},
 
 	filterSection: {
-		margin: 10,
+		marginHorizontal: 20,
+		marginTop: 12,
+		marginBottom: 8,
 		flexDirection: "row",
-		justifyContent: "space-between",
 		alignItems: "center",
-		marginVertical: 5
+		gap: 8
 	},
 	listFilters: {
-		flexDirection: "row",
-		marginBottom: 0
+		flexGrow: 0,
+		flexShrink: 1
 	},
 	filterContainer: {
-		flex: 1,
-		borderWidth: 0.5,
-		borderColor: "#AC2821",
-		borderRadius: 5,
-		marginRight: 10,
-		paddingHorizontal: 15,
-		height: 35
+		borderWidth: 1,
+		borderColor: "#1B2F4D",
+		backgroundColor: "#0d2240",
+		borderRadius: 999,
+		marginRight: 8,
+		paddingHorizontal: 16,
+		height: 36,
+		justifyContent: "center"
 	},
 	selectedFilterContainer: {
-		backgroundColor: "#fff",
-		borderWidth: 0.5,
-		borderColor: "#000"
+		backgroundColor: "#13396A",
+		borderColor: "#AC2821"
 	},
 	filter: {
-		color: "#fff",
-		margin: "auto",
-		fontSize: 16
+		color: "#FFFFFF",
+		fontSize: 13,
+		fontWeight: "500"
 	},
 	selectedFilter: {
-		color: "#000"
+		color: "#FFFFFF",
+		fontWeight: "600"
 	},
 	contInfo: {
 		flex: 1,
@@ -146,18 +156,18 @@ const styles = StyleSheet.create({
 		alignItems: "flex-start"
 	},
 	resultTitle: {
-		color: "#EBDDFF",
+		color: "#FFFFFF",
 		fontWeight: "bold",
-		fontSize: 25,
+		fontSize: 20,
 		flexWrap: "wrap",
 		width: "100%"
 	},
 	resultDetails: {
-		color: "#fff",
+		color: "#c0d4f0",
 		fontSize: 14
 	},
 	resultDetailsOverview: {
-		color: "#fff",
+		color: "#c0d4f0",
 		fontSize: 14,
 		marginTop: 5
 	},
@@ -167,20 +177,23 @@ const styles = StyleSheet.create({
 	separator: {
 		width: "100%",
 		height: 1,
-		backgroundColor: "#EBDDFF",
+		backgroundColor: "#1B2F4D",
 		marginVertical: 10
 	},
 	NoResult: {
-		margin: "auto",
-		height: "100%",
-		fontSize: 30
+		textAlign: "center",
+		marginTop: 48,
+		marginHorizontal: 20,
+		fontSize: 16,
+		color: "#8A9BB5"
 	},
 	sectionTitle: {
 		marginHorizontal: 20,
-		fontSize: 24,
-		color: "#fff",
-		marginVertical: 10,
-		fontWeight: "bold"
+		fontSize: 22,
+		color: "#FFFFFF",
+		marginTop: 16,
+		marginBottom: 10,
+		fontWeight: "600"
 	},
 	loadingContainer: {
 		flex: 1,
@@ -189,27 +202,33 @@ const styles = StyleSheet.create({
 	},
 	// Provider filter button styles
 	providerFilterButton: {
-		backgroundColor: "transparent",
-		paddingHorizontal: 15,
-		borderRadius: 5,
-		borderWidth: 0.5,
-		borderColor: "#AC2821",
-		height: 35
+		flexDirection: "row",
+		alignItems: "center",
+		gap: 6,
+		backgroundColor: "#0d2240",
+		paddingHorizontal: 14,
+		borderRadius: 999,
+		borderWidth: 1,
+		borderColor: "#1B2F4D",
+		height: 36
 	},
 	activeProviderFilterButton: {
-		backgroundColor: "#AC2821",
+		backgroundColor: "#13396A",
 		borderColor: "#AC2821"
 	},
 	providerFilterText: {
-		color: "#fff",
-		fontSize: 16,
-		margin: "auto"
+		color: "#FFFFFF",
+		fontSize: 13,
+		fontWeight: "500"
 	},
 	// Provider filter modal styles
 	providerFilterContainer: {
-		backgroundColor: "#192841",
-		borderRadius: 10,
-		padding: 15,
+		backgroundColor: "#0F2E57",
+		borderWidth: 1,
+		borderColor: "#1f4a80",
+		borderRadius: 16,
+		padding: 16,
+		marginHorizontal: 20,
 		marginBottom: 10
 	},
 	providerFilterHeader: {
@@ -219,27 +238,28 @@ const styles = StyleSheet.create({
 		marginBottom: 15
 	},
 	providerFilterTitle: {
-		color: "#fff",
+		color: "#FFFFFF",
 		fontSize: 18,
-		fontWeight: "bold"
+		fontWeight: "600"
 	},
 	clearText: {
-		color: "#AC2821",
-		fontSize: 14
+		color: "#ff8a80",
+		fontSize: 13,
+		fontWeight: "600"
 	},
 	providerList: {
 		flexDirection: "row",
 		marginBottom: 15
 	},
 	providerItem: {
-		width: 80,
-		height: 80,
-		borderRadius: 10,
+		width: 64,
+		height: 64,
+		borderRadius: 14,
 		marginRight: 10,
 		justifyContent: "center",
 		alignItems: "center",
-		backgroundColor: "#0F1C2E",
-		borderWidth: 1,
+		backgroundColor: "#0d2240",
+		borderWidth: 2,
 		borderColor: "transparent"
 	},
 	selectedProviderItem: {
@@ -247,9 +267,9 @@ const styles = StyleSheet.create({
 		borderWidth: 2
 	},
 	providerLogo: {
-		width: 60,
-		height: 60,
-		borderRadius: 5
+		width: 52,
+		height: 52,
+		borderRadius: 12
 	},
 	providerName: {
 		color: "#fff",
@@ -263,9 +283,9 @@ const styles = StyleSheet.create({
 	},
 	providerFilterApplyButton: {
 		backgroundColor: "#AC2821",
-		paddingHorizontal: 20,
+		paddingHorizontal: 22,
 		paddingVertical: 10,
-		borderRadius: 5
+		borderRadius: 999
 	},
 	providerFilterApplyText: {
 		color: "#fff",

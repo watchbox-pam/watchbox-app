@@ -4,7 +4,7 @@ import IconCalendar from "@/src/components/icons/IconCalendar";
 import styles from "@/src/styles/HeaderStyle";
 import StyledText from "@/src/components/common/StyledText";
 
-// "left" replaces the title (e.g. the Films / Séries switch of the home)
+// Titre d'écran aligné à gauche + bouton calendrier ; "left" remplace le titre
 const Header = ({ title, left }: { title?: string; left?: ReactNode }) => {
 	return (
 		<View style={styles.container}>

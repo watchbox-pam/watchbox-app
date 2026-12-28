@@ -7,3 +7,9 @@ jest.mock("@/src/components/common/WatchboxLoader", () => {
 		default: ({ testID, style }) => <View testID={testID} style={style} />
 	};
 });
+
+// useSafeAreaInsets (en-têtes, barre de navigation) : valeurs fixes en test, sans SafeAreaProvider
+jest.mock(
+	"react-native-safe-area-context",
+	() => require("react-native-safe-area-context/jest/mock").default
+);
