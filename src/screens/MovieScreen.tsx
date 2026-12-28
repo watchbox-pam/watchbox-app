@@ -1,13 +1,17 @@
-import { useLocalSearchParams } from "expo-router";
+import { router, useLocalSearchParams, useNavigation } from "expo-router";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
 	Animated,
 	Image,
 	ScrollView,
+	Text,
+	TouchableOpacity,
 	View,
 	RefreshControl
 } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
+import { Ionicons } from "@expo/vector-icons";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import YoutubePlayer from "react-native-youtube-iframe";
 import { Provider } from "react-native-paper";
 import {
@@ -16,28 +20,45 @@ import {
 	trackMovieOpened
 } from "@/src/services/AnalyticsService";
 
-import BackButton from "@/src/components/common/BackButton";
 import { usePlaylistActions } from "@/src/hooks/usePlaylistActions";
-import Tag from "@/src/components/common/Tag";
+import { useQuickPlaylist } from "@/src/hooks/useQuickPlaylist";
 import StyledText from "@/src/components/common/StyledText";
-import TagList from "@/src/components/common/TagList";
 import CarouselProviders from "@/src/components/carousel/CarouselProviders";
 import CarouselCasting from "@/src/components/carousel/CarouselCasting";
 
-import styles from "@/src/styles/MovieDetailStyle";
+import styles, { COLORS } from "@/src/styles/MovieScreenStyle";
 import MovieComments from "@/src/components/comments/MovieComments";
 import MovieRating from "@/src/components/rating/MovieRating";
 import { fetchMovieDetails } from "@/src/services/MovieDetailService";
 import useSessionStore from "../zustand/sessionStore";
 import { ErrorMessage } from "../components/common/ErrorMessage";
-import BtnRow from "../components/common/BtnRow";
 import PlaylistPickerModal from "../components/playlist/PlaylistPickerModal";
 import WatchboxLoader from "@/src/components/common/WatchboxLoader";
+
+const TMDB_IMAGE = "https://image.tmdb.org/t/p/original";
+const OVERVIEW_LINES = 4;
+
+// Durée au format « 1 h 55 »
+const formatRuntime = (minutes: number) => {
+	const hours = Math.floor(minutes / 60);
+	const rest = minutes % 60;
+	return hours > 0
+		? `${hours} h ${String(rest).padStart(2, "0")}`
+		: `${rest} min`;
+};
 
 export default function MovieScreen() {
 	const [loading, setLoading] = useState(true);
 	const [error, setError] = useState(false);
+	const [overviewExpanded, setOverviewExpanded] = useState(false);
 	const { id }: { id: string } = useLocalSearchParams();
+	const insets = useSafeAreaInsets();
+	const navigation = useNavigation();
+
+	const goBack = () => {
+		if (navigation.canGoBack()) router.back();
+		else router.push("/(app)/(tabs)");
+	};
 
 	const [media, setMedia] = useState<undefined | MovieProps>();
 	const movieId = Array.isArray(id) ? id[0] : id;
@@ -48,6 +69,8 @@ export default function MovieScreen() {
 
 	// Position de scroll, utilisée par MovieComments pour afficher/masquer sa barre de saisie
 	const scrollY = useRef(new Animated.Value(0)).current;
+	const scrollRef = useRef<ScrollView>(null);
+	const trailerY = useRef(0);
 
 	const currentUser = useSessionStore((state: any) => state.user);
 
@@ -92,6 +115,8 @@ export default function MovieScreen() {
 	};
 
 	const playlistActions = usePlaylistActions(Number(id));
+	const favorite = useQuickPlaylist("Favoris", Number(movieId));
+	const seen = useQuickPlaylist("Historique", Number(movieId));
 
 	useEffect(() => {
 		const userId = currentUser && currentUser.id;
@@ -108,10 +133,11 @@ export default function MovieScreen() {
 		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [id, currentUser, refreshing]);
 
-	const convertMinutesToHours = (minutes: number) => {
-		const hours = Math.floor(minutes / 60);
-		const remainingMinutes = minutes % 60;
-		return `${hours}h ${remainingMinutes}min`;
+	const scrollToTrailer = () => {
+		scrollRef.current?.scrollTo({
+			y: Math.max(trailerY.current - 16, 0),
+			animated: true
+		});
 	};
 
 	if (error) {
@@ -126,11 +152,50 @@ export default function MovieScreen() {
 		);
 	}
 
+	const year = media?.release_date
+		? new Date(media.release_date).getFullYear()
+		: null;
+	const genres: string[] = media?.genres
+		? media.genres.map((genre: any) => genre.name ?? genre)
+		: [];
+	const hasTrailer = !!media?.video_key;
+
+	const actions = [
+		{
+			label: "Favori",
+			icon: favorite.active ? "heart" : "heart-outline",
+			color: favorite.active ? COLORS.accent : COLORS.text,
+			onPress: favorite.toggle,
+			selected: favorite.active
+		},
+		{
+			label: seen.active ? "Vu ✓" : "Vu",
+			icon: seen.active ? "eye" : "eye-outline",
+			color: seen.active ? COLORS.seen : COLORS.text,
+			onPress: seen.toggle,
+			selected: seen.active
+		},
+		{
+			label: "Bande-annonce",
+			icon: "film-outline",
+			color: COLORS.text,
+			onPress: scrollToTrailer,
+			disabled: !hasTrailer
+		},
+		{
+			label: "Partager",
+			icon: "share-social-outline",
+			color: COLORS.text,
+			onPress: playlistActions.onShare
+		}
+	] as const;
+
 	return (
 		<Provider>
 			<ScrollView
+				ref={scrollRef}
 				style={styles.container}
-				contentContainerStyle={styles.contentContainer}
+				contentContainerStyle={styles.content}
 				overScrollMode="never"
 				scrollEventThrottle={16}
 				onScroll={Animated.event(
@@ -143,161 +208,225 @@ export default function MovieScreen() {
 						onRefresh={onRefresh}
 					/>
 				}>
-				<View style={styles.headers}>
-					<BackButton />
-				</View>
-
-				<View style={styles.imageBannerContainer}>
-					<LinearGradient
-						// Background Linear Gradient
-						colors={["#0A1E38", "transparent"]}
-						style={styles.shadowBottom}
-					/>
-					<Image
-						testID="movie-banner"
-						source={{
-							uri:
-								"https://image.tmdb.org/t/p/original" +
-								media?.backdrop_path
-						}}
-						style={styles.imageBanner}
-					/>
-				</View>
-
-				<View style={styles.infoContainer}>
-					<View style={styles.imagePosterContainer}>
+				{/* Bannière */}
+				<View style={styles.banner}>
+					{media?.backdrop_path ? (
 						<Image
-							testID="movie-poster"
-							source={{
-								uri:
-									"https://image.tmdb.org/t/p/original" +
-									media?.poster_path
-							}}
-							style={styles.imagePoster}
+							testID="movie-banner"
+							source={{ uri: TMDB_IMAGE + media.backdrop_path }}
+							style={styles.bannerImage}
 						/>
+					) : (
+						<View
+							testID="movie-banner"
+							style={styles.bannerPlaceholder}
+						/>
+					)}
+					<LinearGradient
+						colors={[
+							"rgba(10,30,56,0.35)",
+							"rgba(10,30,56,0)",
+							"rgba(10,30,56,0.85)",
+							COLORS.background
+						]}
+						locations={[0, 0.35, 0.82, 1]}
+						style={styles.bannerGradient}
+					/>
+					<View
+						style={[
+							styles.header,
+							{ top: Math.max(insets.top - 8, 8) }
+						]}>
+						<TouchableOpacity
+							style={styles.roundButton}
+							onPress={goBack}
+							accessibilityRole="button"
+							accessibilityLabel="Retour">
+							<Ionicons
+								name="arrow-back"
+								size={22}
+								color={COLORS.text}
+							/>
+						</TouchableOpacity>
+						<TouchableOpacity
+							style={styles.roundButton}
+							onPress={playlistActions.openModal}
+							accessibilityRole="button"
+							accessibilityLabel="Ajouter à une playlist">
+							<Ionicons
+								name="add"
+								size={24}
+								color={COLORS.text}
+							/>
+						</TouchableOpacity>
 					</View>
-					<View style={styles.infoDiv} testID="movie-info">
+				</View>
+
+				{/* Affiche + titre */}
+				<View style={styles.hero}>
+					<Image
+						testID="movie-poster"
+						source={{ uri: TMDB_IMAGE + media?.poster_path }}
+						style={styles.poster}
+					/>
+					<View style={styles.heroInfo} testID="movie-info">
 						<StyledText
 							style={styles.title}
-							numberOfLines={2}
-							ellipsizeMode="tail"
+							numberOfLines={3}
 							adjustsFontSizeToFit>
 							{media?.title}
 						</StyledText>
-
-						<StyledText style={styles.text}>
-							{media?.runtime
-								? convertMinutesToHours(Number(media?.runtime))
-								: "duration inconnue"}{" "}
-							•
-							{media?.release_date
-								? ` ${new Date(media.release_date).toLocaleDateString("fr-FR")}`
-								: ""}
-						</StyledText>
-
-						{media?.age_restriction && (
-							<Tag style={styles.tagAgeContainer}>
-								<StyledText style={styles.textTag}>
-									{media?.age_restriction === "TP"
-										? "Tout public"
-										: `+${media?.age_restriction}`}
-								</StyledText>
-							</Tag>
-						)}
-
-						<TagList
-							testID="movie-tags"
-							tags={
-								media?.genres
-									? media.genres.map(
-											(genre: any) => genre.name
-										)
-									: []
-							}
-						/>
+						<View style={styles.metaRow}>
+							<Text style={styles.metaText}>
+								{[
+									year,
+									media?.runtime
+										? formatRuntime(Number(media.runtime))
+										: null
+								]
+									.filter(Boolean)
+									.join("  ·  ")}
+							</Text>
+							{media?.age_restriction ? (
+								<View style={styles.ageTag}>
+									<Text style={styles.ageText}>
+										{media.age_restriction === "TP"
+											? "Tout public"
+											: String(
+													media.age_restriction
+												).replace(/\+?$/, "+")}
+									</Text>
+								</View>
+							) : null}
+						</View>
 					</View>
 				</View>
 
-				{!media?.providers || media?.providers.length <= 0 ? null : (
-					<View style={styles.providersContainer}>
-						<StyledText>ou regarder ?</StyledText>
-						<CarouselProviders
-							providers={media?.providers}
-							link={media?.providers_link}
-							testID="carousel-providers"
-						/>
+				{/* Genres en pastilles */}
+				{genres.length > 0 && (
+					<View style={styles.genres} testID="movie-tags">
+						{genres.map((genre) => (
+							<View key={genre} style={styles.genrePill}>
+								<Text style={styles.genreText}>{genre}</Text>
+							</View>
+						))}
 					</View>
 				)}
 
-				<View testID="movie-overview" style={{ marginBottom: 20 }}>
-					<StyledText style={styles.description} ellipsizeMode="tail">
-						{media?.overview
-							? media.overview
-							: "Aucune description disponible pour ce film."}
-					</StyledText>
+				{/* Favori / Vu / Bande-annonce / Partager */}
+				<View style={styles.actions}>
+					{actions.map((action) => {
+						const disabled =
+							"disabled" in action && action.disabled;
+						return (
+							<TouchableOpacity
+								key={action.label}
+								style={[
+									styles.action,
+									disabled && styles.actionDisabled
+								]}
+								onPress={action.onPress}
+								disabled={disabled}
+								activeOpacity={0.7}
+								accessibilityRole="button"
+								accessibilityLabel={action.label}
+								accessibilityState={{
+									selected:
+										"selected" in action
+											? action.selected
+											: undefined,
+									disabled
+								}}>
+								<Ionicons
+									name={action.icon}
+									size={26}
+									color={action.color}
+								/>
+								<Text
+									style={styles.actionLabel}
+									numberOfLines={1}>
+									{action.label}
+								</Text>
+							</TouchableOpacity>
+						);
+					})}
 				</View>
 
-				{/* Bouton */}
+				<View style={styles.divider} />
 
-				<BtnRow
-					items={[
-						{
-							label: "Aimé",
-							icon: "heart-outline",
-							iconActive: "heart",
-							toggle: true,
-							onPress: () => {
-								/* logique like */
-							}
-						},
-						{
-							label: "Pas pour moi",
-							icon: "ban-outline",
-							iconActive: "ban",
-							toggle: true,
-							onPress: () => {
-								/* logique dislike */
-							}
-						},
-						{
-							label: "Ajouter à",
-							icon: "add",
-							onPress: playlistActions.openModal
-						},
-						{
-							label: "Partager",
-							icon: "share-social",
-							onPress: playlistActions.onShare
-						}
-					]}
-				/>
+				{/* Où regarder */}
+				{media?.providers && media.providers.length > 0 ? (
+					<View style={styles.section}>
+						<StyledText style={styles.sectionTitle}>
+							Où regarder ?
+						</StyledText>
+						<CarouselProviders
+							providers={media.providers}
+							link={media.providers_link}
+							testID="carousel-providers"
+						/>
+					</View>
+				) : null}
+
+				{/* Synopsis */}
+				<View style={styles.section}>
+					<StyledText style={styles.sectionTitle}>
+						Synopsis
+					</StyledText>
+					<View testID="movie-overview">
+						<Text
+							style={styles.overview}
+							numberOfLines={
+								overviewExpanded ? undefined : OVERVIEW_LINES
+							}>
+							{media?.overview
+								? media.overview
+								: "Aucune description disponible pour ce film."}
+						</Text>
+					</View>
+					{media?.overview && media.overview.length > 180 ? (
+						<Text
+							style={styles.readMore}
+							onPress={() => setOverviewExpanded((v) => !v)}
+							accessibilityRole="button">
+							{overviewExpanded ? "Réduire" : "Lire la suite"}
+						</Text>
+					) : null}
+				</View>
 
 				<MovieRating target={reviewTarget} />
 
-				{media?.video_key ? (
-					<View style={styles.videoContainer} testID="movie-video">
-						<StyledText style={styles.textCasting}>
-							Bande annonce
+				{/* Bande-annonce */}
+				{hasTrailer ? (
+					<View
+						style={styles.section}
+						testID="movie-video"
+						onLayout={(e) => {
+							trailerY.current = e.nativeEvent.layout.y;
+						}}>
+						<StyledText style={styles.sectionTitle}>
+							Bande-annonce
 						</StyledText>
 						<YoutubePlayer
-							height={275}
+							height={200}
 							play={false}
 							videoId={media?.video_key}
 						/>
 					</View>
 				) : null}
 
-				<View style={styles.castingContainer}>
-					<StyledText style={styles.textCasting}>Casting</StyledText>
+				{/* Casting */}
+				<View style={styles.section}>
+					<StyledText style={styles.sectionTitle}>Casting</StyledText>
 					<CarouselCasting
 						cast={media?.casting}
 						testID="carousel-casting"
 					/>
 
-					<View style={styles.directorContainer}>
+					<View style={styles.people}>
 						{media?.director && (
 							<View testID="movie-director">
-								<StyledText style={styles.textCasting}>
+								<StyledText style={styles.sectionTitle}>
 									Réalisateur
 								</StyledText>
 								<CarouselCasting cast={[media?.director]} />
@@ -306,7 +435,7 @@ export default function MovieScreen() {
 
 						{media?.composer && (
 							<View testID="movie-composer">
-								<StyledText style={styles.textCasting}>
+								<StyledText style={styles.sectionTitle}>
 									Compositeur
 								</StyledText>
 								<CarouselCasting cast={[media?.composer]} />
@@ -317,7 +446,7 @@ export default function MovieScreen() {
 				<MovieComments target={reviewTarget} scrollY={scrollY} />
 			</ScrollView>
 
-			{/* Modal sélection playlist (déclenché par BtnRow "Ajouter à") */}
+			{/* Modal sélection playlist (bouton + en haut à droite) */}
 			<PlaylistPickerModal actions={playlistActions} />
 		</Provider>
 	);

@@ -7,6 +7,7 @@ import {
 import CarouselPoster from "../components/carousel/CarouselPoster";
 import CarouselBigPoster from "../components/carousel/CarouselBigPoster";
 import {
+	Image,
 	View,
 	ScrollView,
 	RefreshControl,
@@ -27,13 +28,15 @@ import {
 } from "@/src/services/RecommendationService";
 import { buildHomeSections } from "@/src/utils/homeSections";
 import { ErrorMessage } from "../components/common/ErrorMessage";
-import IconCalendar from "@/src/components/icons/IconCalendar";
 import MediaTypeSwitch, {
 	MediaType
 } from "../components/common/MediaTypeSwitch";
 import Quizz from "../components/quiz/QuizzButton";
 import ChatButton from "../components/chat/ChatButton";
+import { router } from "expo-router";
 import { BackgroundLine } from "../assets/background/BackgroundLine";
+import { Ionicons } from "@expo/vector-icons";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import WatchboxLoader from "@/src/components/common/WatchboxLoader";
 
 type PopularWindow = "day" | "week";
@@ -59,6 +62,7 @@ type HomeSeries = {
 };
 
 export default function HomeScreen() {
+	const insets = useSafeAreaInsets();
 	const [mediaType, setMediaType] = useState<MediaType>("movie");
 	const [popularWindow, setPopularWindow] = useState<PopularWindow>("day");
 	// Both homes are kept once loaded, so switching back is instant
@@ -175,6 +179,21 @@ export default function HomeScreen() {
 		);
 	}
 
+	// « Parce que vous avez aimé Interstellar » : le titre du film ressort en rouge clair
+	const renderSectionTitle = (title: string) => {
+		const marker = "aimé ";
+		const at = title.indexOf(marker);
+		if (at < 0) return title;
+		return (
+			<>
+				{title.slice(0, at + marker.length)}
+				<Text style={styles.titleHighlight}>
+					{title.slice(at + marker.length)}
+				</Text>
+			</>
+		);
+	};
+
 	// Section title with the Aujourd'hui / Cette semaine toggle
 	const renderPopularTitle = (title: string) => (
 		<View style={styles.TitleRow}>
@@ -214,7 +233,7 @@ export default function HomeScreen() {
 				) : (
 					<View style={styles.TitleWatchList}>
 						<StyledText style={styles.MainTitleWatchList}>
-							{section.title}
+							{renderSectionTitle(section.title)}
 						</StyledText>
 						{section.kind === "for-you" && (
 							<StyledText style={styles.SubTitleWatchList}>
@@ -268,12 +287,53 @@ export default function HomeScreen() {
 				<BackgroundLine />
 				<BackgroundLine />
 
-				<View style={styles.topBar}>
+				<View
+					style={[
+						styles.header,
+						{ paddingTop: Math.max(insets.top - 12, 8) }
+					]}>
+					<View style={styles.brand}>
+						<Image
+							source={require("@/src/assets/images/watchbox-logo.png")}
+							style={styles.brandLogo}
+							resizeMode="contain"
+							accessibilityIgnoresInvertColors
+						/>
+						<StyledText style={styles.logo}>WatchBox</StyledText>
+					</View>
+					<View style={styles.headerActions}>
+						<TouchableOpacity
+							style={styles.roundButton}
+							onPress={() =>
+								router.push("/(app)/(tabs)/calendar" as any)
+							}
+							accessibilityRole="button"
+							accessibilityLabel="Calendrier des sorties">
+							<Ionicons
+								name="calendar-outline"
+								size={20}
+								color="#FFFFFF"
+							/>
+						</TouchableOpacity>
+						<TouchableOpacity
+							style={styles.roundButton}
+							onPress={() => router.push("/notifs" as any)}
+							accessibilityRole="button"
+							accessibilityLabel="Notifications">
+							<Ionicons
+								name="notifications-outline"
+								size={20}
+								color="#FFFFFF"
+							/>
+						</TouchableOpacity>
+					</View>
+				</View>
+
+				<View style={styles.switchRow}>
 					<MediaTypeSwitch
 						value={mediaType}
 						onChange={setMediaType}
 					/>
-					<IconCalendar />
 				</View>
 
 				<ChatButton />

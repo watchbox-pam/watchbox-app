@@ -1,4 +1,4 @@
-import { Platform, StyleSheet } from "react-native";
+import { StyleSheet } from "react-native";
 
 const styles = StyleSheet.create({
 	wrapper: {
@@ -15,49 +15,76 @@ const styles = StyleSheet.create({
 	},
 	contentContainer: {
 		alignItems: "center",
-		paddingVertical: 20
+		paddingBottom: 24
 	},
+	header: {
+		alignSelf: "stretch",
+		flexDirection: "row",
+		alignItems: "flex-start",
+		justifyContent: "space-between",
+		paddingHorizontal: 20
+	},
+	brand: { alignItems: "flex-start" },
+	brandLogo: { width: 32, height: 32, marginBottom: 2 },
+	logo: {
+		color: "#FFFFFF",
+		fontSize: 28,
+		fontWeight: "700",
+		letterSpacing: 0.5
+	},
+	headerActions: { flexDirection: "row", gap: 10 },
+	roundButton: {
+		width: 44,
+		height: 44,
+		borderRadius: 22,
+		borderWidth: 1,
+		borderColor: "#1f4a80",
+		backgroundColor: "#0F2E57",
+		alignItems: "center",
+		justifyContent: "center"
+	},
+	switchRow: {
+		alignSelf: "stretch",
+		paddingHorizontal: 20,
+		paddingTop: 18,
+		paddingBottom: 8
+	},
+	titleHighlight: { color: "#ff8a80" },
 	WatchList: {
-		width: "99%",
-		marginBottom: 10
+		width: "100%",
+		marginTop: 16
 	},
 	TitleWatchList: {
 		flex: 1,
 		flexDirection: "column",
 		alignItems: "flex-start",
-		marginLeft: 10,
-		marginBottom: 10
-	},
-	topBar: {
-		flexDirection: "row",
-		alignItems: "center",
-		justifyContent: "space-between",
-		alignSelf: "stretch",
-		marginHorizontal: 16,
-		marginTop: Platform.OS === "ios" ? 30 : 0,
-		marginBottom: 16
+		marginLeft: 20,
+		marginBottom: 12
 	},
 	TitleRow: {
 		flexDirection: "row",
 		alignItems: "center",
 		justifyContent: "space-between",
-		marginHorizontal: 10,
-		marginBottom: 10
+		marginHorizontal: 20,
+		marginBottom: 12
 	},
 	MainTitleWatchList: {
 		color: "#ffffff",
-		fontSize: 24
+		fontSize: 22,
+		fontWeight: "600"
 	},
 	SubTitleWatchList: {
-		color: "#ffffff85",
+		color: "#8A9BB5",
 		padding: 0,
-		fontSize: 14
+		fontSize: 13,
+		marginTop: 2
 	},
 	toggle: {
 		flexDirection: "row",
 		borderRadius: 16,
 		borderWidth: 1,
-		borderColor: "#ffffff40",
+		borderColor: "#1B2F4D",
+		backgroundColor: "#0d2240",
 		padding: 2
 	},
 	toggleOption: {
@@ -66,14 +93,16 @@ const styles = StyleSheet.create({
 		borderRadius: 14
 	},
 	toggleOptionActive: {
-		backgroundColor: "#ffffff"
+		backgroundColor: "#13396A",
+		borderWidth: 1,
+		borderColor: "#AC2821"
 	},
 	toggleText: {
 		color: "#ffffffb0",
 		fontSize: 12
 	},
 	toggleTextActive: {
-		color: "#0A1E38",
+		color: "#FFFFFF",
 		fontWeight: "600"
 	},
 	loading: {

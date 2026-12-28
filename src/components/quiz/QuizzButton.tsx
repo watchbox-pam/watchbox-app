@@ -9,12 +9,15 @@ export default function Quizz() {
 			<TouchableOpacity
 				style={styles.buttonquizz}
 				onPress={() => router.push("/(app)/quiz" as any)}
-				activeOpacity={0.8}>
+				activeOpacity={0.8}
+				accessibilityRole="button">
 				<View style={styles.iconQuizzButton}>
-					<MaterialIcons name="bar-chart" size={24} color="#fff" />
+					<MaterialIcons name="bar-chart" size={20} color="#fff" />
 				</View>
-				<Text style={styles.buttonText}>Choisis ton Quiz !</Text>
-				<MaterialIcons name="chevron-right" size={28} color="#fff" />
+				<View style={styles.textBlock}>
+					<Text style={styles.buttonText}>Choisis ton Quiz !</Text>
+				</View>
+				<MaterialIcons name="chevron-right" size={24} color="#c0d4f0" />
 			</TouchableOpacity>
 		</View>
 	);

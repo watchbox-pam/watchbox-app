@@ -162,9 +162,12 @@ export default function ProfileScreen() {
 			]);
 			if (profileRes.status === "fulfilled" && profileRes.value.success)
 				setProfileData(profileRes.value.data);
-			if (playlistRes.status === "fulfilled" && playlistRes.value.success)
-				setUserPlaylists(playlistRes.value.data ?? []);
-			else setUserPlaylists([]);
+			// L'API peut renvoyer autre chose qu'une liste (erreur, back injoignable) : on ne garde qu'un tableau
+			const playlists =
+				playlistRes.status === "fulfilled" && playlistRes.value.success
+					? playlistRes.value.data
+					: null;
+			setUserPlaylists(Array.isArray(playlists) ? playlists : []);
 		} catch {
 			setError(true);
 		} finally {

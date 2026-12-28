@@ -3,16 +3,16 @@ import { StyleSheet } from "react-native";
 const styles = StyleSheet.create({
 	container: {
 		height: 265,
-		paddingLeft: 10
+		paddingLeft: 20
 	},
 	itemContainer: {
-		marginRight: 5,
+		marginRight: 12,
 		alignItems: "center"
 	},
 	image: {
 		width: 170,
 		aspectRatio: 2 / 3,
-		borderRadius: 5
+		borderRadius: 14
 	},
 	title: {
 		color: "#ffffff",

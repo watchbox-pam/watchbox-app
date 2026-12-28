@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { View } from "react-native";
+import { Text, View } from "react-native";
+import StyledText from "@/src/components/common/StyledText";
 import { useFocusEffect } from "@react-navigation/native";
 import Toast from "react-native-toast-message";
 import StarsRatings from "@/src/components/rating/StarsRatings";
@@ -84,8 +85,23 @@ const MovieRating: React.FC<MovieRatingProps> = ({ target }) => {
 		[]
 	);
 
+	const noun =
+		target.kind === "movie"
+			? "ce film"
+			: target.episode != null
+				? "cet épisode"
+				: target.season != null
+					? "cette saison"
+					: "cette série";
+	const hint =
+		rating === null
+			? `Tu n'as pas encore noté ${noun}. Touche une étoile pour le noter.`
+			: "Ta note est enregistrée. Touche les étoiles pour la modifier.";
+
 	return (
 		<View style={styles.container} testID="movie-rating">
+			<StyledText style={styles.title}>Ta note</StyledText>
+			<Text style={styles.hint}>{hint}</Text>
 			<StarsRatings
 				value={rating}
 				onChange={onChange}

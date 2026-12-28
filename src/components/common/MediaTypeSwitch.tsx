@@ -1,52 +1,19 @@
-import { useEffect } from "react";
-import { Pressable, StyleSheet, View } from "react-native";
-import Animated, {
-	useAnimatedStyle,
-	useSharedValue,
-	withTiming
-} from "react-native-reanimated";
+import { Pressable, Text, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
-import styles, { OPTION_WIDTH } from "@/src/styles/MediaTypeSwitchStyle";
+import styles from "@/src/styles/MediaTypeSwitchStyle";
 
 export type MediaType = "movie" | "tv";
 
-const ACTIVE_COLOR = "#FFFFFF";
-const INACTIVE_COLOR = "#4a6a8a";
-const DURATION = 220;
-
-// Icons to save room in the header; the label is read by screen readers
 const OPTIONS: {
 	value: MediaType;
 	icon: keyof typeof Ionicons.glyphMap;
 	label: string;
 }[] = [
-	{ value: "movie", icon: "film", label: "Films" },
-	{ value: "tv", icon: "tv", label: "Séries" }
+	{ value: "movie", icon: "film-outline", label: "Films" },
+	{ value: "tv", icon: "tv-outline", label: "Séries" }
 ];
 
-function SwitchIcon({
-	icon,
-	index,
-	position
-}: {
-	icon: keyof typeof Ionicons.glyphMap;
-	index: number;
-	position: { value: number };
-}) {
-	const activeStyle = useAnimatedStyle(() => ({
-		opacity: 1 - Math.min(1, Math.abs(position.value - index))
-	}));
-	return (
-		<View>
-			<Ionicons name={icon} size={22} color={INACTIVE_COLOR} />
-			<Animated.View style={[StyleSheet.absoluteFill, activeStyle]}>
-				<Ionicons name={icon} size={22} color={ACTIVE_COLOR} />
-			</Animated.View>
-		</View>
-	);
-}
-
-// Films / Séries switch at the top of the home, with a sliding pill
+// Sélecteur Films / Séries pleine largeur ; l'option active a un contour rouge
 export default function MediaTypeSwitch({
 	value,
 	onChange
@@ -54,21 +21,9 @@ export default function MediaTypeSwitch({
 	value: MediaType;
 	onChange: (value: MediaType) => void;
 }) {
-	const selectedIndex = OPTIONS.findIndex((o) => o.value === value);
-	const position = useSharedValue(selectedIndex);
-
-	useEffect(() => {
-		position.value = withTiming(selectedIndex, { duration: DURATION });
-	}, [selectedIndex, position]);
-
-	const pillStyle = useAnimatedStyle(() => ({
-		transform: [{ translateX: position.value * OPTION_WIDTH }]
-	}));
-
 	return (
 		<View style={styles.container} accessibilityRole="tablist">
-			<Animated.View style={[styles.pill, pillStyle]} />
-			{OPTIONS.map((option, index) => {
+			{OPTIONS.map((option) => {
 				const selected = option.value === value;
 				return (
 					<Pressable
@@ -77,14 +32,14 @@ export default function MediaTypeSwitch({
 						accessibilityRole="tab"
 						accessibilityLabel={option.label}
 						accessibilityState={{ selected }}
-						hitSlop={6}
-						style={styles.option}
+						style={[styles.option, selected && styles.optionActive]}
 						onPress={() => onChange(option.value)}>
-						<SwitchIcon
-							icon={option.icon}
-							index={index}
-							position={position}
+						<Ionicons
+							name={option.icon}
+							size={18}
+							color="#FFFFFF"
 						/>
+						<Text style={styles.label}>{option.label}</Text>
 					</Pressable>
 				);
 			})}

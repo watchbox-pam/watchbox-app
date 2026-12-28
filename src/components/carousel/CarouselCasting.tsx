@@ -29,7 +29,7 @@ export default function CarouselCasting({
 							params: { id: item.id.toString() }
 						}}
 						asChild>
-						<TouchableOpacity style={{ marginRight: 5 }}>
+						<TouchableOpacity style={styles.item}>
 							{item.profile_path ? (
 								<Image
 									style={styles.image}
@@ -40,11 +40,13 @@ export default function CarouselCasting({
 							) : (
 								<View style={styles.noImage} />
 							)}
-							<StyledText style={styles.name}>
+							<StyledText style={styles.name} numberOfLines={2}>
 								{item.name}
 							</StyledText>
 							{item.character && (
-								<StyledText style={styles.character}>
+								<StyledText
+									style={styles.character}
+									numberOfLines={1}>
 									{item.character}
 								</StyledText>
 							)}

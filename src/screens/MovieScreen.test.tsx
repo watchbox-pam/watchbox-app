@@ -171,7 +171,7 @@ describe("<MovieScreen />", () => {
 			expect(getByTestId("movie-banner")).toBeTruthy();
 			expect(getByTestId("movie-poster")).toBeTruthy();
 			expect(getByTestId("movie-info")).toHaveTextContent(
-				"16+Ash2025-03-20 • 1h 35minpar Neill Blomkamp"
+				"Ash2025  ·  1 h 3516+"
 			);
 			expect(getByTestId("movie-tags")).toBeTruthy();
 			expect(getByTestId("carousel-providers")).toBeTruthy();

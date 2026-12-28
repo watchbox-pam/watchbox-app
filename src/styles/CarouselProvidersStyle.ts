@@ -1,15 +1,17 @@
 import { StyleSheet } from "react-native";
 
+// Plateformes : logos seuls, coins arrondis (refonte)
 const styles = StyleSheet.create({
 	image: {
-		aspectRatio: 1 / 1,
-		width: 40
+		width: 52,
+		height: 52,
+		borderRadius: 12
 	},
 	imageContainer: {
-		margin: 5
+		marginRight: 12
 	},
 	container: {
-		height: 50
+		height: 56
 	}
 });
 

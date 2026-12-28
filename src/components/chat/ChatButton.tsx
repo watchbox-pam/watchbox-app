@@ -8,17 +8,27 @@ import { CHAT_ENABLED } from "@/src/utils/featureFlags";
 export default function ChatButton() {
 	if (!CHAT_ENABLED) return null;
 	return (
-		<View style={[styles.container, { paddingTop: 0 }]}>
+		<View style={styles.container}>
 			<TouchableOpacity
-				style={[styles.buttonquizz, { backgroundColor: "#0F2E57" }]}
+				style={styles.buttonquizz}
 				onPress={() => router.push("/(app)/(tabs)/chat" as any)}
 				activeOpacity={0.8}
+				accessibilityRole="button"
 				testID="home-chat-button">
 				<View style={styles.iconQuizzButton}>
-					<MaterialIcons name="chat" size={24} color="#fff" />
+					<MaterialIcons
+						name="chat-bubble-outline"
+						size={20}
+						color="#fff"
+					/>
 				</View>
-				<Text style={styles.buttonText}>Demande à l'assistant</Text>
-				<MaterialIcons name="chevron-right" size={28} color="#fff" />
+				<View style={styles.textBlock}>
+					<Text style={styles.buttonText}>Assistant WatchBox</Text>
+					<Text style={styles.subText}>
+						Dis-moi ce que tu as envie de voir
+					</Text>
+				</View>
+				<MaterialIcons name="chevron-right" size={24} color="#c0d4f0" />
 			</TouchableOpacity>
 		</View>
 	);
