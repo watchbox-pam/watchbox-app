@@ -14,17 +14,20 @@ const styles = StyleSheet.create({
 		backgroundColor: "#0A1E38"
 	},
 	headerTitle: {
-		fontSize: 20,
+		fontSize: 22,
 		fontWeight: "bold",
+		fontFamily: "Oswald",
 		color: "#ffffff",
 		flex: 1,
-		textAlign: "center",
-		marginRight: 44
+		marginLeft: 12
 	},
 	backButton: {
 		width: 44,
 		height: 44,
-		borderRadius: 30,
+		borderRadius: 22,
+		borderWidth: 1,
+		borderColor: "#1f4a80",
+		backgroundColor: "#0F2E57",
 		justifyContent: "center",
 		alignItems: "center"
 	},
@@ -49,17 +52,18 @@ const styles = StyleSheet.create({
 		marginBottom: 20
 	},
 	retryButton: {
-		backgroundColor: "#4a69bd",
-		paddingHorizontal: 20,
+		backgroundColor: "#AC2821",
+		paddingHorizontal: 22,
 		paddingVertical: 10,
-		borderRadius: 4
+		borderRadius: 999
 	},
 	retryButtonText: {
 		color: "#fff",
 		fontWeight: "600"
 	},
 	moviesList: {
-		padding: 10,
+		paddingHorizontal: 20,
+		paddingTop: 4,
 		paddingBottom: 60
 	},
 	columnWrapper: {
@@ -69,7 +73,7 @@ const styles = StyleSheet.create({
 	card: {
 		width: "48%",
 		marginVertical: 6,
-		borderRadius: 10,
+		borderRadius: 12,
 		overflow: "hidden"
 	},
 	// Overlay like/dislike

@@ -1,4 +1,4 @@
-import { View, ScrollView } from "react-native";
+import { View, ScrollView, Text } from "react-native";
 import EmotionCard from "./EmotionsCard";
 import styles from "@/src/styles/EmotionListStyle";
 import Emotion from "@/src/models/Emotion";
@@ -25,6 +25,7 @@ export default function EmotionList({
 				showsVerticalScrollIndicator={false}
 				// Désactive le scroll pendant la transition pour éviter les interactions parasites
 				scrollEnabled={!isTransitioning}>
+				<Text style={styles.subtitle}>Quelle ambiance ce soir ?</Text>
 				<View style={styles.grid}>
 					{emotions.map((emotion) => (
 						<EmotionCard

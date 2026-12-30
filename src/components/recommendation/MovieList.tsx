@@ -253,14 +253,11 @@ const MovieList: React.FC<MovieListProps> = ({
 		<View style={styles.container}>
 			<View style={styles.header}>
 				<TouchableOpacity
-					style={[
-						styles.backButton,
-						selectedEmotion
-							? { backgroundColor: selectedEmotion.color }
-							: {}
-					]}
-					onPress={onBack}>
-					<Ionicons name="arrow-back" size={24} color="#fff" />
+					style={styles.backButton}
+					onPress={onBack}
+					accessibilityRole="button"
+					accessibilityLabel="Retour aux ambiances">
+					<Ionicons name="arrow-back" size={22} color="#fff" />
 				</TouchableOpacity>
 				<Text style={styles.headerTitle}>
 					Films pour : {selectedEmotion?.label || ""}

@@ -5,10 +5,16 @@ const styles = StyleSheet.create({
 		flex: 1,
 		width: "100%",
 		height: "100%",
-		paddingHorizontal: 16
+		paddingHorizontal: 20
 	},
 	scrollContainer: {
 		paddingBottom: 40
+	},
+	subtitle: {
+		color: "#c0d4f0",
+		fontSize: 15,
+		lineHeight: 20,
+		marginBottom: 16
 	},
 	grid: {
 		flexDirection: "row",
