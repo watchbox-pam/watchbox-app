@@ -63,17 +63,26 @@ function MovieCard({ movie }: { movie: ChatMovie }) {
 				<View style={styles.poster} />
 			)}
 			<View style={styles.movieInfo}>
-				<Text style={styles.movieTitle} numberOfLines={2}>
+				<StyledText style={styles.movieTitle} numberOfLines={2}>
 					{movie.title}
-				</Text>
+				</StyledText>
 				{formatMeta(movie) ? (
 					<Text style={styles.movieMeta}>{formatMeta(movie)}</Text>
 				) : null}
-				{movie.reasons.map((reason) => (
-					<Text key={reason} style={styles.reason}>
-						• {reason}
-					</Text>
-				))}
+				{movie.reasons[0] ? (
+					<Text style={styles.reason}>{movie.reasons[0]}</Text>
+				) : null}
+				{movie.reasons.length > 1 ? (
+					<View style={styles.tags}>
+						{movie.reasons.slice(1).map((reason) => (
+							<View key={reason} style={styles.tag}>
+								<Text style={styles.tagText} numberOfLines={1}>
+									{reason}
+								</Text>
+							</View>
+						))}
+					</View>
+				) : null}
 			</View>
 		</TouchableOpacity>
 	);
@@ -173,21 +182,33 @@ export default function ChatScreen() {
 			style={styles.wrapper}
 			behavior={Platform.OS === "ios" ? "padding" : undefined}>
 			<View style={styles.header}>
-				<View>
-					<StyledText style={styles.headerTitle}>
+				<TouchableOpacity
+					style={styles.roundButton}
+					onPress={() =>
+						router.canGoBack()
+							? router.back()
+							: router.push("/(app)/(tabs)")
+					}
+					accessibilityRole="button"
+					accessibilityLabel="Retour">
+					<Ionicons name="arrow-back" size={20} color="#FFFFFF" />
+				</TouchableOpacity>
+				<View style={styles.headerText}>
+					<StyledText style={styles.headerTitle} numberOfLines={1}>
 						Assistant WatchBox
 					</StyledText>
-					<Text style={styles.headerSubtitle}>
+					<Text style={styles.headerSubtitle} numberOfLines={1}>
 						Version d'essai · réponses basées sur notre catalogue
 					</Text>
 				</View>
 				{messages.length > 0 ? (
 					<TouchableOpacity
-						style={styles.resetButton}
+						style={styles.roundButton}
 						onPress={reset}
+						accessibilityRole="button"
 						accessibilityLabel="Nouvelle conversation"
 						testID="chat-reset">
-						<Ionicons name="refresh" size={24} color="#a8b8f8" />
+						<Ionicons name="refresh" size={20} color="#FFFFFF" />
 					</TouchableOpacity>
 				) : null}
 			</View>
@@ -225,8 +246,8 @@ export default function ChatScreen() {
 					style={styles.input}
 					value={text}
 					onChangeText={setText}
-					placeholder="Ex. un film des années 90 qui fait rire"
-					placeholderTextColor="#6F82AD"
+					placeholder="Une envie, un genre, un acteur…"
+					placeholderTextColor="#8A9BB5"
 					multiline
 					maxLength={500}
 					testID="chat-input"
@@ -240,7 +261,7 @@ export default function ChatScreen() {
 					onPress={() => submit(text)}
 					accessibilityLabel="Envoyer"
 					testID="chat-send">
-					<Ionicons name="send" size={20} color="#FFFFFF" />
+					<Ionicons name="arrow-forward" size={22} color="#FFFFFF" />
 				</TouchableOpacity>
 			</View>
 		</KeyboardAvoidingView>
