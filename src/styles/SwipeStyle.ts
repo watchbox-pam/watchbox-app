@@ -23,24 +23,31 @@ const styles = StyleSheet.create({
 	},
 	loadingText: {
 		marginTop: 16,
-		color: "#AC2128",
+		color: "#ff8a80",
 		fontSize: 15
 	},
 	endTitle: {
-		fontSize: 26,
-		fontWeight: "800",
+		fontFamily: "Oswald",
+		fontSize: 30,
+		fontWeight: "700",
 		color: "#ffffff"
 	},
 	endStats: {
-		flexDirection: "row"
+		flexDirection: "row",
+		gap: 10,
+		paddingHorizontal: 20
 	},
 	btnIconEndStats: {
 		fontSize: 32,
 		lineHeight: 36
 	},
 	endText: {
-		width: 120,
-		height: 120,
+		width: 104,
+		height: 130,
+		borderRadius: 16,
+		backgroundColor: "#0F2E57",
+		borderWidth: 1,
+		borderColor: "#1f4a80",
 		justifyContent: "space-evenly",
 		alignItems: "center",
 		flexDirection: "column"
@@ -55,56 +62,88 @@ const styles = StyleSheet.create({
 		fontWeight: "bold",
 		letterSpacing: 1.5
 	},
+	header: {
+		alignSelf: "stretch",
+		flexDirection: "row",
+		alignItems: "center",
+		justifyContent: "space-between",
+		paddingHorizontal: 20,
+		paddingTop: 16,
+		paddingBottom: 8
+	},
+	headerTitle: {
+		fontFamily: "Oswald",
+		fontSize: 30,
+		lineHeight: 38,
+		fontWeight: "700",
+		color: "#FFFFFF",
+		includeFontPadding: false
+	},
+	counter: {
+		paddingHorizontal: 12,
+		paddingVertical: 6,
+		borderRadius: 999,
+		backgroundColor: "#0F2E57",
+		borderWidth: 1,
+		borderColor: "#1f4a80"
+	},
+	counterText: { color: "#c0d4f0", fontSize: 13 },
 	buttonContainer: {
 		flexDirection: "row",
 		justifyContent: "center",
 		alignItems: "center",
-		gap: 30,
-		paddingBottom: 48,
-		paddingTop: 16
-	},
-	actionBtn: {
-		width: 110,
-		height: 80,
-		borderRadius: 18,
-		justifyContent: "center",
-		alignItems: "center",
-		shadowColor: "#000",
-		shadowOffset: { width: 0, height: 4 },
-		shadowOpacity: 0.25,
-		shadowRadius: 8,
-		elevation: 6
-	},
-	skipBtn: {
-		width: 75,
-		height: 75,
-		borderRadius: 50,
-		justifyContent: "center",
-		alignItems: "center",
-		backgroundColor: "#fbbf2415",
-		borderWidth: 2,
-		borderColor: "#fbbf24"
+		gap: 28,
+		paddingBottom: 20,
+		paddingTop: 12
 	},
 	dislikeBtn: {
-		width: 110,
-		height: 62,
-		borderRadius: 14,
+		width: 64,
+		height: 64,
+		borderRadius: 32,
 		justifyContent: "center",
 		alignItems: "center",
-		backgroundColor: "#ef444420",
+		backgroundColor: "#0F2E57",
 		borderWidth: 2,
-		borderColor: "#ef4444"
+		borderColor: "#4a6a8a"
+	},
+	middleColumn: {
+		alignItems: "center",
+		gap: 10
+	},
+	skipBtn: {
+		width: 52,
+		height: 56,
+		borderRadius: 26,
+		justifyContent: "center",
+		alignItems: "center",
+		backgroundColor: "#0F2E57",
+		borderWidth: 1,
+		borderColor: "#1f4a80"
+	},
+	infoBtn: {
+		width: 48,
+		height: 48,
+		borderRadius: 24,
+		justifyContent: "center",
+		alignItems: "center",
+		backgroundColor: "#0d2240",
+		borderWidth: 1,
+		borderColor: "#1f4a80"
 	},
 	likeBtn: {
-		width: 110,
-		height: 62,
-		borderRadius: 14,
+		width: 64,
+		height: 64,
+		borderRadius: 32,
 		justifyContent: "center",
 		alignItems: "center",
-		backgroundColor: "#22c55e20",
-		borderWidth: 2,
-		borderColor: "#22c55e"
+		backgroundColor: "#AC2821",
+		shadowColor: "#AC2821",
+		shadowOffset: { width: 0, height: 8 },
+		shadowOpacity: 0.35,
+		shadowRadius: 10,
+		elevation: 6
 	},
+	emptyText: { color: "#c0d4f0", fontSize: 16 },
 	btnIcon: {
 		fontSize: 22,
 		lineHeight: 26

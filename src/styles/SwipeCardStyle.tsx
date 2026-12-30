@@ -3,7 +3,9 @@ import { StyleSheet } from "react-native";
 const styles = StyleSheet.create({
 	card: {
 		backgroundColor: "#13396A",
-		borderRadius: 20,
+		borderRadius: 22,
+		borderWidth: 1,
+		borderColor: "#AC2821",
 		position: "absolute",
 		shadowColor: "#000",
 		shadowOffset: {
@@ -49,29 +51,29 @@ const styles = StyleSheet.create({
 	likeLabel: {
 		top: 28,
 		left: 20,
-		borderColor: "#22c55e",
+		borderColor: "#ff8a80",
 		transform: [{ rotate: "-15deg" }]
 	},
 	likeLabelText: {
-		color: "#22c55e"
+		color: "#ff8a80"
 	},
 	nopeLabel: {
 		top: 28,
 		right: 20,
-		borderColor: "#ef4444",
+		borderColor: "#c0d4f0",
 		transform: [{ rotate: "15deg" }]
 	},
 	nopeLabelText: {
-		color: "#ef4444"
+		color: "#c0d4f0"
 	},
 	skipLabel: {
 		top: 28,
 		alignSelf: "center",
-		borderColor: "#f59e0b",
+		borderColor: "#a8b8f8",
 		transform: [{ rotate: "0deg" }]
 	},
 	skipLabelText: {
-		color: "#f59e0b"
+		color: "#a8b8f8"
 	}
 });
 

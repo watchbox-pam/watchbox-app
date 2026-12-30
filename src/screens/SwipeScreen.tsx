@@ -306,17 +306,40 @@ export default function SwipeScreen({
 		return <MovieLoader />;
 	}
 
-	const header = renderHeader?.({
+	const progress = {
 		current: Math.min(currentIndex, movies.length),
 		total: movies.length
-	});
+	};
+	const header = renderHeader ? (
+		renderHeader(progress)
+	) : (
+		<View style={styles.header}>
+			<Text style={styles.headerTitle}>Swipe</Text>
+			{movies.length > 0 && (
+				<View style={styles.counter}>
+					<Text style={styles.counterText}>
+						{Math.min(progress.current + 1, progress.total)} /{" "}
+						{progress.total}
+					</Text>
+				</View>
+			)}
+		</View>
+	);
+	const openCurrentMovie = () => {
+		const movie = movies[currentIndex];
+		if (!movie) return;
+		router.push({
+			pathname: "/(app)/(tabs)/movie/[id]",
+			params: { id: movie.id.toString() }
+		});
+	};
 
 	if (movies.length === 0) {
 		return (
 			<View style={styles.container}>
 				{header}
 				<View style={styles.centered}>
-					<Text style={styles.endText}>Aucun film disponible</Text>
+					<Text style={styles.emptyText}>Aucun film disponible</Text>
 					{emptyAction}
 				</View>
 			</View>
@@ -336,21 +359,20 @@ export default function SwipeScreen({
 									<Ionicons
 										name="close"
 										size={50}
-										color="#ef4444"
+										color="#c0d4f0"
 									/>
 								</Text>
 								<Text
 									style={[
 										styles.btnLabelEndStats,
-										{ color: "#ef4444" }
+										{ color: "#c0d4f0" }
 									]}>
 									J'AIME PAS
 								</Text>
 								<Text
 									style={[
 										styles.LabelEndStats,
-										,
-										{ color: "#ef4444" }
+										{ color: "#c0d4f0" }
 									]}>
 									{dislikedCount}
 								</Text>
@@ -360,20 +382,20 @@ export default function SwipeScreen({
 									<Ionicons
 										name="eye-off"
 										size={50}
-										color="#fbbf24"
+										color="#a8b8f8"
 									/>
 								</Text>
 								<Text
 									style={[
 										styles.btnLabelEndStats,
-										{ color: "#fbbf24" }
+										{ color: "#a8b8f8" }
 									]}>
 									PAS VU
 								</Text>
 								<Text
 									style={[
 										styles.LabelEndStats,
-										{ color: "#fbbf24" }
+										{ color: "#a8b8f8" }
 									]}>
 									{skippedCount}
 								</Text>
@@ -383,20 +405,20 @@ export default function SwipeScreen({
 									<Ionicons
 										name="heart"
 										size={50}
-										color="#22c55e"
+										color="#ff8a80"
 									/>
 								</Text>
 								<Text
 									style={[
 										styles.btnLabelEndStats,
-										{ color: "#22c55e" }
+										{ color: "#ff8a80" }
 									]}>
 									J'AIME
 								</Text>
 								<Text
 									style={[
 										styles.LabelEndStats,
-										{ color: "#22c55e" }
+										{ color: "#ff8a80" }
 									]}>
 									{likedCount}
 								</Text>
@@ -437,43 +459,58 @@ export default function SwipeScreen({
 						style={styles.dislikeBtn}
 						onPress={handleDislike}
 						disabled={isAnimating}
-						activeOpacity={0.8}>
-						<Text style={styles.btnIcon}>
-							<Ionicons name="close" size={28} color="#ef4444" />
-						</Text>
-						<Text style={[styles.btnLabel, { color: "#ef4444" }]}>
-							J'AIME PAS
-						</Text>
+						activeOpacity={0.8}
+						accessibilityRole="button"
+						accessibilityLabel="Je n'aime pas">
+						<Ionicons name="close" size={28} color="#FFFFFF" />
 					</TouchableOpacity>
 
-					<TouchableOpacity
-						style={styles.skipBtn}
-						onPress={handleSkip}
-						disabled={isAnimating}
-						activeOpacity={0.8}>
-						<Text style={styles.btnIcon}>
+					{/* « Pas vu » au-dessus des infos : comme le swipe vers le haut */}
+					<View style={styles.middleColumn}>
+						<TouchableOpacity
+							style={styles.skipBtn}
+							onPress={handleSkip}
+							disabled={isAnimating}
+							activeOpacity={0.8}
+							accessibilityRole="button"
+							accessibilityLabel="Pas vu (comme un swipe vers le haut)">
 							<Ionicons
-								name="eye-off"
-								size={24}
-								color="#fbbf24"
+								name="chevron-up"
+								size={14}
+								color="#a8b8f8"
 							/>
-						</Text>
-						<Text style={[styles.btnLabel, { color: "#fbbf24" }]}>
-							PAS VU
-						</Text>
-					</TouchableOpacity>
+							<Ionicons
+								name="eye-off-outline"
+								size={20}
+								color="#c0d4f0"
+							/>
+						</TouchableOpacity>
+
+						{openDetailsOnTap && (
+							<TouchableOpacity
+								style={styles.infoBtn}
+								onPress={openCurrentMovie}
+								disabled={isAnimating}
+								activeOpacity={0.8}
+								accessibilityRole="button"
+								accessibilityLabel="Voir la fiche du film">
+								<Ionicons
+									name="information-circle-outline"
+									size={22}
+									color="#c0d4f0"
+								/>
+							</TouchableOpacity>
+						)}
+					</View>
 
 					<TouchableOpacity
 						style={styles.likeBtn}
 						onPress={handleLike}
 						disabled={isAnimating}
-						activeOpacity={0.8}>
-						<Text style={styles.btnIcon}>
-							<Ionicons name="heart" size={28} color="#22c55e" />
-						</Text>
-						<Text style={[styles.btnLabel, { color: "#22c55e" }]}>
-							J'AIME
-						</Text>
+						activeOpacity={0.8}
+						accessibilityRole="button"
+						accessibilityLabel="J'aime">
+						<Ionicons name="heart" size={28} color="#FFFFFF" />
 					</TouchableOpacity>
 				</View>
 			)}
