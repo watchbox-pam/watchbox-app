@@ -12,7 +12,6 @@ import {
 	Pressable,
 	Animated
 } from "react-native";
-import { LinearGradient } from "expo-linear-gradient";
 import { Ionicons } from "@expo/vector-icons";
 import Toast from "react-native-toast-message";
 
@@ -21,7 +20,6 @@ import CarouselWatchList from "../components/carousel/CarouselWatchList";
 import { ErrorMessage } from "../components/common/ErrorMessage";
 import { getUserProfile, getUserRelations } from "../services/ProfileService";
 import { useRouter } from "expo-router";
-import BtnRow from "../components/common/BtnRow";
 import {
 	createPlaylist,
 	getMovieRuntime,
@@ -39,18 +37,18 @@ import WatchboxLoader from "@/src/components/common/WatchboxLoader";
 
 // Adapté depuis l'ancien composant Stats
 function formatRuntime(totalMinutes: number): string {
-	if (!totalMinutes) return "0min";
+	if (!totalMinutes) return "0 min";
 	const h = Math.floor(totalMinutes / 60);
 	const months = Math.floor(h / 720);
 	const days = Math.floor((h % 720) / 24);
 	const hours = h % 24;
 	const mins = totalMinutes % 60;
 	const parts: string[] = [];
-	if (months > 0) parts.push(`${months}m`);
-	if (days > 0) parts.push(`${days}j`);
-	if (hours > 0) parts.push(`${hours}h`);
-	if (mins > 0) parts.push(`${mins}min`);
-	return parts.join(" ") || "0min";
+	if (months > 0) parts.push(`${months} mois`);
+	if (days > 0) parts.push(`${days} j`);
+	if (hours > 0) parts.push(`${hours} h`);
+	if (mins > 0) parts.push(`${mins} min`);
+	return parts.join(" ") || "0 min";
 }
 
 interface UserProfile {
@@ -226,96 +224,118 @@ export default function ProfileScreen() {
 						tintColor="#1E90FF"
 					/>
 				}>
-				{/* Banner */}
-				<View style={styles.bannerContainer}>
-					<Image
-						source={require("../assets/images/banniere default.png")}
-						style={styles.bannerImage}
-					/>
-					<LinearGradient
-						colors={["rgba(7,25,46,0.55)", "transparent"]}
-						style={styles.bannerGradientTop}
-					/>
-					<LinearGradient
-						colors={["transparent", "#07192e"]}
-						style={styles.bannerGradient}
-					/>
+				{/* Barre du haut : paramètres */}
+				<View style={styles.topBar}>
+					<TouchableOpacity
+						style={styles.roundButton}
+						onPress={() => router.push("/param" as any)}
+						accessibilityRole="button"
+						accessibilityLabel="Paramètres">
+						<Ionicons
+							name="settings-outline"
+							size={20}
+							color="#FFFFFF"
+						/>
+					</TouchableOpacity>
 				</View>
 
-				{/* Profile header */}
+				{/* Identité */}
 				<View style={styles.profileSection}>
-					<View style={styles.avatarRow}>
-						<Image
-							source={require("../assets/images/default-user.png")}
-							style={styles.avatar}
-						/>
-					</View>
-
-					<View style={styles.nameRow}>
-						<Text style={styles.username} numberOfLines={1}>
-							{profileData?.username ?? "—"}
-						</Text>
-						<FollowStats
-							followersCount={followersCount}
-							followingCount={followingCount}
-							onPress={openRelations}
-						/>
-					</View>
+					<Image
+						source={require("../assets/images/default-user.png")}
+						style={styles.avatar}
+					/>
+					<Text style={styles.username} numberOfLines={1}>
+						{profileData?.username ?? "—"}
+					</Text>
 					<Text style={styles.handle}>
 						@{profileData?.username?.toLowerCase() ?? "—"}
+						{profileData?.created_at
+							? ` · Membre depuis ${new Date(profileData.created_at).getFullYear()}`
+							: ""}
 					</Text>
-					<Text style={styles.handle}>
-						{"Membre depuis " +
-							new Date(
-								profileData?.created_at ?? ""
-							).getFullYear()}{" "}
-					</Text>
+					<FollowStats
+						followersCount={followersCount}
+						followingCount={followingCount}
+						onPress={openRelations}
+					/>
 				</View>
 
-				{/* Stats */}
-				<View style={styles.statsRow}>
-					<View style={styles.statItem}>
-						<Text style={styles.statNum}>{totalMovies}</Text>
-						<Text style={styles.statLabel}>Films</Text>
+				{/* Statistiques */}
+				<View style={styles.statsCard}>
+					<View style={styles.statsRow}>
+						<View style={[styles.statItem, styles.statItemDivider]}>
+							<View style={styles.statLabelRow}>
+								<Ionicons
+									name="film-outline"
+									size={14}
+									color="#c0d4f0"
+								/>
+								<Text style={styles.statLabel}>Films vus</Text>
+							</View>
+							<Text style={styles.statNum}>{totalMovies}</Text>
+						</View>
+						<View style={styles.statItem}>
+							<View style={styles.statLabelRow}>
+								<Ionicons
+									name="tv-outline"
+									size={14}
+									color="#c0d4f0"
+								/>
+								<Text style={styles.statLabel}>
+									Séries vues
+								</Text>
+							</View>
+							<Text style={styles.statNum}>{totalShows}</Text>
+						</View>
 					</View>
-					<View style={styles.statItem}>
-						<Text style={styles.statNum}>{totalShows}</Text>
-						<Text style={styles.statLabel}>Séries</Text>
-					</View>
-					<View style={[styles.statItem, { borderRightWidth: 0 }]}>
+					<View style={styles.statTotal}>
+						<View style={styles.statLabelRow}>
+							<Ionicons
+								name="time-outline"
+								size={14}
+								color="#c0d4f0"
+							/>
+							<Text style={styles.statLabel}>
+								Temps total de visionnage
+							</Text>
+						</View>
 						<Text
 							style={styles.statNum}
 							numberOfLines={1}
 							adjustsFontSizeToFit>
 							{formatRuntime(totalRuntime + totalShowsRuntime)}
 						</Text>
-						<Text style={styles.statLabel}>Visionnés</Text>
 					</View>
 				</View>
 
-				{/* Divider */}
-				<View style={styles.divider} />
-
-				{/* Bouton */}
-				<BtnRow
-					items={[
-						{
-							label: "Commentaires",
-							icon: "chatbubble",
-							route: "/commentary"
-						},
-						{
-							label: "Notifications",
-							icon: "notifications",
-							route: "/notifs"
-						},
-						{
-							label: "Paramètres",
-							icon: "settings",
-							route: "/param"
-						}
-					]}
-				/>
+				{/* Raccourcis : commentaires et notifications */}
+				<View style={styles.shortcuts}>
+					<TouchableOpacity
+						style={styles.shortcut}
+						onPress={() => router.push("/commentary" as any)}
+						activeOpacity={0.8}
+						accessibilityRole="button">
+						<Ionicons
+							name="chatbubble-outline"
+							size={18}
+							color="#FFFFFF"
+						/>
+						<Text style={styles.shortcutText}>Commentaires</Text>
+					</TouchableOpacity>
+					<TouchableOpacity
+						style={styles.shortcut}
+						onPress={() => router.push("/notifs" as any)}
+						activeOpacity={0.8}
+						accessibilityRole="button">
+						<Ionicons
+							name="notifications-outline"
+							size={18}
+							color="#FFFFFF"
+						/>
+						<Text style={styles.shortcutText}>Notifications</Text>
+					</TouchableOpacity>
+				</View>
 
 				{/* Playlists */}
 				<View style={styles.section}>
@@ -325,8 +345,10 @@ export default function ProfileScreen() {
 						<Text style={styles.sectionTitle}>Mes Playlists</Text>
 						<TouchableOpacity
 							style={styles.btnAdd}
-							onPress={() => setModalVisible(true)}>
-							<Text style={styles.btnAddText}>+</Text>
+							onPress={() => setModalVisible(true)}
+							accessibilityRole="button"
+							accessibilityLabel="Créer une playlist">
+							<Ionicons name="add" size={20} color="#FFFFFF" />
 						</TouchableOpacity>
 					</View>
 

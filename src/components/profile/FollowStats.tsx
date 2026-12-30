@@ -25,7 +25,7 @@ const FollowStats = ({
 			accessibilityRole="button"
 			accessibilityLabel={`${followersCount} abonnés`}>
 			<Text style={styles.num}>{formatCount(followersCount)}</Text>
-			<Text style={styles.label}>Abonnés</Text>
+			<Text style={styles.label}>abonnés</Text>
 		</TouchableOpacity>
 		<TouchableOpacity
 			style={styles.item}
@@ -33,7 +33,7 @@ const FollowStats = ({
 			accessibilityRole="button"
 			accessibilityLabel={`${followingCount} abonnements`}>
 			<Text style={styles.num}>{formatCount(followingCount)}</Text>
-			<Text style={styles.label}>Abonnements</Text>
+			<Text style={styles.label}>abonnements</Text>
 		</TouchableOpacity>
 	</View>
 );

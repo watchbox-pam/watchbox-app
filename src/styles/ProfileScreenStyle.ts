@@ -1,13 +1,13 @@
 import { StyleSheet } from "react-native";
 
 const styles = StyleSheet.create({
-	container: { flex: 1, backgroundColor: "#07192e" },
+	container: { flex: 1, backgroundColor: "#0A1E38" },
 	contentContainer: { paddingBottom: 40 },
 
 	// Loading
 	loading: {
 		flex: 1,
-		backgroundColor: "#07192e",
+		backgroundColor: "#0A1E38",
 		justifyContent: "center",
 		alignItems: "center"
 	},
@@ -35,8 +35,30 @@ const styles = StyleSheet.create({
 		height: 60
 	},
 
-	// Profile header
-	profileSection: { paddingHorizontal: 20, marginTop: -44, zIndex: 10 },
+	// Barre du haut
+	topBar: {
+		flexDirection: "row",
+		justifyContent: "flex-end",
+		paddingHorizontal: 20,
+		paddingTop: 16
+	},
+	roundButton: {
+		width: 44,
+		height: 44,
+		borderRadius: 22,
+		borderWidth: 1,
+		borderColor: "#1f4a80",
+		backgroundColor: "#0F2E57",
+		alignItems: "center",
+		justifyContent: "center"
+	},
+
+	// Identité (centrée)
+	profileSection: {
+		paddingHorizontal: 20,
+		marginTop: -12,
+		alignItems: "center"
+	},
 	avatarRow: {
 		width: "100%",
 		height: 88,
@@ -44,9 +66,12 @@ const styles = StyleSheet.create({
 		flexDirection: "row"
 	},
 	avatar: {
-		width: 88,
-		height: 88,
-		borderRadius: 44
+		width: 96,
+		height: 96,
+		borderRadius: 48,
+		borderWidth: 3,
+		borderColor: "#AC2821",
+		backgroundColor: "#13396A"
 	},
 	avatarActions: {
 		position: "absolute",
@@ -116,20 +141,45 @@ const styles = StyleSheet.create({
 		marginTop: 10
 	},
 	username: {
-		flex: 1,
 		color: "#ffffff",
-		fontSize: 22,
+		fontFamily: "Oswald",
+		fontSize: 26,
 		fontWeight: "700",
-		letterSpacing: -0.3
+		marginTop: 12,
+		maxWidth: "90%"
 	},
 	handle: {
-		color: "#4a6a8a",
-		fontSize: 13,
+		color: "#8A9BB5",
+		fontSize: 14,
 		marginTop: 2,
-		marginBottom: 14
+		marginBottom: 12,
+		textAlign: "center"
 	},
 
 	// Stats
+	statsCard: {
+		marginHorizontal: 20,
+		marginTop: 20,
+		borderRadius: 16,
+		backgroundColor: "#0F2E57",
+		borderWidth: 1,
+		borderColor: "#1f4a80",
+		overflow: "hidden"
+	},
+	statItemDivider: { borderRightWidth: 1, borderRightColor: "#1f4a80" },
+	statLabelRow: {
+		flexDirection: "row",
+		alignItems: "center",
+		gap: 6,
+		marginBottom: 4
+	},
+	statTotal: {
+		alignItems: "center",
+		paddingVertical: 14,
+		paddingHorizontal: 16,
+		borderTopWidth: 1,
+		borderTopColor: "#1f4a80"
+	},
 	statsRow: {
 		flexDirection: "row",
 		alignItems: "center",
@@ -138,30 +188,46 @@ const styles = StyleSheet.create({
 	statItem: {
 		flex: 1,
 		alignItems: "center",
-		paddingVertical: 4,
-		borderRightWidth: 1,
-		borderRightColor: "rgba(255,255,255,0.1)"
+		paddingVertical: 14
 	},
 	statNum: {
 		color: "#ffffff",
-		fontSize: 20,
-		fontWeight: "700",
-		letterSpacing: -0.3
+		fontFamily: "Oswald",
+		fontSize: 24,
+		fontWeight: "600"
 	},
 	statLabel: {
-		color: "#4a6a8a",
-		fontSize: 15,
-		fontWeight: "400",
-		marginTop: 1
+		color: "#c0d4f0",
+		fontSize: 12
 	},
+
+	// Raccourcis sous les statistiques
+	shortcuts: {
+		flexDirection: "row",
+		gap: 10,
+		marginHorizontal: 20,
+		marginTop: 12
+	},
+	shortcut: {
+		flex: 1,
+		height: 48,
+		flexDirection: "row",
+		alignItems: "center",
+		justifyContent: "center",
+		gap: 8,
+		borderRadius: 14,
+		backgroundColor: "#0F2E57",
+		borderWidth: 1,
+		borderColor: "#1f4a80"
+	},
+	shortcutText: { color: "#FFFFFF", fontSize: 14, fontWeight: "500" },
 
 	// Divider
 	divider: {
 		height: 1,
-		backgroundColor: "rgba(30,144,255,0.18)",
+		backgroundColor: "#1B2F4D",
 		marginVertical: 16,
-		width: "90%",
-		margin: "auto"
+		marginHorizontal: 20
 	},
 
 	// Sections
@@ -174,15 +240,17 @@ const styles = StyleSheet.create({
 	},
 	sectionTitle: {
 		color: "#ffffff",
-		fontSize: 15,
-		fontWeight: "600",
-		letterSpacing: -0.2
+		fontFamily: "Oswald",
+		fontSize: 20,
+		fontWeight: "600"
 	},
 	btnAdd: {
-		width: 28,
-		height: 28,
-		backgroundColor: "#1565c0",
-		borderRadius: 8,
+		width: 36,
+		height: 36,
+		backgroundColor: "#13396A",
+		borderWidth: 1,
+		borderColor: "#AC2821",
+		borderRadius: 18,
 		alignItems: "center",
 		justifyContent: "center"
 	},
@@ -195,11 +263,12 @@ const styles = StyleSheet.create({
 
 	// Playlist cards
 	playlistCard: {
-		backgroundColor: "rgba(255,255,255,0.04)",
+		backgroundColor: "#0F2E57",
 		borderWidth: 1,
-		borderColor: "rgba(255,255,255,0.07)",
-		borderRadius: 16,
-		padding: 14,
+		borderColor: "#1f4a80",
+		borderRadius: 14,
+		paddingVertical: 12,
+		paddingHorizontal: 14,
 		flexDirection: "row",
 		alignItems: "center",
 		gap: 12,
@@ -207,12 +276,11 @@ const styles = StyleSheet.create({
 	},
 	playlistInfo: { flex: 1 },
 	playlistName: {
-		color: "#e8f0fe",
-		fontSize: 17,
-		fontWeight: "600",
-		letterSpacing: -0.2
+		color: "#FFFFFF",
+		fontSize: 15,
+		fontWeight: "600"
 	},
-	playlistMeta: { color: "#4a6a8a", fontSize: 12, marginTop: 3 },
+	playlistMeta: { color: "#8A9BB5", fontSize: 12, marginTop: 3 },
 	badge: {
 		backgroundColor: "rgba(30,144,255,0.12)",
 		borderWidth: 1,

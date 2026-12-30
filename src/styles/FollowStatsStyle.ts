@@ -1,25 +1,31 @@
 import { StyleSheet } from "react-native";
 
+// Abonnés / abonnements en pastilles (refonte)
 const styles = StyleSheet.create({
 	container: {
 		flexDirection: "row",
 		alignItems: "center",
-		gap: 18
+		gap: 10
 	},
 	item: {
-		alignItems: "center"
+		flexDirection: "row",
+		alignItems: "center",
+		gap: 5,
+		height: 36,
+		paddingHorizontal: 14,
+		borderRadius: 999,
+		backgroundColor: "#0F2E57",
+		borderWidth: 1,
+		borderColor: "#1f4a80"
 	},
 	num: {
 		color: "#ffffff",
-		fontSize: 16,
-		fontWeight: "700",
-		letterSpacing: -0.2
+		fontSize: 13,
+		fontWeight: "700"
 	},
 	label: {
-		color: "#4a6a8a",
-		fontSize: 12,
-		fontWeight: "400",
-		marginTop: 1
+		color: "#FFFFFF",
+		fontSize: 13
 	}
 });
 
