@@ -25,14 +25,16 @@ export const SUGGESTIONS = [
 	"Un film qui fait peur mais pas trop",
 	"Comme Interstellar mais plus court",
 	"Surprends-moi",
-	"Un film de braquage",
+	"Une série policière addictive",
 	"Un truc qui fait pleurer"
 ];
 
 function formatMeta(movie: ChatMovie): string {
 	const parts: string[] = [];
 	if (movie.release_year) parts.push(String(movie.release_year));
-	if (movie.runtime) {
+	if (movie.seasons) {
+		parts.push(`${movie.seasons} saison${movie.seasons > 1 ? "s" : ""}`);
+	} else if (movie.runtime) {
 		const h = Math.floor(movie.runtime / 60);
 		const m = movie.runtime % 60;
 		parts.push(h ? `${h} h ${String(m).padStart(2, "0")}` : `${m} min`);
@@ -48,7 +50,10 @@ function MovieCard({ movie }: { movie: ChatMovie }) {
 			testID={`chat-movie-${movie.id}`}
 			onPress={() =>
 				router.push({
-					pathname: "/(app)/(tabs)/movie/[id]",
+					pathname:
+						movie.media_type === "tv"
+							? "/(app)/(tabs)/serie/[id]"
+							: "/(app)/(tabs)/movie/[id]",
 					params: { id: movie.id }
 				})
 			}>
@@ -135,8 +140,8 @@ function Intro({ onPick }: { onPick: (text: string) => void }) {
 			</StyledText>
 			<Text style={styles.introText}>
 				Décris l'envie du moment : une ambiance, un acteur, une époque,
-				un film que tu as aimé… Je te propose des films de notre
-				catalogue, choisis selon tes goûts.
+				un film ou une série que tu as aimés… Je te propose des films ou
+				des séries de notre catalogue, choisis selon tes goûts.
 			</Text>
 			<View style={styles.suggestions}>
 				{SUGGESTIONS.map((suggestion) => (
@@ -232,7 +237,7 @@ export default function ChatScreen() {
 									size="small"
 								/>
 								<Text style={styles.typingText}>
-									Je cherche des films pour toi…
+									Je cherche pour toi…
 								</Text>
 							</View>
 						</View>

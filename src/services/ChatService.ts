@@ -10,6 +10,8 @@ export type ChatMovie = {
 	release_year: number | null;
 	runtime: number | null;
 	reasons: string[];
+	media_type: "movie" | "tv";
+	seasons: number | null;
 };
 
 export type ChatTurn = {
@@ -72,6 +74,8 @@ export const sendChatMessage = async (
 					poster_path: m.poster_path ?? null,
 					release_year: m.release_year ?? null,
 					runtime: m.runtime ?? null,
+					media_type: m.media_type === "tv" ? "tv" : "movie",
+					seasons: typeof m.seasons === "number" ? m.seasons : null,
 					reasons: Array.isArray(m.reasons)
 						? m.reasons.filter((r) => typeof r === "string")
 						: []

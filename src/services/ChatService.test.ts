@@ -51,7 +51,9 @@ describe("ChatService", () => {
 					poster_path: "/a.jpg",
 					release_year: 1997,
 					runtime: 129,
-					reasons: ["De David Fincher"]
+					reasons: ["De David Fincher"],
+					media_type: "movie",
+					seasons: null
 				},
 				{
 					id: 3,
@@ -59,7 +61,9 @@ describe("ChatService", () => {
 					poster_path: null,
 					release_year: null,
 					runtime: null,
-					reasons: []
+					reasons: [],
+					media_type: "movie",
+					seasons: null
 				}
 			]
 		});
