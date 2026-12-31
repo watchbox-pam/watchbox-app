@@ -88,4 +88,61 @@ describe("buildHomeSections", () => {
 			expect(keys).not.toContain("because");
 		});
 	});
+
+	describe("carrousels thématiques", () => {
+		const theme = (kind: string, title: string, ids: number[]) => ({
+			kind,
+			title,
+			subtitle: null,
+			movies: ids.map(film)
+		});
+
+		it("s'affichent entre « Parce que vous avez aimé » et les populaires", () => {
+			const sections = buildHomeSections(
+				[film(90)],
+				[film(90)],
+				[film(1)],
+				{ anchorTitle: "Inception", movies: [film(2)] },
+				[theme("actor", "Avec Leonardo DiCaprio", [10, 11, 12, 13, 14])]
+			);
+			expect(sections.map((s) => s.kind)).toEqual([
+				"for-you",
+				"because",
+				"theme",
+				"popular"
+			]);
+		});
+
+		it("retirent les films déjà montrés et masquent un carrousel trop court", () => {
+			const sections = buildHomeSections(
+				[],
+				[],
+				[film(10), film(11)],
+				undefined,
+				[
+					theme("actor", "Avec X", [10, 11, 12, 13, 14]),
+					theme(
+						"genre",
+						"Comédies à découvrir",
+						[20, 21, 22, 23, 24, 25]
+					)
+				]
+			);
+			const themes = sections.filter((s) => s.kind === "theme");
+			expect(themes.map((s) => s.title)).toEqual([
+				"Comédies à découvrir"
+			]);
+		});
+
+		it("sortent leurs films des populaires", () => {
+			const sections = buildHomeSections(
+				[film(20), film(99)],
+				[],
+				[],
+				undefined,
+				[theme("new", "Les nouveautés", [20, 21, 22, 23, 24])]
+			);
+			expect(popularOf(sections).day.map((m) => m.id)).toEqual([99]);
+		});
+	});
 });

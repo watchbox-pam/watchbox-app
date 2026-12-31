@@ -24,6 +24,8 @@ import {
 	BecauseYouLiked,
 	fetchBecauseYouLiked,
 	fetchHomeRecommendations,
+	fetchHomeThemes,
+	HomeTheme,
 	RecommendedMovie
 } from "@/src/services/RecommendationService";
 import { buildHomeSections } from "@/src/utils/homeSections";
@@ -51,6 +53,7 @@ type HomeMovies = {
 	popularWeek: RecommendedMovie[];
 	recommended: RecommendedMovie[];
 	because: BecauseYouLiked;
+	themes: HomeTheme[];
 };
 
 type PosterItem = { id: number; poster_path?: string | null };
@@ -89,12 +92,13 @@ export default function HomeScreen() {
 	}, []);
 
 	const fetchMovies = async () => {
-		const [popularDay, popularWeek, recommended, because] =
+		const [popularDay, popularWeek, recommended, because, themes] =
 			await Promise.all([
 				fetchPopular("day"),
 				fetchPopular("week"),
 				fetchHomeRecommendations(),
-				fetchBecauseYouLiked()
+				fetchBecauseYouLiked(),
+				fetchHomeThemes()
 			]);
 
 		if (!popularDay.success || !popularWeek.success) {
@@ -105,7 +109,8 @@ export default function HomeScreen() {
 			popularDay: popularDay.data["results"],
 			popularWeek: popularWeek.data["results"],
 			recommended,
-			because
+			because,
+			themes
 		});
 		return true;
 	};
@@ -160,7 +165,8 @@ export default function HomeScreen() {
 						homeMovies.popularDay,
 						homeMovies.popularWeek,
 						homeMovies.recommended,
-						homeMovies.because
+						homeMovies.because,
+						homeMovies.themes
 					)
 				: [],
 		[homeMovies]
@@ -181,9 +187,11 @@ export default function HomeScreen() {
 
 	// « Parce que vous avez aimé Interstellar » : le titre du film ressort en rouge clair
 	const renderSectionTitle = (title: string) => {
-		const marker = "aimé ";
+		const marker = ["aimé ", "Réalisé par ", "Avec "].find(
+			(m) => title.startsWith(m) || (m === "aimé " && title.includes(m))
+		);
+		if (!marker) return title;
 		const at = title.indexOf(marker);
-		if (at < 0) return title;
 		return (
 			<>
 				{title.slice(0, at + marker.length)}
@@ -227,7 +235,9 @@ export default function HomeScreen() {
 
 	const renderMovies = () =>
 		movieSections.map((section) => (
-			<View key={section.kind} style={styles.WatchList}>
+			<View
+				key={section.kind === "theme" ? section.key : section.kind}
+				style={styles.WatchList}>
 				{section.kind === "popular" ? (
 					renderPopularTitle(section.title)
 				) : (
@@ -235,7 +245,8 @@ export default function HomeScreen() {
 						<StyledText style={styles.MainTitleWatchList}>
 							{renderSectionTitle(section.title)}
 						</StyledText>
-						{section.kind === "for-you" && (
+						{(section.kind === "for-you" ||
+							(section.kind === "theme" && section.subtitle)) && (
 							<StyledText style={styles.SubTitleWatchList}>
 								{section.subtitle}
 							</StyledText>
@@ -245,7 +256,7 @@ export default function HomeScreen() {
 				{section.kind === "for-you" && (
 					<CarouselBigPoster data={section.movies} />
 				)}
-				{section.kind === "because" && (
+				{(section.kind === "because" || section.kind === "theme") && (
 					<CarouselPoster data={section.movies} />
 				)}
 				{section.kind === "popular" &&

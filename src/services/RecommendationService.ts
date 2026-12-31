@@ -87,3 +87,38 @@ export const fetchBecauseYouLiked = async (
 				: []
 	};
 };
+
+export type HomeTheme = {
+	kind: string; // actor | director | genre | new
+	title: string;
+	subtitle: string | null;
+	movies: RecommendedMovie[];
+};
+
+/**
+ * Carrousels thématiques de la home : « Avec … », « Réalisé par … », un genre, les nouveautés.
+ * Liste vide en cas d'erreur (la home reste utilisable sans eux).
+ */
+export const fetchHomeThemes = async (
+	limit: number = 15
+): Promise<HomeTheme[]> => {
+	const response = await ApiHelper.get(
+		`/recommendations/home/themes?limit=${limit}`
+	);
+	const data: unknown = response.data;
+	if (!response.success || !Array.isArray(data)) return [];
+	return data
+		.filter(
+			(t): t is HomeTheme =>
+				typeof t === "object" &&
+				t !== null &&
+				typeof (t as HomeTheme).title === "string" &&
+				Array.isArray((t as HomeTheme).movies)
+		)
+		.map((t) => ({
+			kind: String(t.kind),
+			title: t.title,
+			subtitle: typeof t.subtitle === "string" ? t.subtitle : null,
+			movies: t.movies.filter(isRecommendedMovie)
+		}));
+};
