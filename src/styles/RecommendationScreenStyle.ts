@@ -23,6 +23,11 @@ const styles = StyleSheet.create({
 	scrollContainer: {
 		flex: 1
 	},
+	switchRow: {
+		alignSelf: "stretch",
+		paddingHorizontal: 20,
+		paddingTop: 4
+	},
 	loadingOverlay: {
 		...StyleSheet.absoluteFillObject,
 		justifyContent: "center",

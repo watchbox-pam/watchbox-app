@@ -2,7 +2,8 @@ import { ApiHelper } from "@/src/utils/axios";
 
 export const fetchRecommendations = async (
 	emotion: string,
-	options?: { limit?: number; excludeIds?: number[] }
+	options?: { limit?: number; excludeIds?: number[] },
+	mediaType: "movie" | "tv" = "movie"
 ) => {
 	try {
 		const params = new URLSearchParams();
@@ -16,7 +17,7 @@ export const fetchRecommendations = async (
 
 		const suffix = params.toString() ? `?${params.toString()}` : "";
 		const response = await ApiHelper.get(
-			`/recommendations/recommended/${emotion}${suffix}`
+			`/recommendations/${mediaType === "tv" ? "series/" : ""}recommended/${emotion}${suffix}`
 		);
 		return response;
 	} catch {

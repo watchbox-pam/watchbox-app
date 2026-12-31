@@ -14,6 +14,9 @@ import {
 	startScreenTracking
 } from "../services/AnalyticsService";
 import WatchboxLoader from "@/src/components/common/WatchboxLoader";
+import MediaTypeSwitch, {
+	MediaType
+} from "../components/common/MediaTypeSwitch";
 
 interface Movie {
 	id: number;
@@ -113,6 +116,7 @@ export default function RecommendationScreen() {
 	const [error, setError] = useState<string | null>(null);
 	const [refreshing, setRefreshing] = useState(false);
 	const [isTransitioning, setIsTransitioning] = useState(false);
+	const [mediaType, setMediaType] = useState<MediaType>("movie");
 
 	const currentUser = useSessionStore((state: any) => state.user);
 	const userId: string = currentUser?.id;
@@ -154,20 +158,27 @@ export default function RecommendationScreen() {
 		[scaleRef]
 	);
 
-	const fetchMoviesByEmotion = useCallback(async (emotion: Emotion) => {
-		setError(null);
-		try {
-			const response = await fetchRecommendations(emotion.value);
+	const fetchMoviesByEmotion = useCallback(
+		async (emotion: Emotion) => {
+			setError(null);
+			try {
+				const response = await fetchRecommendations(
+					emotion.value,
+					undefined,
+					mediaType
+				);
 
-			if (response.success) {
-				setMovies(response.data);
-			} else {
+				if (response.success) {
+					setMovies(response.data);
+				} else {
+					setError("Impossible de charger les recommandations.");
+				}
+			} catch {
 				setError("Impossible de charger les recommandations.");
 			}
-		} catch {
-			setError("Impossible de charger les recommandations.");
-		}
-	}, []);
+		},
+		[mediaType]
+	);
 
 	const handleSelectEmotion = useCallback(
 		async (emotion: Emotion) => {
@@ -226,10 +237,11 @@ export default function RecommendationScreen() {
 		const excludeIds = movies.map((m) => m.id);
 
 		try {
-			const response = await fetchRecommendations(selectedEmotion.value, {
-				limit: 1,
-				excludeIds
-			});
+			const response = await fetchRecommendations(
+				selectedEmotion.value,
+				{ limit: 1, excludeIds },
+				mediaType
+			);
 
 			if (response.success && response.data?.length > 0) {
 				const next = response.data[0];
@@ -241,10 +253,13 @@ export default function RecommendationScreen() {
 				});
 			}
 		} catch {}
-	}, [selectedEmotion, movies]);
+	}, [selectedEmotion, movies, mediaType]);
 
+	// Ouvre l'émotion passée en paramètre une seule fois (pas à chaque changement Films / Séries)
+	const openedEmotionId = useRef<string | undefined>(undefined);
 	useEffect(() => {
-		if (emotionId) {
+		if (emotionId && openedEmotionId.current !== emotionId) {
+			openedEmotionId.current = emotionId;
 			const emotion = emotions.find((e) => e.id === Number(emotionId));
 			if (emotion) handleSelectEmotion(emotion);
 		}
@@ -271,6 +286,12 @@ export default function RecommendationScreen() {
 				{!selectedEmotion ? (
 					<>
 						<Header title="Recommandations" />
+						<View style={styles.switchRow}>
+							<MediaTypeSwitch
+								value={mediaType}
+								onChange={setMediaType}
+							/>
+						</View>
 						<EmotionsList
 							emotions={emotions}
 							selectedEmotion={selectedEmotion}
@@ -291,6 +312,7 @@ export default function RecommendationScreen() {
 						onRefresh={onRefresh}
 						onMovieRemoved={removeMovie}
 						onRated={fetchOneMoreMovie}
+						mediaType={mediaType}
 					/>
 				)}
 			</Animated.View>

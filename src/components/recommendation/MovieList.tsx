@@ -11,7 +11,7 @@ import {
 } from "react-native";
 import { Link } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
-import { postFeedback } from "@/src/services/ReviewService";
+import { postRating } from "@/src/services/ReviewService";
 import styles from "@/src/styles/MovieListStyle";
 import WatchboxLoader from "@/src/components/common/WatchboxLoader";
 
@@ -40,6 +40,7 @@ interface MovieListProps {
 	onRefresh: () => void;
 	onMovieRemoved: (movieId: number) => void;
 	onRated: () => void;
+	mediaType?: "movie" | "tv";
 }
 
 const TMDB_IMAGE_BASE_URL = "https://image.tmdb.org/t/p/w500";
@@ -54,7 +55,8 @@ const MovieItem = React.memo(
 		onRated,
 		isVisible,
 		onShow,
-		onHide
+		onHide,
+		mediaType
 	}: {
 		item: Movie;
 		emotionColor: string;
@@ -65,6 +67,7 @@ const MovieItem = React.memo(
 		isVisible: boolean;
 		onShow: () => void;
 		onHide: () => void;
+		mediaType: "movie" | "tv";
 	}) => {
 		const [feedbackSent, setFeedbackSent] = useState<
 			"like" | "dislike" | null
@@ -87,7 +90,11 @@ const MovieItem = React.memo(
 			setFeedbackSent(type);
 
 			try {
-				await postFeedback(item.id, userId, rating);
+				await postRating(
+					{ kind: mediaType, id: item.id },
+					userId,
+					rating
+				);
 				onMovieRemoved(item.id);
 				onRemove(item.id);
 				setTimeout(() => {
@@ -104,7 +111,10 @@ const MovieItem = React.memo(
 			<View style={styles.card}>
 				<Link
 					href={{
-						pathname: "/(app)/(tabs)/movie/[id]",
+						pathname:
+							mediaType === "tv"
+								? "/(app)/(tabs)/serie/[id]"
+								: "/(app)/(tabs)/movie/[id]",
 						params: { id: item.id }
 					}}
 					asChild>
@@ -201,7 +211,8 @@ const MovieList: React.FC<MovieListProps> = ({
 	refreshing,
 	onRefresh,
 	onMovieRemoved,
-	onRated
+	onRated,
+	mediaType = "movie"
 }) => {
 	const [visibleMovies, setVisibleMovies] = useState<Movie[]>(movies);
 	const [activeMovieId, setActiveMovieId] = useState<number | null>(null);
@@ -235,9 +246,11 @@ const MovieList: React.FC<MovieListProps> = ({
 				isVisible={activeMovieId === item.id}
 				onShow={() => handleShow(item.id)}
 				onHide={handleHide}
+				mediaType={mediaType}
 			/>
 		),
 		[
+			mediaType,
 			selectedEmotion,
 			userId,
 			handleRemove,
@@ -260,7 +273,8 @@ const MovieList: React.FC<MovieListProps> = ({
 					<Ionicons name="arrow-back" size={22} color="#fff" />
 				</TouchableOpacity>
 				<Text style={styles.headerTitle}>
-					Films pour : {selectedEmotion?.label || ""}
+					{mediaType === "tv" ? "Séries" : "Films"} pour :{" "}
+					{selectedEmotion?.label || ""}
 				</Text>
 			</View>
 
@@ -268,7 +282,9 @@ const MovieList: React.FC<MovieListProps> = ({
 				<View style={styles.loadingContainer}>
 					<WatchboxLoader color={selectedEmotion?.color} />
 					<Text style={styles.loadingText}>
-						Recherche de films...
+						{mediaType === "tv"
+							? "Recherche de séries..."
+							: "Recherche de films..."}
 					</Text>
 				</View>
 			) : error ? (
