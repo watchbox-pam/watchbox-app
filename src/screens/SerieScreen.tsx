@@ -1,4 +1,4 @@
-import { router, useLocalSearchParams } from "expo-router";
+import { router, useLocalSearchParams, useNavigation } from "expo-router";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
 	Animated,
@@ -7,9 +7,13 @@ import {
 	Pressable,
 	RefreshControl,
 	ScrollView,
+	Text,
+	TouchableOpacity,
 	View
 } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
+import { Ionicons } from "@expo/vector-icons";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import YoutubePlayer from "react-native-youtube-iframe";
 import { Provider } from "react-native-paper";
 import {
@@ -17,43 +21,50 @@ import {
 	endScreenTracking
 } from "@/src/services/AnalyticsService";
 
-import BackButton from "@/src/components/common/BackButton";
-import Tag from "@/src/components/common/Tag";
 import StyledText from "@/src/components/common/StyledText";
-import TagList from "@/src/components/common/TagList";
 import CarouselProviders from "@/src/components/carousel/CarouselProviders";
 import CarouselCasting from "@/src/components/carousel/CarouselCasting";
 
-import styles from "@/src/styles/MovieDetailStyle";
+// Même mise en page que la fiche film ; styles propres aux séries dans SerieDetailStyle
+import styles, { COLORS } from "@/src/styles/MovieScreenStyle";
 import serieStyles from "@/src/styles/SerieDetailStyle";
-import ExpandableText from "@/src/components/common/ExpandableText";
 import { fetchSerieDetails } from "@/src/services/SerieDetailService";
 import useSessionStore from "../zustand/sessionStore";
 import { ErrorMessage } from "../components/common/ErrorMessage";
 import useWatchedEpisodes from "@/src/hooks/useWatchedEpisodes";
 import { usePlaylistActions } from "@/src/hooks/usePlaylistActions";
-import BtnRow from "../components/common/BtnRow";
+import { useQuickPlaylist } from "@/src/hooks/useQuickPlaylist";
 import PlaylistPickerModal from "../components/playlist/PlaylistPickerModal";
 import WatchboxLoader from "@/src/components/common/WatchboxLoader";
 import MovieRating from "@/src/components/rating/MovieRating";
 import MovieComments from "@/src/components/comments/MovieComments";
 
 const TMDB_IMAGE_URL = "https://image.tmdb.org/t/p/original";
+const OVERVIEW_LINES = 4;
 
 export default function SerieScreen() {
 	const [loading, setLoading] = useState(true);
 	const [error, setError] = useState(false);
+	const [overviewExpanded, setOverviewExpanded] = useState(false);
 	const { id }: { id: string } = useLocalSearchParams();
+	const insets = useSafeAreaInsets();
+	const navigation = useNavigation();
 
 	const [serie, setSerie] = useState<undefined | SerieProps>();
 	const { watched, countInSeason } = useWatchedEpisodes(+id);
 	const playlistActions = usePlaylistActions(Number(id), "tv");
+	const favorite = useQuickPlaylist("Favoris", Number(id), "tv");
 	const reviewTarget = useMemo(
 		() => ({ kind: "tv" as const, id: Number(id) }),
 		[id]
 	);
 	// Scroll position, used by MovieComments to show / hide its input bar
 	const scrollY = useRef(new Animated.Value(0)).current;
+	const scrollRef = useRef<ScrollView>(null);
+	const sectionY = useRef<{ seasons: number; trailer: number }>({
+		seasons: 0,
+		trailer: 0
+	});
 
 	// Specials (season 0) are not listed, so they don't count in the progress
 	const totalEpisodes = (serie?.seasons ?? []).reduce(
@@ -115,6 +126,18 @@ export default function SerieScreen() {
 		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [id, currentUser, refreshing]);
 
+	const goBack = () => {
+		if (navigation.canGoBack()) router.back();
+		else router.push("/(app)/(tabs)");
+	};
+
+	const scrollTo = (section: "seasons" | "trailer") => {
+		scrollRef.current?.scrollTo({
+			y: Math.max(sectionY.current[section] - 16, 0),
+			animated: true
+		});
+	};
+
 	if (error) {
 		return <ErrorMessage onRetry={handleRetry} />;
 	}
@@ -127,11 +150,49 @@ export default function SerieScreen() {
 		);
 	}
 
+	const hasSeasons = !!serie?.seasons && serie.seasons.length > 0;
+	const hasTrailer = !!serie?.video_key;
+	const meta = [formatAirYears(serie), formatSeasonsAndEpisodes(serie)]
+		.filter(Boolean)
+		.join("  ·  ");
+
+	const actions = [
+		{
+			label: "Favori",
+			icon: favorite.active ? "heart" : "heart-outline",
+			color: favorite.active ? COLORS.accent : COLORS.text,
+			onPress: favorite.toggle,
+			disabled: false
+		},
+		{
+			label: "Saisons",
+			icon: "albums-outline",
+			color: COLORS.text,
+			onPress: () => scrollTo("seasons"),
+			disabled: !hasSeasons
+		},
+		{
+			label: "Bande-annonce",
+			icon: "film-outline",
+			color: COLORS.text,
+			onPress: () => scrollTo("trailer"),
+			disabled: !hasTrailer
+		},
+		{
+			label: "Partager",
+			icon: "share-social-outline",
+			color: COLORS.text,
+			onPress: playlistActions.onShare,
+			disabled: false
+		}
+	] as const;
+
 	return (
 		<Provider>
 			<ScrollView
+				ref={scrollRef}
 				style={styles.container}
-				contentContainerStyle={styles.contentContainer}
+				contentContainerStyle={styles.content}
 				overScrollMode="never"
 				scrollEventThrottle={16}
 				onScroll={Animated.event(
@@ -144,119 +205,199 @@ export default function SerieScreen() {
 						onRefresh={onRefresh}
 					/>
 				}>
-				<View style={styles.headers}>
-					<BackButton />
-				</View>
-
-				<View style={styles.imageBannerContainer}>
-					<LinearGradient
-						colors={["#0A1E38", "transparent"]}
-						style={styles.shadowBottom}
-					/>
-					<Image
-						testID="serie-banner"
-						source={{ uri: TMDB_IMAGE_URL + serie?.backdrop_path }}
-						style={styles.imageBanner}
-					/>
-				</View>
-
-				<View style={styles.infoContainer}>
-					<View style={styles.imagePosterContainer}>
+				{/* Bannière */}
+				<View style={styles.banner}>
+					{serie?.backdrop_path ? (
 						<Image
-							testID="serie-poster"
+							testID="serie-banner"
 							source={{
-								uri: TMDB_IMAGE_URL + serie?.poster_path
+								uri: TMDB_IMAGE_URL + serie.backdrop_path
 							}}
-							style={styles.imagePoster}
+							style={styles.bannerImage}
 						/>
+					) : (
+						<View
+							testID="serie-banner"
+							style={styles.bannerPlaceholder}
+						/>
+					)}
+					<LinearGradient
+						colors={[
+							"rgba(10,30,56,0.35)",
+							"rgba(10,30,56,0)",
+							"rgba(10,30,56,0.85)",
+							COLORS.background
+						]}
+						locations={[0, 0.35, 0.82, 1]}
+						style={styles.bannerGradient}
+					/>
+					<View
+						style={[
+							styles.header,
+							{ top: Math.max(insets.top - 8, 8) }
+						]}>
+						<TouchableOpacity
+							style={styles.roundButton}
+							onPress={goBack}
+							accessibilityRole="button"
+							accessibilityLabel="Retour">
+							<Ionicons
+								name="arrow-back"
+								size={22}
+								color={COLORS.text}
+							/>
+						</TouchableOpacity>
+						<TouchableOpacity
+							style={styles.roundButton}
+							onPress={playlistActions.openModal}
+							accessibilityRole="button"
+							accessibilityLabel="Ajouter à une playlist">
+							<Ionicons
+								name="add"
+								size={24}
+								color={COLORS.text}
+							/>
+						</TouchableOpacity>
 					</View>
-					<View style={styles.infoDiv} testID="serie-info">
+				</View>
+
+				{/* Affiche + titre */}
+				<View style={styles.hero}>
+					<Image
+						testID="serie-poster"
+						source={{ uri: TMDB_IMAGE_URL + serie?.poster_path }}
+						style={styles.poster}
+					/>
+					<View style={styles.heroInfo} testID="serie-info">
 						<StyledText
 							style={styles.title}
-							numberOfLines={2}
-							ellipsizeMode="tail"
+							numberOfLines={3}
 							adjustsFontSizeToFit>
 							{serie?.name}
 						</StyledText>
-
-						<StyledText style={styles.text}>
-							{formatSeasonsAndEpisodes(serie)}
-						</StyledText>
-						<StyledText style={styles.text}>
-							{formatAirYears(serie)}
-						</StyledText>
+						<View style={styles.metaRow}>
+							{meta ? (
+								<Text
+									style={[
+										styles.metaText,
+										{ flexShrink: 1 }
+									]}>
+									{meta}
+								</Text>
+							) : null}
+							{serie?.age_restriction ? (
+								<View style={styles.ageTag}>
+									<Text style={styles.ageText}>
+										{String(serie.age_restriction).replace(
+											/\+?$/,
+											"+"
+										)}
+									</Text>
+								</View>
+							) : null}
+						</View>
 						{watchedTotal > 0 && totalEpisodes > 0 && (
-							<StyledText
+							<Text
 								style={serieStyles.watchedProgress}
 								testID="serie-watched">
 								{`${watchedTotal} / ${totalEpisodes} épisodes vus`}
-							</StyledText>
+							</Text>
 						)}
-
-						{serie?.age_restriction && (
-							<Tag style={styles.tagAgeContainer}>
-								<StyledText style={styles.textTag}>
-									{`+${serie.age_restriction}`}
-								</StyledText>
-							</Tag>
-						)}
-
-						<TagList
-							testID="serie-tags"
-							tags={
-								serie?.genres
-									? serie.genres.map((genre) => genre.name)
-									: []
-							}
-						/>
 					</View>
 				</View>
 
-				{!serie?.providers || serie.providers.length <= 0 ? null : (
-					<View style={styles.providersContainer}>
-						<StyledText>ou regarder ?</StyledText>
+				{/* Genres en pastilles */}
+				{serie?.genres && serie.genres.length > 0 && (
+					<View style={styles.genres} testID="serie-tags">
+						{serie.genres.map((genre) => (
+							<View key={genre.id} style={styles.genrePill}>
+								<Text style={styles.genreText}>
+									{genre.name}
+								</Text>
+							</View>
+						))}
+					</View>
+				)}
+
+				{/* Favori / Saisons / Bande-annonce / Partager */}
+				<View style={styles.actions}>
+					{actions.map((action) => (
+						<TouchableOpacity
+							key={action.label}
+							style={[
+								styles.action,
+								action.disabled && styles.actionDisabled
+							]}
+							onPress={action.onPress}
+							disabled={action.disabled}
+							activeOpacity={0.7}
+							accessibilityRole="button"
+							accessibilityLabel={action.label}
+							accessibilityState={{ disabled: action.disabled }}>
+							<Ionicons
+								name={action.icon}
+								size={26}
+								color={action.color}
+							/>
+							<Text style={styles.actionLabel} numberOfLines={1}>
+								{action.label}
+							</Text>
+						</TouchableOpacity>
+					))}
+				</View>
+
+				<View style={styles.divider} />
+
+				{/* Où regarder */}
+				{serie?.providers && serie.providers.length > 0 ? (
+					<View style={styles.section}>
+						<StyledText style={styles.sectionTitle}>
+							Où regarder ?
+						</StyledText>
 						<CarouselProviders
 							providers={serie.providers}
 							link={serie.providers_link}
 							testID="carousel-providers"
 						/>
 					</View>
-				)}
+				) : null}
 
-				<View style={{ marginBottom: 20 }}>
-					<ExpandableText
-						testID="serie-overview"
-						style={styles.description}
-						text={
-							serie?.overview ||
-							"Aucune description disponible pour cette série."
-						}
-					/>
+				{/* Synopsis */}
+				<View style={styles.section}>
+					<StyledText style={styles.sectionTitle}>
+						Synopsis
+					</StyledText>
+					<View testID="serie-overview">
+						<Text
+							style={styles.overview}
+							numberOfLines={
+								overviewExpanded ? undefined : OVERVIEW_LINES
+							}>
+							{serie?.overview ||
+								"Aucune description disponible pour cette série."}
+						</Text>
+					</View>
+					{serie?.overview && serie.overview.length > 180 ? (
+						<Text
+							style={styles.readMore}
+							onPress={() => setOverviewExpanded((v) => !v)}
+							accessibilityRole="button">
+							{overviewExpanded ? "Réduire" : "Lire la suite"}
+						</Text>
+					) : null}
 				</View>
-
-				{/* Like movies: add to the Watchlist, the Favoris or another playlist */}
-				<BtnRow
-					items={[
-						{
-							label: "Ajouter à",
-							icon: "add",
-							onPress: playlistActions.openModal
-						},
-						{
-							label: "Partager",
-							icon: "share-social",
-							onPress: playlistActions.onShare
-						}
-					]}
-				/>
 
 				<MovieRating target={reviewTarget} />
 
-				{serie?.seasons && serie.seasons.length > 0 && (
+				{/* Saisons (comme aujourd'hui : affiche, épisodes, avancement) */}
+				{hasSeasons && serie && (
 					<View
-						style={serieStyles.seasonsContainer}
-						testID="serie-seasons">
-						<StyledText style={styles.textCasting}>
+						style={styles.section}
+						testID="serie-seasons"
+						onLayout={(e) => {
+							sectionY.current.seasons = e.nativeEvent.layout.y;
+						}}>
+						<StyledText style={styles.sectionTitle}>
 							Saisons
 						</StyledText>
 						<FlatList
@@ -264,85 +405,107 @@ export default function SerieScreen() {
 							horizontal
 							showsHorizontalScrollIndicator={false}
 							keyExtractor={(season) => season.id.toString()}
-							renderItem={({ item: season }) => (
-								<Pressable
-									style={({ pressed }) => [
-										serieStyles.seasonItem,
-										pressed && { opacity: 0.8 }
-									]}
-									onPress={() =>
-										router.push({
-											pathname:
-												"/(app)/(tabs)/serie/[id]/season/[number]",
-											params: {
-												id: serie.id.toString(),
-												number: season.season_number.toString()
-											}
-										})
-									}>
-									{season.poster_path ? (
-										<Image
-											source={{
-												uri:
-													TMDB_IMAGE_URL +
-													season.poster_path
-											}}
-											style={serieStyles.seasonPoster}
-										/>
-									) : (
-										<View
-											style={serieStyles.seasonPoster}
-										/>
-									)}
-									<StyledText
-										style={serieStyles.seasonName}
-										numberOfLines={1}>
-										{season.name}
-									</StyledText>
-									<StyledText
-										style={serieStyles.seasonEpisodes}>
-										{`${season.episode_count} épisode${season.episode_count > 1 ? "s" : ""}`}
-									</StyledText>
-									{countInSeason(season.season_number) >
-										0 && (
-										<StyledText
-											style={serieStyles.seasonWatched}>
-											{countInSeason(
-												season.season_number
-											) >= season.episode_count
-												? "✓ Vue"
-												: `${countInSeason(season.season_number)} / ${season.episode_count} vus`}
-										</StyledText>
-									)}
-								</Pressable>
-							)}
+							renderItem={({ item: season }) => {
+								const seen = countInSeason(
+									season.season_number
+								);
+								const complete =
+									seen > 0 && seen >= season.episode_count;
+								return (
+									<Pressable
+										style={({ pressed }) => [
+											serieStyles.seasonItem,
+											pressed && { opacity: 0.8 }
+										]}
+										accessibilityRole="button"
+										onPress={() =>
+											router.push({
+												pathname:
+													"/(app)/(tabs)/serie/[id]/season/[number]",
+												params: {
+													id: serie.id.toString(),
+													number: season.season_number.toString()
+												}
+											})
+										}>
+										{season.poster_path ? (
+											<Image
+												source={{
+													uri:
+														TMDB_IMAGE_URL +
+														season.poster_path
+												}}
+												style={[
+													serieStyles.seasonPoster,
+													complete &&
+														serieStyles.seasonPosterComplete
+												]}
+											/>
+										) : (
+											<View
+												style={[
+													serieStyles.seasonPoster,
+													complete &&
+														serieStyles.seasonPosterComplete
+												]}
+											/>
+										)}
+										<Text
+											style={serieStyles.seasonName}
+											numberOfLines={1}>
+											{season.name}
+										</Text>
+										<Text
+											style={serieStyles.seasonEpisodes}>
+											{`${season.episode_count} épisode${season.episode_count > 1 ? "s" : ""}`}
+										</Text>
+										{seen > 0 && (
+											<Text
+												style={
+													serieStyles.seasonWatched
+												}>
+												{complete
+													? "✓ Vue"
+													: `${seen} / ${season.episode_count} vus`}
+											</Text>
+										)}
+									</Pressable>
+								);
+							}}
 						/>
 					</View>
 				)}
 
-				{serie?.video_key ? (
-					<View style={styles.videoContainer} testID="serie-video">
-						<StyledText style={styles.textCasting}>
-							Bande annonce
+				{/* Bande-annonce */}
+				{hasTrailer ? (
+					<View
+						style={styles.section}
+						testID="serie-video"
+						onLayout={(e) => {
+							sectionY.current.trailer = e.nativeEvent.layout.y;
+						}}>
+						<StyledText style={styles.sectionTitle}>
+							Bande-annonce
 						</StyledText>
 						<YoutubePlayer
-							height={275}
+							height={200}
 							play={false}
-							videoId={serie.video_key}
+							videoId={serie?.video_key ?? ""}
 						/>
 					</View>
 				) : null}
 
-				<View style={styles.castingContainer}>
-					<StyledText style={styles.textCasting}>Casting</StyledText>
+				{/* Casting */}
+				<View style={styles.section}>
+					<StyledText style={styles.sectionTitle}>Casting</StyledText>
 					<CarouselCasting
 						cast={serie?.casting}
 						testID="carousel-casting"
 					/>
 
 					{serie?.created_by && serie.created_by.length > 0 && (
-						<View testID="serie-creators">
-							<StyledText style={styles.textCasting}>
+						<View testID="serie-creators" style={{ marginTop: 16 }}>
+							<StyledText style={styles.sectionTitle}>
 								{serie.created_by.length > 1
 									? "Créateurs"
 									: "Créateur"}
@@ -355,7 +518,7 @@ export default function SerieScreen() {
 				<MovieComments target={reviewTarget} scrollY={scrollY} />
 			</ScrollView>
 
-			{/* Playlist picker (opened by "Ajouter à") */}
+			{/* Choix de la playlist (bouton + en haut à droite) */}
 			<PlaylistPickerModal actions={playlistActions} />
 		</Provider>
 	);

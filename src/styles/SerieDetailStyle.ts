@@ -11,22 +11,30 @@ const styles = StyleSheet.create({
 	},
 	seasonItem: {
 		width: 110,
-		marginRight: 12,
-		marginTop: 10
+		marginRight: 12
 	},
 	seasonPoster: {
 		width: 110,
 		height: 165,
-		borderRadius: 8,
+		borderRadius: 10,
+		borderWidth: 1,
+		borderColor: "rgba(255,255,255,0.12)",
 		backgroundColor: "#1B2F4D"
 	},
+	// Saison entièrement vue : contour rouge
+	seasonPosterComplete: {
+		borderWidth: 2,
+		borderColor: "#AC2821"
+	},
 	seasonName: {
+		color: "#FFFFFF",
 		fontSize: 14,
+		fontWeight: "600",
 		marginTop: 6
 	},
 	seasonEpisodes: {
-		fontSize: 12,
-		opacity: 0.7
+		color: "#8A9BB5",
+		fontSize: 12
 	},
 
 	// Season page: no banner, so the header is pushed under the back button
@@ -133,12 +141,13 @@ const styles = StyleSheet.create({
 	watchedProgress: {
 		fontSize: 13,
 		marginTop: 6,
-		color: "#AC2821"
+		color: "#ff8a80",
+		fontWeight: "600"
 	},
 	seasonWatched: {
 		fontSize: 12,
 		marginTop: 2,
-		color: "#AC2821"
+		color: "#ff8a80"
 	},
 	sectionHeader: {
 		flexDirection: "row",
