@@ -92,3 +92,19 @@ export function buildHomeSections(
 
 	return sections;
 }
+
+// Séries : « Populaires » d'abord, puis les carrousels thématiques sans les séries déjà affichées
+export function buildSeriesThemes(
+	popular: { id: number }[],
+	themes: HomeTheme[]
+): HomeTheme[] {
+	const shown = new Set(popular.map((s) => s.id));
+	const result: HomeTheme[] = [];
+	for (const theme of themes) {
+		const movies = theme.movies.filter((s) => !shown.has(s.id));
+		if (movies.length < MIN_THEME_MOVIES) continue;
+		movies.forEach((s) => shown.add(s.id));
+		result.push({ ...theme, movies });
+	}
+	return result;
+}

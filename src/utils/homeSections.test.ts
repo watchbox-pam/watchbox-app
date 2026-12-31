@@ -1,4 +1,8 @@
-import { buildHomeSections, HomeSection } from "./homeSections";
+import {
+	buildHomeSections,
+	buildSeriesThemes,
+	HomeSection
+} from "./homeSections";
 
 const film = (id: number) => ({
 	id,
@@ -143,6 +147,28 @@ describe("buildHomeSections", () => {
 				[theme("new", "Les nouveautés", [20, 21, 22, 23, 24])]
 			);
 			expect(popularOf(sections).day.map((m) => m.id)).toEqual([99]);
+		});
+	});
+
+	describe("carrousels des séries", () => {
+		it("retirent les populaires et les doublons, masquent les trop courts", () => {
+			const theme = (title: string, ids: number[]) => ({
+				kind: "genre",
+				title,
+				subtitle: null,
+				movies: ids.map(film)
+			});
+			const result = buildSeriesThemes(
+				[film(1), film(2)],
+				[
+					theme("Comédies à découvrir", [1, 2, 3, 4, 5, 6, 7]),
+					theme("Drames à découvrir", [3, 4, 8, 9, 10, 11])
+				]
+			);
+			expect(result.map((t) => t.title)).toEqual([
+				"Comédies à découvrir"
+			]);
+			expect(result[0].movies.map((m) => m.id)).toEqual([3, 4, 5, 6, 7]);
 		});
 	});
 });

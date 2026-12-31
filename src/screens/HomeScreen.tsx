@@ -28,7 +28,7 @@ import {
 	HomeTheme,
 	RecommendedMovie
 } from "@/src/services/RecommendationService";
-import { buildHomeSections } from "@/src/utils/homeSections";
+import { buildHomeSections, buildSeriesThemes } from "@/src/utils/homeSections";
 import { ErrorMessage } from "../components/common/ErrorMessage";
 import MediaTypeSwitch, {
 	MediaType
@@ -58,10 +58,11 @@ type HomeMovies = {
 
 type PosterItem = { id: number; poster_path?: string | null };
 
-// No recommendations for series: only the popular ones, like the movies without recommendations
+// Séries : les populaires, puis les carrousels thématiques (acteur, genres, nouvelles séries)
 type HomeSeries = {
 	popularDay: PosterItem[];
 	popularWeek: PosterItem[];
+	themes: HomeTheme[];
 };
 
 export default function HomeScreen() {
@@ -116,9 +117,10 @@ export default function HomeScreen() {
 	};
 
 	const fetchSeries = async () => {
-		const [popularDay, popularWeek] = await Promise.all([
+		const [popularDay, popularWeek, themes] = await Promise.all([
 			fetchPopularSeries("day"),
-			fetchPopularSeries("week")
+			fetchPopularSeries("week"),
+			fetchHomeThemes(15, "tv")
 		]);
 
 		if (!popularDay.success || !popularWeek.success) {
@@ -127,7 +129,8 @@ export default function HomeScreen() {
 
 		setHomeSeries({
 			popularDay: popularDay.data["results"],
-			popularWeek: popularWeek.data["results"]
+			popularWeek: popularWeek.data["results"],
+			themes
 		});
 		return true;
 	};
@@ -283,6 +286,27 @@ export default function HomeScreen() {
 			</View>
 		);
 
+	const renderSeriesThemes = () =>
+		homeSeries &&
+		buildSeriesThemes(
+			[...homeSeries.popularDay, ...homeSeries.popularWeek],
+			homeSeries.themes
+		).map((theme) => (
+			<View key={theme.kind + theme.title} style={styles.WatchList}>
+				<View style={styles.TitleWatchList}>
+					<StyledText style={styles.MainTitleWatchList}>
+						{renderSectionTitle(theme.title)}
+					</StyledText>
+					{theme.subtitle && (
+						<StyledText style={styles.SubTitleWatchList}>
+							{theme.subtitle}
+						</StyledText>
+					)}
+				</View>
+				<CarouselPoster data={theme.movies} mediaType="tv" />
+			</View>
+		));
+
 	return (
 		<View style={styles.wrapper}>
 			<ScrollView
@@ -354,7 +378,10 @@ export default function HomeScreen() {
 						<WatchboxLoader size={48} />
 					</View>
 				) : mediaType === "tv" ? (
-					renderSeries()
+					<>
+						{renderSeries()}
+						{renderSeriesThemes()}
+					</>
 				) : (
 					renderMovies()
 				)}

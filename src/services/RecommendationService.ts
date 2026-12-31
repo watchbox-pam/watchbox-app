@@ -99,11 +99,14 @@ export type HomeTheme = {
  * Carrousels thématiques de la home : « Avec … », « Réalisé par … », un genre, les nouveautés.
  * Liste vide en cas d'erreur (la home reste utilisable sans eux).
  */
+// Carrousels thématiques de l'accueil : films (themes) ou séries (series-themes)
 export const fetchHomeThemes = async (
-	limit: number = 15
+	limit: number = 15,
+	mediaType: "movie" | "tv" = "movie"
 ): Promise<HomeTheme[]> => {
+	const path = mediaType === "tv" ? "series-themes" : "themes";
 	const response = await ApiHelper.get(
-		`/recommendations/home/themes?limit=${limit}`
+		`/recommendations/home/${path}?limit=${limit}`
 	);
 	const data: unknown = response.data;
 	if (!response.success || !Array.isArray(data)) return [];
