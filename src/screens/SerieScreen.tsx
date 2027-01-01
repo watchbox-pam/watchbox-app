@@ -54,6 +54,7 @@ export default function SerieScreen() {
 	const { watched, countInSeason } = useWatchedEpisodes(+id);
 	const playlistActions = usePlaylistActions(Number(id), "tv");
 	const favorite = useQuickPlaylist("Favoris", Number(id), "tv");
+	const seen = useQuickPlaylist("Historique", Number(id), "tv");
 	const reviewTarget = useMemo(
 		() => ({ kind: "tv" as const, id: Number(id) }),
 		[id]
@@ -165,6 +166,14 @@ export default function SerieScreen() {
 			disabled: false
 		},
 		{
+			// Comme sur la fiche film : ajout / retrait rapide de l'Historique
+			label: seen.active ? "Vu ✓" : "Vu",
+			icon: seen.active ? "eye" : "eye-outline",
+			color: seen.active ? COLORS.seen : COLORS.text,
+			onPress: seen.toggle,
+			disabled: false
+		},
+		{
 			label: "Saisons",
 			icon: "albums-outline",
 			color: COLORS.text,
@@ -172,7 +181,7 @@ export default function SerieScreen() {
 			disabled: !hasSeasons
 		},
 		{
-			label: "Bande-annonce",
+			label: "Vidéo", // « Bande-annonce » serait coupé avec 5 boutons
 			icon: "film-outline",
 			color: COLORS.text,
 			onPress: () => scrollTo("trailer"),
@@ -319,7 +328,7 @@ export default function SerieScreen() {
 					</View>
 				)}
 
-				{/* Favori / Saisons / Bande-annonce / Partager */}
+				{/* Favori / Vu / Saisons / Vidéo / Partager */}
 				<View style={styles.actions}>
 					{actions.map((action) => (
 						<TouchableOpacity
@@ -333,7 +342,15 @@ export default function SerieScreen() {
 							activeOpacity={0.7}
 							accessibilityRole="button"
 							accessibilityLabel={action.label}
-							accessibilityState={{ disabled: action.disabled }}>
+							accessibilityState={{
+								disabled: action.disabled,
+								selected:
+									action.label === "Favori"
+										? favorite.active
+										: action.label.startsWith("Vu")
+											? seen.active
+											: undefined
+							}}>
 							<Ionicons
 								name={action.icon}
 								size={26}

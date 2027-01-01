@@ -1,5 +1,4 @@
 import * as ImagePicker from "expo-image-picker";
-import { ImageManipulator, SaveFormat } from "expo-image-manipulator";
 import { Platform } from "react-native";
 import * as SecureStore from "expo-secure-store";
 import { ApiHelper } from "@/src/utils/axios";
@@ -31,6 +30,16 @@ async function shrink(
 	width: number,
 	kind: UserImageKind
 ): Promise<{ uri: string; type: string }> {
+	// Chargé à la demande : si le build installé n'a pas le module natif (build antérieur à son
+	// ajout), on envoie l'image telle quelle au lieu de faire planter l'écran Profil.
+	let manipulator: typeof import("expo-image-manipulator");
+	try {
+		// eslint-disable-next-line @typescript-eslint/no-require-imports
+		manipulator = require("expo-image-manipulator");
+	} catch {
+		return { uri, type: "image/jpeg" };
+	}
+	const { ImageManipulator, SaveFormat } = manipulator;
 	try {
 		const context = ImageManipulator.manipulate(uri);
 		if (width > MAX_WIDTH[kind]) context.resize({ width: MAX_WIDTH[kind] });
