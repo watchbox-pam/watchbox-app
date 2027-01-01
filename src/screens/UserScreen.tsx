@@ -3,6 +3,7 @@ import { useFocusEffect } from "@react-navigation/native";
 import { ScrollView, View, Text, Image, RefreshControl } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 
+import { avatarSource, bannerSource } from "@/src/utils/userImage";
 import styles from "../styles/UserScreenStyle";
 import CarouselWatchList from "../components/carousel/CarouselWatchList";
 import { playlistSections } from "../utils/playlistSections";
@@ -192,7 +193,7 @@ export default function UserScreen() {
 				{/* Banner */}
 				<View style={styles.bannerContainer}>
 					<Image
-						source={require("../assets/images/banniere default.png")}
+						source={bannerSource(profileData?.banner_path)}
 						style={styles.bannerImage}
 					/>
 					<LinearGradient
@@ -209,7 +210,9 @@ export default function UserScreen() {
 				<View style={styles.profileSection}>
 					<View style={styles.avatarRow}>
 						<Image
-							source={require("../assets/images/default-user.png")}
+							source={avatarSource(
+								profileData?.profile_picture_path
+							)}
 							style={styles.avatar}
 						/>
 						<View style={styles.avatarActions}>

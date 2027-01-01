@@ -10,8 +10,11 @@ import {
 	RefreshControl,
 	TouchableOpacity,
 	Pressable,
-	Animated
+	Animated,
+	Alert,
+	ActivityIndicator
 } from "react-native";
+import { LinearGradient } from "expo-linear-gradient";
 import { Ionicons } from "@expo/vector-icons";
 import Toast from "react-native-toast-message";
 
@@ -34,6 +37,16 @@ import {
 import { playlistSections } from "../utils/playlistSections";
 import FollowStats from "@/src/components/profile/FollowStats";
 import WatchboxLoader from "@/src/components/common/WatchboxLoader";
+import {
+	avatarSource,
+	bannerSource,
+	userImageUrl
+} from "@/src/utils/userImage";
+import {
+	pickAndUploadUserImage,
+	removeUserImage,
+	UserImageKind
+} from "@/src/services/UserImageService";
 
 // Adapté depuis l'ancien composant Stats
 function formatRuntime(totalMinutes: number): string {
@@ -203,6 +216,71 @@ export default function ProfileScreen() {
 		(p) => p.title !== "Historique"
 	);
 
+	// Photo de profil et bannière : galerie (recadrage), envoi au back, mise à jour immédiate
+	const [uploadingImage, setUploadingImage] = useState<UserImageKind | null>(
+		null
+	);
+	const imageField = (kind: UserImageKind) =>
+		kind === "picture" ? "profile_picture_path" : "banner_path";
+
+	const uploadImage = async (kind: UserImageKind) => {
+		setUploadingImage(kind);
+		try {
+			const result = await pickAndUploadUserImage(kind);
+			if (result.success) {
+				setProfileData((p) =>
+					p ? { ...p, [imageField(kind)]: result.path } : p
+				);
+				Toast.show({
+					type: "success",
+					text1:
+						kind === "picture"
+							? "Photo de profil mise à jour"
+							: "Bannière mise à jour"
+				});
+			} else if (!result.cancelled) {
+				Toast.show({ type: "error", text1: result.error });
+			}
+		} finally {
+			setUploadingImage(null);
+		}
+	};
+
+	const removeImage = async (kind: UserImageKind) => {
+		if (await removeUserImage(kind)) {
+			setProfileData((p) => (p ? { ...p, [imageField(kind)]: "" } : p));
+		} else {
+			Toast.show({
+				type: "error",
+				text1: "Impossible de retirer l'image."
+			});
+		}
+	};
+
+	const editImage = (kind: UserImageKind) => {
+		const current = userImageUrl(profileData?.[imageField(kind)]);
+		Alert.alert(
+			kind === "picture" ? "Photo de profil" : "Bannière",
+			undefined,
+			[
+				{
+					text: "Choisir dans la galerie",
+					onPress: () => uploadImage(kind)
+				},
+				...(current
+					? [
+							{
+								text: "Retirer",
+								style: "destructive" as const,
+								onPress: () => removeImage(kind)
+							}
+						]
+					: []),
+				{ text: "Annuler", style: "cancel" as const }
+			]
+		);
+	};
+
 	if (error) return <ErrorMessage />;
 	if (loading)
 		return (
@@ -224,27 +302,70 @@ export default function ProfileScreen() {
 						tintColor="#1E90FF"
 					/>
 				}>
-				{/* Barre du haut : paramètres */}
-				<View style={styles.topBar}>
-					<TouchableOpacity
-						style={styles.roundButton}
-						onPress={() => router.push("/param" as any)}
-						accessibilityRole="button"
-						accessibilityLabel="Paramètres">
-						<Ionicons
-							name="settings-outline"
-							size={20}
-							color="#FFFFFF"
-						/>
-					</TouchableOpacity>
+				{/* Bannière, avec les boutons par-dessus */}
+				<View style={styles.bannerContainer}>
+					<Image
+						source={bannerSource(profileData?.banner_path)}
+						style={styles.bannerImage}
+					/>
+					<LinearGradient
+						colors={["transparent", "#0A1E38"]}
+						style={styles.bannerGradient}
+					/>
+					<View style={styles.topBar}>
+						<TouchableOpacity
+							style={styles.roundButton}
+							onPress={() => editImage("banner")}
+							disabled={uploadingImage !== null}
+							accessibilityRole="button"
+							accessibilityLabel="Changer la bannière">
+							{uploadingImage === "banner" ? (
+								<ActivityIndicator color="#FFFFFF" />
+							) : (
+								<Ionicons
+									name="image-outline"
+									size={20}
+									color="#FFFFFF"
+								/>
+							)}
+						</TouchableOpacity>
+						<TouchableOpacity
+							style={styles.roundButton}
+							onPress={() => router.push("/param" as any)}
+							accessibilityRole="button"
+							accessibilityLabel="Paramètres">
+							<Ionicons
+								name="settings-outline"
+								size={20}
+								color="#FFFFFF"
+							/>
+						</TouchableOpacity>
+					</View>
 				</View>
 
 				{/* Identité */}
 				<View style={styles.profileSection}>
-					<Image
-						source={require("../assets/images/default-user.png")}
-						style={styles.avatar}
-					/>
+					<TouchableOpacity
+						onPress={() => editImage("picture")}
+						disabled={uploadingImage !== null}
+						activeOpacity={0.85}
+						accessibilityRole="button"
+						accessibilityLabel="Changer la photo de profil">
+						<Image
+							source={avatarSource(
+								profileData?.profile_picture_path
+							)}
+							style={styles.avatar}
+						/>
+						{uploadingImage === "picture" && (
+							<View style={styles.avatarLoading}>
+								<ActivityIndicator color="#FFFFFF" />
+							</View>
+						)}
+						<View style={styles.avatarBadge}>
+							<Ionicons name="camera" size={14} color="#FFFFFF" />
+						</View>
+					</TouchableOpacity>
 					<Text style={styles.username} numberOfLines={1}>
 						{profileData?.username ?? "—"}
 					</Text>

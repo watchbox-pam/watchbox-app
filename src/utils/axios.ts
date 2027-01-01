@@ -105,7 +105,8 @@ export abstract class ApiHelper {
 	public static async uploadFile(
 		url: string,
 		formData: FormData,
-		options?: AxiosRequestConfig
+		options?: AxiosRequestConfig,
+		method: "post" | "put" = "post"
 	) {
 		try {
 			let userToken: string | null;
@@ -115,7 +116,10 @@ export abstract class ApiHelper {
 				userToken = localStorage.getItem("token");
 			}
 
-			const response = await this.instance.post(url, formData, {
+			const response = await this.instance.request({
+				url,
+				method,
+				data: formData,
 				...options,
 				headers: {
 					...(options?.headers ?? {}),

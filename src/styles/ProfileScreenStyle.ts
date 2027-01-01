@@ -15,7 +15,7 @@ const styles = StyleSheet.create({
 	// Banner
 	bannerContainer: {
 		width: "100%",
-		height: 200,
+		height: 150,
 		position: "relative",
 		overflow: "hidden"
 	},
@@ -37,8 +37,12 @@ const styles = StyleSheet.create({
 
 	// Barre du haut
 	topBar: {
+		position: "absolute",
+		top: 0,
+		left: 0,
+		right: 0,
 		flexDirection: "row",
-		justifyContent: "flex-end",
+		justifyContent: "space-between",
 		paddingHorizontal: 20,
 		paddingTop: 16
 	},
@@ -56,8 +60,32 @@ const styles = StyleSheet.create({
 	// Identité (centrée)
 	profileSection: {
 		paddingHorizontal: 20,
-		marginTop: -12,
+		marginTop: -56,
 		alignItems: "center"
+	},
+	avatarLoading: {
+		position: "absolute",
+		top: 0,
+		left: 0,
+		width: 96,
+		height: 96,
+		borderRadius: 48,
+		backgroundColor: "rgba(10,30,56,0.6)",
+		alignItems: "center",
+		justifyContent: "center"
+	},
+	avatarBadge: {
+		position: "absolute",
+		right: 0,
+		bottom: 2,
+		width: 28,
+		height: 28,
+		borderRadius: 14,
+		backgroundColor: "#AC2821",
+		borderWidth: 2,
+		borderColor: "#0A1E38",
+		alignItems: "center",
+		justifyContent: "center"
 	},
 	avatarRow: {
 		width: "100%",

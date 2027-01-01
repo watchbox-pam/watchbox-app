@@ -1,3 +1,4 @@
+import { avatarSource } from "@/src/utils/userImage";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
 	FlatList,
@@ -171,7 +172,7 @@ export default function FriendsScreen() {
 			<Pressable style={styles.row} onPress={() => openProfile(item.id)}>
 				{item.profile_picture_path ? (
 					<Image
-						source={require("@/src/assets/images/default-user.png")}
+						source={avatarSource(item.profile_picture_path)}
 						style={styles.avatar}
 					/>
 				) : (

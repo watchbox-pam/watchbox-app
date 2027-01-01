@@ -1,3 +1,4 @@
+import { avatarSource } from "@/src/utils/userImage";
 import Review from "@/src/models/Review";
 import styles from "@/src/styles/CommentaryStyle";
 import { Image, Pressable, TouchableOpacity, View } from "react-native";
@@ -79,7 +80,7 @@ function MovieReview({
 					: undefined
 			}>
 			<Image
-				source={require("../../assets/images/default-user.png")}
+				source={avatarSource(review.user?.picture)}
 				style={isReply ? styles.replyPicture : styles.userPicture}
 			/>
 

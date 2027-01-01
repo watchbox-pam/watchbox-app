@@ -78,7 +78,15 @@
           "iosUrlScheme": "com.googleusercontent.apps.856131105122-q5fr99bamiksue1vek9tcqgnl3kqeodd"
         }
       ],
-      "expo-asset"
+      "expo-asset",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "WatchBox accède à tes photos pour que tu choisisses ta photo de profil et ta bannière.",
+          "cameraPermission": false,
+          "microphonePermission": false
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true

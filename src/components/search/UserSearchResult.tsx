@@ -1,3 +1,4 @@
+import { avatarSource } from "@/src/utils/userImage";
 import { Image, Text, TouchableOpacity } from "react-native";
 import UserSearchResultModel from "@/src/models/UserSearchResultModel";
 import { router } from "expo-router";
@@ -27,7 +28,7 @@ export default function UserSearchResult({
 			style={userSearchStyles.userCard}>
 			<Image
 				style={userSearchStyles.userProfilePicture}
-				source={require("@/src/assets/images/default-user.png")}
+				source={avatarSource(user.profile_picture_path)}
 			/>
 			<Text style={userSearchStyles.userName} numberOfLines={2}>
 				{user.username}
