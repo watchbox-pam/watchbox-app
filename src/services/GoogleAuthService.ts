@@ -54,6 +54,31 @@ export type GoogleSignInResult = ExternalSignInResult;
 
 let isConfigured = false;
 
+// Une étape native qui ne répond jamais (fenêtre Google qui ne s'ouvre pas) ne doit pas
+// laisser le bouton tourner indéfiniment : on abandonne en indiquant l'étape bloquée.
+const GOOGLE_STEP_TIMEOUT_MS = 20000;
+
+function withTimeout<T>(promise: Promise<T>, step: string): Promise<T> {
+	return new Promise<T>((resolve, reject) => {
+		const timer = setTimeout(() => {
+			console.warn(
+				`[GOOGLE AUTH] Bloqué à l'étape « ${step} » (pas de réponse en 20 s)`
+			);
+			reject(new Error(`Google : pas de réponse (${step})`));
+		}, GOOGLE_STEP_TIMEOUT_MS);
+		promise.then(
+			(value) => {
+				clearTimeout(timer);
+				resolve(value);
+			},
+			(error) => {
+				clearTimeout(timer);
+				reject(error);
+			}
+		);
+	});
+}
+
 function configureGoogleSignIn(googleSignin: GoogleSigninModule) {
 	if (isConfigured) return;
 	googleSignin.GoogleSignin.configure({ webClientId, iosClientId });
@@ -93,12 +118,18 @@ export async function signInWithGoogle(): Promise<GoogleSignInResult> {
 		configureGoogleSignIn(googleSignin);
 		// Google Play Services n'existe que sur Android
 		if (Platform.OS === "android") {
-			await GoogleSignin.hasPlayServices({
-				showPlayServicesUpdateDialog: true
-			});
+			await withTimeout(
+				GoogleSignin.hasPlayServices({
+					showPlayServicesUpdateDialog: true
+				}),
+				"services Google Play"
+			);
 		}
 
-		const response = await GoogleSignin.signIn();
+		const response = await withTimeout(
+			GoogleSignin.signIn(),
+			"fenêtre de connexion Google"
+		);
 		if (!isSuccessResponse(response)) {
 			return { status: "cancelled" };
 		}
